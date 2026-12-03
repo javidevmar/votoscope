@@ -1,9 +1,13 @@
-"""Bronze loader for the Wikipedia polls snapshots: registry + revision guard.
+"""Bronze loader for the Wikipedia polls snapshots: ``bronze.poll_snapshot``.
 
 Contract (see docs/ingestor/ingesta.md, «Comportamiento de ingest-polls»):
 
-- Bronze: the snapshot is registered in ``bronze.ingestion`` with its sha256
-  (source ``wikipedia-en``); a snapshot already ``processed`` is skipped.
+- Bronze: the snapshot lives in ``bronze.poll_snapshot`` (one row per revision,
+  immutable content; only ``status`` changes: ``registered`` → ``processed`` |
+  ``failed``). A local ``.wikitext`` file only feeds the table on first sight.
+- Load: ``--from-bronze`` reads pending snapshots in ascending revision order;
+  the local path reads a file and reuses its bronze row (or the row with the
+  same sha256) without ever overwriting it.
 - Revision guard: a snapshot older than ``max(poll.revision_id)`` is ignored
   with a warning unless ``force``.
 - Silver: ``ingestor.polls.loaders.silver`` replaces ``poll``/``poll_result``
@@ -12,6 +16,7 @@ Contract (see docs/ingestor/ingesta.md, «Comportamiento de ingest-polls»):
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,10 +24,8 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
 
-from ingestor.bronze import find_registered, mark, register, sha256
 from ingestor.errors import IngestError
-from ingestor.models import Poll
-from ingestor.polls import SOURCE
+from ingestor.models import Poll, PollSnapshot
 from ingestor.polls.adapters.wikipedia_polls import parse_polls
 from ingestor.polls.loaders.silver import load_polls, resolve_poll_elections
 
@@ -31,11 +34,36 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class PollsOutcome:
-    """Result of one snapshot: its file, status (processed|skipped|failed) and revision."""
+    """Result of one snapshot: its file (None from bronze), status and revision."""
 
-    file: Path
+    file: Path | None
     status: str
     revision_id: int
+
+
+def ingest_polls_bronze(
+    session_factory: sessionmaker, force: bool = False
+) -> list[PollsOutcome]:
+    """Load the snapshots of ``bronze.poll_snapshot``, oldest revision first.
+
+    The election resolution runs first, also without pending snapshots; a
+    snapshot error does not abort the remaining ones.
+    """
+    resolve_poll_elections(session_factory)
+    with session_factory() as session:
+        revision_ids = list(
+            session.scalars(
+                select(PollSnapshot.revision_id).order_by(PollSnapshot.revision_id)
+            )
+        )
+    outcomes: list[PollsOutcome] = []
+    for revision_id in revision_ids:
+        try:
+            outcomes.append(_load_snapshot(session_factory, revision_id, force, None))
+        except IngestError as error:
+            logger.error("revision %s: %s", revision_id, error)
+            outcomes.append(PollsOutcome(None, "failed", revision_id))
+    return outcomes
 
 
 def ingest_polls_path(
@@ -68,45 +96,120 @@ def ingest_snapshot(
     raw_dir: Path,
     force: bool = False,
 ) -> PollsOutcome:
-    """Register and load one snapshot into silver, with the revision guard."""
+    """Store the file in bronze (first sight) and load its snapshot into silver.
+
+    The revision guard runs before any bronze insert: an older local file
+    without ``--force`` is ignored without leaving a row. The revision never
+    overwrites an existing bronze row; a file whose content is already stored
+    under another revision reuses that row with a warning.
+    """
     revision_id = _revision_id(path)
-    digest = sha256(path)
+    if _is_older(session_factory, revision_id, force):
+        return PollsOutcome(path, "skipped", revision_id)
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    wikitext = data.decode("utf-8")
+    effective_id = _ensure_snapshot(session_factory, revision_id, wikitext, digest)
+    return _load_snapshot(session_factory, effective_id, force, path)
+
+
+def _ensure_snapshot(
+    session_factory: sessionmaker,
+    revision_id: int,
+    wikitext: str,
+    digest: str,
+) -> int:
+    """Insert the bronze row of a local file (``page=None``); never update one.
+
+    If the sha256 is already stored under another revision, that row is reused
+    (the unique constraint forbids a second one) and its id is returned.
+    """
     with session_factory() as session:
-        registered = find_registered(session, [digest]).get(digest)
-        max_revision = session.scalar(select(func.max(Poll.revision_id)))
-    if registered is not None and registered.status == "processed" and not force:
-        logger.info("%s: skipped (already processed)", path)
-        return PollsOutcome(path, "skipped", revision_id)
-    if max_revision is not None and revision_id < max_revision and not force:
-        logger.warning(
-            "snapshot revision %s is older than the loaded revision %s; "
-            "ignored (use --force)",
-            revision_id,
-            max_revision,
+        if session.get(PollSnapshot, revision_id) is not None:
+            return revision_id
+        existing = session.scalar(
+            select(PollSnapshot).where(PollSnapshot.sha256 == digest)
         )
-        return PollsOutcome(path, "skipped", revision_id)
+        if existing is not None:
+            logger.warning(
+                "content of revision %s is already stored as revision %s; reusing it",
+                revision_id,
+                existing.revision_id,
+            )
+            return existing.revision_id
+        session.add(
+            PollSnapshot(
+                revision_id=revision_id,
+                page=None,
+                wikitext=wikitext,
+                sha256=digest,
+                status="registered",
+            )
+        )
+        session.commit()
+        return revision_id
 
-    if registered is None:
-        with session_factory() as session:
-            register(session, {path: digest}, raw_dir, SOURCE)
-            session.commit()
 
-    rows = parse_polls(path.read_text(encoding="utf-8"))
+def _load_snapshot(
+    session_factory: sessionmaker,
+    revision_id: int,
+    force: bool,
+    file: Path | None,
+) -> PollsOutcome:
+    """Guard and load one bronze snapshot into silver; mark its state."""
+    with session_factory() as session:
+        snapshot = session.get(PollSnapshot, revision_id)
+        if snapshot is None:
+            raise IngestError(f"revision {revision_id} is not in bronze.poll_snapshot")
+        status = snapshot.status
+        wikitext = snapshot.wikitext
+    label = str(file) if file is not None else f"revision {revision_id}"
+    if status == "processed" and not force:
+        logger.info("%s: skipped (already processed)", label)
+        return PollsOutcome(file, "skipped", revision_id)
+    if _is_older(session_factory, revision_id, force):
+        return PollsOutcome(file, "skipped", revision_id)
+
     try:
+        rows = parse_polls(wikitext)
         with session_factory() as session:
             load_polls(session, rows, revision_id)
             session.commit()
     except Exception:
-        with session_factory() as session:
-            mark(session, [digest], "failed")
-            session.commit()
+        _set_snapshot_status(session_factory, revision_id, "failed")
         raise
 
+    _set_snapshot_status(session_factory, revision_id, "processed")
+    logger.info("%s: processed revision %s (%d polls)", label, revision_id, len(rows))
+    return PollsOutcome(file, "processed", revision_id)
+
+
+def _is_older(session_factory: sessionmaker, revision_id: int, force: bool) -> bool:
+    """True when ``revision_id`` is older than silver and must be ignored."""
+    if force:
+        return False
     with session_factory() as session:
-        mark(session, [digest], "processed")
-        session.commit()
-    logger.info("%s: processed revision %s (%d polls)", path, revision_id, len(rows))
-    return PollsOutcome(path, "processed", revision_id)
+        max_revision = session.scalar(select(func.max(Poll.revision_id)))
+    if max_revision is None or revision_id >= max_revision:
+        return False
+    logger.warning(
+        "snapshot revision %s is older than the loaded revision %s; "
+        "ignored (use --force)",
+        revision_id,
+        max_revision,
+    )
+    return True
+
+
+def _set_snapshot_status(
+    session_factory: sessionmaker, revision_id: int, status: str
+) -> None:
+    """Set the state of one bronze snapshot (separate short transaction)."""
+    with session_factory() as session:
+        snapshot = session.get(PollSnapshot, revision_id)
+        if snapshot is not None:
+            snapshot.status = status
+            session.commit()
 
 
 def _snapshot_files(path: Path, raw_dir: Path) -> list[Path]:

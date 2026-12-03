@@ -1,33 +1,34 @@
 """Fetch the fixed-revision wikitext snapshot of the polls page.
 
-The current revision is resolved through the MediaWiki API and the wikitext
-is downloaded from ``index.php?oldid=…&action=raw``, so the snapshot is
-pinned to a revision. Stdlib only (``urllib``); no database.
+The current revision is resolved through the MediaWiki API, the wikitext is
+downloaded from ``index.php?oldid=…&action=raw`` and stored in
+``bronze.poll_snapshot``, so the snapshot is pinned to a revision. The HTTP
+transport is ``urllib`` and injectable; the database comes from the CLI session
+factory.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
-import os
-import re
-import tempfile
 from collections.abc import Callable
 from http.client import IncompleteRead
-from pathlib import Path
 from typing import IO, NamedTuple
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from sqlalchemy import select
+from sqlalchemy.orm import sessionmaker
+
 from ingestor.errors import IngestError
-from ingestor.polls import SOURCE
+from ingestor.models import PollSnapshot
 
 logger = logging.getLogger(__name__)
 
 Opener = Callable[..., IO[bytes]]  # compatible with urllib.request.urlopen
 
 DEFAULT_PAGE = "Opinion polling for the 2026 Spanish general election"
-DEFAULT_SNAPSHOT_DIR = "2026-general"
 API_URL = "https://en.wikipedia.org/w/api.php"
 RAW_URL = "https://en.wikipedia.org/w/index.php"
 USER_AGENT = "votoscope-ingestor/0.1 (https://github.com/javidevmar/votoscope)"
@@ -36,11 +37,10 @@ ATTEMPTS = 2  # the initial attempt plus one retry
 
 
 class FetchOutcome(NamedTuple):
-    """Result of a fetch: resolved revision, snapshot path and whether it was downloaded."""
+    """Result of a fetch: resolved revision and whether it was downloaded."""
 
     revid: int
     timestamp: str
-    path: Path
     downloaded: bool
 
 
@@ -54,18 +54,6 @@ def parse_revision_response(payload: bytes) -> tuple[int, str]:
         raise IngestError("API response without a revision (missing page?)")
     revision = revisions[0]
     return revision["revid"], revision["timestamp"]
-
-
-def snapshot_dir(page: str) -> str:
-    """Snapshot folder for ``page``: ``2026-general`` or a slug of the title."""
-    if page.replace("_", " ") == DEFAULT_PAGE:
-        return DEFAULT_SNAPSHOT_DIR
-    return re.sub(r"[^a-z0-9]+", "-", page.lower()).strip("-")
-
-
-def snapshot_path(page: str, revid: int, raw_dir: Path) -> Path:
-    """Bronze path of a snapshot: ``<raw_dir>/polls/<source>/<dir>/<revid>.wikitext``."""
-    return raw_dir / "polls" / SOURCE / snapshot_dir(page) / f"{revid}.wikitext"
 
 
 def _api_url(page: str) -> str:
@@ -117,37 +105,43 @@ def download_wikitext(revid: int, opener: Opener | None = None) -> bytes:
     return _request(_raw_url(revid), opener)
 
 
-def _write_snapshot(path: Path, data: bytes) -> None:
-    """Write ``data`` to ``path`` atomically: temp file beside it, then replace.
-
-    A failure never leaves a partial ``{revid}.wikitext`` nor a ``.tmp`` file.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(
-        dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
-    )
-    tmp = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp, path)
-    except BaseException:
-        tmp.unlink(missing_ok=True)
-        raise
-
-
 def fetch_snapshot(
-    page: str = DEFAULT_PAGE, *, raw_dir: Path, opener: Opener | None = None
+    page: str = DEFAULT_PAGE,
+    *,
+    session_factory: sessionmaker,
+    opener: Opener | None = None,
 ) -> FetchOutcome:
-    """Resolve, download and store the snapshot of ``page``'s current revision."""
+    """Resolve, download and store the snapshot of ``page``'s current revision.
+
+    A revision already in bronze is up to date (one API call, no download). A
+    new revision whose content is already stored under another revision is not
+    duplicated (``sha256`` is unique). A failed download leaves no row.
+    """
     revid, timestamp = resolve_revision(page, opener)
-    path = snapshot_path(page, revid, raw_dir)
-    if path.exists():
-        logger.info("snapshot up to date: %s", path)
-        return FetchOutcome(revid, timestamp, path, downloaded=False)
+    with session_factory() as session:
+        if session.get(PollSnapshot, revid) is not None:
+            logger.info("snapshot up to date: revision %s", revid)
+            return FetchOutcome(revid, timestamp, downloaded=False)
+
     data = download_wikitext(revid, opener)
-    _write_snapshot(path, data)
-    logger.info("downloaded snapshot %s", path)
-    return FetchOutcome(revid, timestamp, path, downloaded=True)
+    digest = hashlib.sha256(data).hexdigest()
+    wikitext = data.decode("utf-8")
+    with session_factory() as session:
+        existing = session.scalar(
+            select(PollSnapshot).where(PollSnapshot.sha256 == digest)
+        )
+        if existing is not None:
+            logger.info("content already stored as revision %s", existing.revision_id)
+            return FetchOutcome(revid, timestamp, downloaded=False)
+        session.add(
+            PollSnapshot(
+                revision_id=revid,
+                page=page,
+                wikitext=wikitext,
+                sha256=digest,
+                status="registered",
+            )
+        )
+        session.commit()
+    logger.info("downloaded snapshot revision %s", revid)
+    return FetchOutcome(revid, timestamp, downloaded=True)
