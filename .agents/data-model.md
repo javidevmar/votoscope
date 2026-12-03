@@ -23,6 +23,7 @@ Nunca se escribe DDL a mano ni ficheros SQL de inicialización. Nunca se edita u
 
 - En inglés; PK natural `ine_code` en `autonomous_community` y `province`; PK sustitutas `id` (serial) en el resto, con códigos naturales únicos aparte.
 - `bronze.ingestion`: una fila por fichero fuente (ruta, sha256 único, tamaño, fuente, estado, fecha).
+- `bronze.poll_snapshot`: una fila por revisión de la página de sondeos de Wikipedia (`revision_id` BIGINT, PK natural; `page` nullable — el título solo lo conoce `fetch-polls`; `wikitext`, `sha256` único y `status`: `registered` → `processed` | `failed`). Es el bronce de los sondeos; `bronze.ingestion` sigue siendo el registro de ficheros de elecciones.
 - `silver.autonomous_community` / `province` / `municipality`: geografía con códigos INE (municipio de 5 dígitos); CCAA y provincia usan `ine_code` como PK y las FK que las referencian se nombran por su clave (`autonomous_community_ine_code`, `province_ine_code`). `municipality.name` es nullable: los municipios extintos que no estén ni en el gazetteer ni en el 05 de su elección se cargan sin nombre. CERA se modela como pseudo-municipio `<provincia>999` (solo se ingiere su nivel provincial; los totales de CCAA y nación son sumas).
 - `silver.polling_station`: mesa, agnóstica a elección; UK (municipio, distrito, sección, código); las pseudo-mesas CERA cuelgan del municipio CERA.
 - `silver.election`: tipo + fecha + ámbito (CCAA o municipio; nacional sin ámbito); UK con nulls-not-distinct y CHECK de ámbito único.
@@ -37,7 +38,7 @@ Nunca se escribe DDL a mano ni ficheros SQL de inicialización. Nunca se edita u
 - `silver.turnout`: censo, blancos y nulos por mesa y elección; los votantes se derivan: `sum(vote.votes) + blank_votes + null_votes`.
 - `silver.vote`: votos por candidatura y mesa; UK (mesa, candidatura).
 - `silver.pollster`: firma encuestadora (nombre, `slug` único).
-- `silver.poll`: sondeo del snapshot de Wikipedia; `election_type` obligatorio y `election_id` nullable (la fuente publica sondeos de 2026 sin elección todavía); fechas de campo, muestra, participación y `revision_id` (BIGINT); `source` guarda la cabecera literal; `media` y `reestimator` guardan el medio/comisionante y el autor de la proyección alternativa cuando el literal de la firma los distingue (nulos si no).
+- `silver.poll`: sondeo del snapshot de Wikipedia; `election_type` obligatorio y `election_id` nullable (la fuente publica sondeos de 2026 sin elección todavía); fechas de campo, muestra, participación y `revision_id` (BIGINT, FK a `bronze.poll_snapshot.revision_id`; es el linaje del snapshot); `source` guarda la cabecera literal; `media` y `reestimator` guardan el medio/comisionante y el autor de la proyección alternativa cuando el literal de la firma los distingue (nulos si no).
 - `silver.poll_result`: porcentaje y proyección de escaños (`seats_min`–`seats_max`) de un partido en un sondeo; UK (`poll_id`, `party_id`).
 
 ### `gold` — vistas materializadas y vistas de solo lectura para la web

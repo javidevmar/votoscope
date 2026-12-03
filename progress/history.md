@@ -157,3 +157,13 @@ Las sesiones anteriores al arnés SDD están registradas en el historial de git.
 - **Review:** APPROVED (`progress/review_poll_source_drift.md`), trazabilidad R1–R13, inventario y SHA-256 de tests/fixtures contra el contrato sin desviaciones.
 - **Extra:** recreados `web/lib/logging.ts` y `web/lib/utils.ts` (el patrón `lib/` del `.gitignore` los ocultaba) y acotado el patrón a `/lib/` y `/lib64/`; índice OpenWiki generado (`openwiki/`, workflow y bloque en `AGENTS.md`).
 - **Cierre:** feature 20 `done`; commits atómicos en `main`, sin push ni PR. Siguiente: 21 `bronze_poll_snapshots` (spec primero).
+
+---
+
+## 2026-12-03 — Feature 21 `bronze_poll_snapshots` (bronce de sondeos en Postgres y linaje)
+
+- **Agente:** leader + spec-author + test-generator + implementer + reviewer (rama `feature/bronze-poll-snapshots` desde `main` `dfb4362`).
+- **Cambios:** `bronze.poll_snapshot` (una fila por revisión: `revision_id` PK, `page` nullable, `wikitext`, `sha256` único, `status` `registered`/`processed`/`failed`) y FK `silver.poll.revision_id` → bronce (migración `9620ac451df5`, FK `NOT VALID` para no romper los 588 sondeos locales previos); `fetch-polls` escribe el wikitexto en Postgres, deduplica por `sha256` y deja de crear ficheros en `data/raw/`; `ingest-polls --from-bronze` carga pendientes en orden ascendente sin disco y la ruta local `ingest-polls <ruta>` sigue funcionando (fila con `page` nulo, contenido de bronce inmutable, reutilización por sha); guard de revisión antes de cualquier insert, estados `processed`/`failed` con rollback de `silver`, resolución de elección sin pendientes y `bronze.ingestion` intacto para elecciones; ERD («Bronze polls» y «Silver polls»), `.agents/{architecture,data-model,data-sources,environment,status}.md`, `docs/ingestor/ingesta.md`, `ingestor/AGENTS.md` y `README.md` al día; spec con `tests.md` y contrato persistente.
+- **Review:** `CHANGES_REQUESTED` → corregido: guard R20 movido antes del insert de bronce, tests R20 (sin fila de bronce) y R12 (orden ascendente con dos pendientes), y `specs/021_bronze_poll_snapshots/tests.md` → **APPROVED**.
+- **Verificación:** RED 52 failed / 281 passed / 0 skipped y GREEN **334 passed / 0 skipped**; `./init.sh` exit 0 (ruff check/format, web tests/lint, `alembic check` sin drift); `alembic upgrade head` real sobre la base con 588 sondeos; linaje local 588/588 con `sha256` `75870f5b…`, segunda recarga `--force` idempotente, `bronze.ingestion` 69 filas sin altas de sondeos.
+- **Cierre:** feature 21 `done`; cuatro commits atómicos en `feature/bronze-poll-snapshots`, push de la rama y PR a `main`. La cola de features queda vacía.

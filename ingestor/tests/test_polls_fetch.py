@@ -1,15 +1,15 @@
-"""``fetch-polls``: fixed-revision wikitext snapshots (no network, no database).
+"""``fetch-polls``: fixed-revision wikitext snapshots written to bronze.
 
-The API responses and the wikitext snippet are real captures from 2026-10-17
-(see specs/polls_fetch/design.md).
+No network and no real schemas: the MediaWiki API transport is injected through
+a fake opener (see ``specs/006_polls_fetch``) and the database is the isolated
+test schemas from ``conftest.py``. The API responses and the wikitext snippet
+are real captures from 2026-10-17.
 """
 
-import ast
+import hashlib
 import io
 import json
 import logging
-import sys
-from http.client import IncompleteRead
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlparse
@@ -17,7 +17,7 @@ from urllib.request import Request
 
 import pytest
 
-from ingestor.cli import main
+from ingestor import cli
 from ingestor.errors import IngestError
 from ingestor.polls.fetch import (
     DEFAULT_PAGE,
@@ -26,9 +26,7 @@ from ingestor.polls.fetch import (
     fetch_snapshot,
     parse_revision_response,
     resolve_revision,
-    snapshot_dir,
 )
-from ingestor.settings import settings
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "wikipedia_polls"
 REVISION_RESPONSE = FIXTURES / "api_revision.json"
@@ -76,6 +74,49 @@ class FakeOpener:
         if isinstance(payload, Exception):
             raise payload
         return io.BytesIO(payload)
+
+
+def _snapshots(db) -> list:
+    """Every bronze snapshot row; the model is imported here so RED stays per-test."""
+    from sqlalchemy import select
+
+    from ingestor.models import PollSnapshot
+
+    with db() as session:
+        return list(
+            session.scalars(select(PollSnapshot).order_by(PollSnapshot.revision_id))
+        )
+
+
+def _seed_snapshot(
+    db,
+    revision_id: int,
+    wikitext: str,
+    *,
+    page: str | None = None,
+    status: str = "registered",
+):
+    """Insert one bronze snapshot row directly (FK-aware silver seeds)."""
+    from ingestor.models import PollSnapshot
+
+    with db() as session:
+        session.add(
+            PollSnapshot(
+                revision_id=revision_id,
+                page=page,
+                wikitext=wikitext,
+                sha256=hashlib.sha256(wikitext.encode("utf-8")).hexdigest(),
+                status=status,
+            )
+        )
+        session.commit()
+
+
+def _use_cli(db, tmp_path: Path, monkeypatch) -> None:
+    """Point the CLI at the test factory and a temporary RAW_DIR."""
+    monkeypatch.setattr(cli, "SessionLocal", db)
+    monkeypatch.setattr(cli, "configure_logging", lambda: None)
+    monkeypatch.setattr(cli.settings, "raw_dir", tmp_path)
 
 
 def test_parse_revision_response():  # R1
@@ -126,6 +167,8 @@ def test_retry_once_then_success(caplog):  # R10
 
 
 def test_retry_once_on_incomplete_read(caplog):  # R10
+    from http.client import IncompleteRead
+
     opener = FakeOpener(IncompleteRead(b"partial"), REVISION_RESPONSE.read_bytes())
     with caplog.at_level(logging.WARNING):
         assert resolve_revision(DEFAULT_PAGE, opener) == (REVID, TIMESTAMP)
@@ -140,164 +183,157 @@ def test_retry_gives_up():  # R11
     assert len(opener.calls) == 2
 
 
-def test_fetch_downloads_fixed_revision(tmp_path):  # R2, R3
+# --- Bronze writes (T1, T7: R7-R11) -----------------------------------------
+
+SHA = hashlib.sha256(WIKITEXT).hexdigest()
+
+
+def test_fetch_writes_bronze_snapshot(db):  # R7
     opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
-    outcome = fetch_snapshot(raw_dir=tmp_path, opener=opener)
+    outcome = fetch_snapshot(session_factory=db, opener=opener)
+
     raw_request = opener.calls[1][0]
     assert raw_request.full_url.startswith(f"{RAW_URL}?")
     assert _params(raw_request) == {"oldid": [str(REVID)], "action": ["raw"]}
-    expected = (
-        tmp_path / "polls" / "wikipedia-en" / "2026-general" / f"{REVID}.wikitext"
+    assert outcome == (REVID, TIMESTAMP, True)
+
+    (snapshot,) = _snapshots(db)
+    assert snapshot.revision_id == REVID
+    assert snapshot.page == DEFAULT_PAGE
+    assert snapshot.wikitext == WIKITEXT.decode("utf-8")
+    assert snapshot.sha256 == SHA
+    assert snapshot.status == "registered"
+
+
+def test_fetch_no_news_single_api_call(db):  # R8
+    _seed_snapshot(
+        db, REVID, WIKITEXT.decode("utf-8"), page=DEFAULT_PAGE, status="processed"
     )
-    assert outcome == (REVID, TIMESTAMP, expected, True)
-    assert expected.read_bytes() == WIKITEXT
+    opener = FakeOpener(REVISION_RESPONSE.read_bytes())
+
+    outcome = fetch_snapshot(session_factory=db, opener=opener)
+
+    assert len(opener.calls) == 1
+    assert _params(opener.calls[0][0])["action"] == ["query"]
+    assert "oldid" not in _params(opener.calls[0][0])
+    assert outcome == (REVID, TIMESTAMP, False)
+    (snapshot,) = _snapshots(db)
+    assert (snapshot.wikitext, snapshot.sha256) == (WIKITEXT.decode("utf-8"), SHA)
 
 
-def test_fetch_creates_missing_directories(tmp_path):  # R3
+def test_cli_fetch_no_news_exit_0(db, tmp_path, monkeypatch):  # R8, R23
+    _seed_snapshot(db, REVID, WIKITEXT.decode("utf-8"), page=DEFAULT_PAGE)
+    opener = FakeOpener(REVISION_RESPONSE.read_bytes())
+    monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
+    _use_cli(db, tmp_path, monkeypatch)
+
+    assert cli.main(["fetch-polls"]) == 0
+
+    assert len(opener.calls) == 1
+    assert len(_snapshots(db)) == 1
+
+
+def test_fetch_identical_content_other_revision_not_duplicated(
+    db, tmp_path, monkeypatch
+):  # R9
+    _seed_snapshot(
+        db, REVID - 1, WIKITEXT.decode("utf-8"), page=DEFAULT_PAGE, status="processed"
+    )
     opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
-    outcome = fetch_snapshot(raw_dir=tmp_path / "nested" / "raw", opener=opener)
-    assert outcome.path.read_bytes() == WIKITEXT
+    monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
+    _use_cli(db, tmp_path, monkeypatch)
+
+    assert cli.main(["fetch-polls"]) == 0
+
+    (snapshot,) = _snapshots(db)
+    assert snapshot.revision_id == REVID - 1
+    assert snapshot.sha256 == SHA
+    assert _params(opener.calls[1][0])["oldid"] == [str(REVID)]
 
 
-def test_download_failure_leaves_no_snapshot(tmp_path):  # R11
+def test_fetch_failure_leaves_no_snapshot(db):  # R10
     opener = FakeOpener(REVISION_RESPONSE.read_bytes(), URLError("network down"))
     with pytest.raises(IngestError, match="2 attempts"):
-        fetch_snapshot(raw_dir=tmp_path, opener=opener)
-    assert not list(tmp_path.rglob("*.wikitext"))
+        fetch_snapshot(session_factory=db, opener=opener)
+    assert _snapshots(db) == []
 
 
-def test_snapshot_write_is_atomic(tmp_path, monkeypatch):  # R11
-    def fail_replace(source, destination):
-        raise OSError("replace failed")
-
-    monkeypatch.setattr("ingestor.polls.fetch.os.replace", fail_replace)
+def test_fetch_writes_no_wikitext_file(db, tmp_path, monkeypatch):  # R11
     opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
-    with pytest.raises(OSError, match="replace failed"):
-        fetch_snapshot(raw_dir=tmp_path, opener=opener)
-    expected = (
-        tmp_path / "polls" / "wikipedia-en" / "2026-general" / f"{REVID}.wikitext"
-    )
-    assert not expected.exists()
-    assert not list(tmp_path.rglob("*.tmp"))
+    monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
+    _use_cli(db, tmp_path, monkeypatch)
+
+    assert cli.main(["fetch-polls"]) == 0
+
+    assert not list(tmp_path.rglob("*.wikitext"))
+    assert not list(tmp_path.rglob("*"))
+    assert len(_snapshots(db)) == 1
 
 
-def test_fetch_skips_existing_revision(tmp_path):  # R4
-    path = tmp_path / "polls" / "wikipedia-en" / "2026-general" / f"{REVID}.wikitext"
-    path.parent.mkdir(parents=True)
-    path.write_bytes(b"previous snapshot")
-    opener = FakeOpener(REVISION_RESPONSE.read_bytes())
-    outcome = fetch_snapshot(raw_dir=tmp_path, opener=opener)
-    assert len(opener.calls) == 1
-    assert path.read_bytes() == b"previous snapshot"
-    assert outcome == (REVID, TIMESTAMP, path, False)
-
-
-def test_page_option_title_and_dir(tmp_path):  # R5, R6
+def test_page_option_stores_title(db):  # R7
     other = "Opinion polling for the 2027 Spanish general election"
     opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
-    outcome = fetch_snapshot(other, raw_dir=tmp_path, opener=opener)
+    fetch_snapshot(other, session_factory=db, opener=opener)
     assert _params(opener.calls[0][0])["titles"] == [other]
-    expected_dir = "opinion-polling-for-the-2027-spanish-general-election"
-    assert outcome.path == (
-        tmp_path / "polls" / "wikipedia-en" / expected_dir / f"{REVID}.wikitext"
-    )
+    (snapshot,) = _snapshots(db)
+    assert snapshot.page == other
 
 
-def test_default_dir():  # R6
-    assert snapshot_dir(DEFAULT_PAGE) == "2026-general"
-    assert snapshot_dir(DEFAULT_PAGE.replace(" ", "_")) == "2026-general"
-    assert (
-        snapshot_dir("Opinion polling for the 2027 Spanish general election")
-        == "opinion-polling-for-the-2027-spanish-general-election"
-    )
-
-
-def test_cli_fetch_polls_downloads(tmp_path, monkeypatch):  # R14, R16
-    opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
-    monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
-    monkeypatch.setattr("ingestor.cli.configure_logging", lambda: None)
-    monkeypatch.setattr(settings, "raw_dir", tmp_path)
-    assert main(["fetch-polls"]) == 0
-    expected = (
-        tmp_path / "polls" / "wikipedia-en" / "2026-general" / f"{REVID}.wikitext"
-    )
-    assert expected.read_bytes() == WIKITEXT
-
-
-def test_cli_fetch_polls_no_news(tmp_path, monkeypatch):  # R4, R14, R16
-    path = tmp_path / "polls" / "wikipedia-en" / "2026-general" / f"{REVID}.wikitext"
-    path.parent.mkdir(parents=True)
-    path.write_bytes(b"previous snapshot")
-    opener = FakeOpener(REVISION_RESPONSE.read_bytes())
-    monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
-    monkeypatch.setattr("ingestor.cli.configure_logging", lambda: None)
-    monkeypatch.setattr(settings, "raw_dir", tmp_path)
-    assert main(["fetch-polls"]) == 0
-    assert len(opener.calls) == 1
-    assert path.read_bytes() == b"previous snapshot"
-
-
-def test_cli_failure_exit_1(tmp_path, monkeypatch, caplog):  # R12
-    opener = FakeOpener(URLError("network down"))
-    monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
-    monkeypatch.setattr("ingestor.cli.configure_logging", lambda: None)
-    monkeypatch.setattr(settings, "raw_dir", tmp_path)
-    with caplog.at_level(logging.ERROR):
-        assert main(["fetch-polls"]) == 1
-    assert "request failed" in caplog.text
-
-
-def test_logs_revision_and_outcome(tmp_path, caplog):  # R15
-    with caplog.at_level(logging.INFO):
-        opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
-        fetch_snapshot(raw_dir=tmp_path, opener=opener)
-        assert f"revid={REVID}" in caplog.text
-        assert "downloaded snapshot" in caplog.text
-        fetch_snapshot(
-            raw_dir=tmp_path, opener=FakeOpener(REVISION_RESPONSE.read_bytes())
-        )
-    assert "up to date" in caplog.text
-
-
-def test_no_real_urlopen_used(tmp_path, monkeypatch):  # R16
+def test_no_real_urlopen_used(db, monkeypatch):  # R25
     def forbidden(*args, **kwargs):
         raise AssertionError("urlopen must not be used when an opener is injected")
 
     monkeypatch.setattr("ingestor.polls.fetch.urlopen", forbidden)
     opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
-    fetch_snapshot(raw_dir=tmp_path, opener=opener)
+    fetch_snapshot(session_factory=db, opener=opener)
     assert opener.calls
 
 
-def test_stdlib_only():  # R7
-    import ingestor.polls.fetch
+def test_injectable_urllib_transport():  # R7, R25
+    from ingestor.polls import fetch
 
-    source = Path(ingestor.polls.fetch.__file__).read_text(encoding="utf-8")
-    imported: set[str] = set()
-    for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Import):
-            imported.update(alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            imported.add(node.module.split(".")[0])
-    assert imported <= sys.stdlib_module_names | {"ingestor"}
-    assert ingestor.polls.fetch.urlopen.__module__ == "urllib.request"
+    assert fetch.urlopen.__module__ == "urllib.request"
+    assert getattr(fetch, "Opener", None) is not None
 
 
-def test_docs_architecture():  # R17
+def test_logs_revision_and_outcome(db, caplog):  # R15
+    with caplog.at_level(logging.INFO):
+        opener = FakeOpener(REVISION_RESPONSE.read_bytes(), WIKITEXT)
+        fetch_snapshot(session_factory=db, opener=opener)
+        assert f"revid={REVID}" in caplog.text
+
+        fetch_snapshot(
+            session_factory=db, opener=FakeOpener(REVISION_RESPONSE.read_bytes())
+        )
+    assert "up to date" in caplog.text
+
+
+def test_cli_failure_exit_1(db, tmp_path, monkeypatch, caplog):  # R12
+    opener = FakeOpener(URLError("network down"))
+    monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
+    _use_cli(db, tmp_path, monkeypatch)
+    with caplog.at_level(logging.ERROR):
+        assert cli.main(["fetch-polls"]) == 1
+    assert "request failed" in caplog.text
+
+
+def test_docs_architecture():  # R27
     text = (REPO_ROOT / ".agents" / "architecture.md").read_text(encoding="utf-8")
     assert "fetch-polls" in text
-    assert "se descargan por CLI" in text
+    assert "bronze.poll_snapshot" in text
     assert "data/raw/polls/" in text
 
 
-def test_docs_ingestor_agents():  # R18
+def test_docs_ingestor_agents():  # R28
     text = (REPO_ROOT / "ingestor" / "AGENTS.md").read_text(encoding="utf-8")
     assert "fetch-polls" in text
     assert "fetch.py" in text
-    assert "se descargan por CLI" in text
+    assert "poll_snapshot" in text
+    assert "--from-bronze" in text
 
 
-def test_docs_ingesta():  # R19
+def test_docs_ingesta():  # R27
     text = (REPO_ROOT / "docs" / "ingestor" / "ingesta.md").read_text(encoding="utf-8")
     assert "fetch-polls" in text
-    assert "polls/wikipedia-en/" in text
+    assert "poll_snapshot" in text
+    assert "--from-bronze" in text

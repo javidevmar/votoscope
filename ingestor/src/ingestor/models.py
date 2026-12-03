@@ -54,6 +54,19 @@ class Ingestion(Base):
     )
 
 
+class PollSnapshot(Base):
+    """One Wikipedia polls revision stored as the bronze snapshot."""
+
+    __tablename__ = "poll_snapshot"
+    __table_args__: ClassVar[TableArgs] = {"schema": "bronze"}
+
+    revision_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    page: Mapped[str | None] = mapped_column(Text)  # title; null from a local file
+    wikitext: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64), unique=True)
+    status: Mapped[str] = mapped_column(String(20), default="registered")
+
+
 # --------------------------------------------------------------------- silver
 
 
@@ -282,7 +295,9 @@ class Poll(Base):
     fieldwork_end: Mapped[date | None] = mapped_column(Date)
     sample_size: Mapped[int | None]
     turnout: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
-    revision_id: Mapped[int] = mapped_column(BigInteger)
+    revision_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("bronze.poll_snapshot.revision_id")
+    )
 
 
 class PollResult(Base):

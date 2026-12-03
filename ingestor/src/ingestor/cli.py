@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
                 refresh_gold=refresh_gold,
             )
         if args.command == "fetch-polls":
-            return polls.run_fetch(args, settings=settings)
+            return polls.run_fetch(args, session_factory=SessionLocal)
         if args.command == "ingest-polls":
             return polls.run_ingest(
                 args, session_factory=SessionLocal, settings=settings

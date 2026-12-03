@@ -123,10 +123,11 @@ def _doc(*parts: str) -> str:
     return (REPO_ROOT.joinpath(*parts)).read_text(encoding="utf-8")
 
 
-def test_docs_data_model():  # R11, R12
+def test_docs_data_model():  # R11, R12, R27
     text = _doc(".agents", "data-model.md")
     assert "parties.py" in text
     assert "party_catalog.toml" in text
+    assert "bronze.poll_snapshot" in text
     assert "provisional" not in text.lower()
 
 

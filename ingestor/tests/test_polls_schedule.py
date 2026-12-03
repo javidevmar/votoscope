@@ -7,6 +7,7 @@ test schemas (``conftest.py``; skipped without Postgres).
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import logging
@@ -19,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ingestor import cli
-from ingestor.models import Election, Ingestion, Party, Poll, PollResult, Pollster
+from ingestor.models import Election, Party, Poll, PollResult, Pollster
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "wikipedia_polls"
 REVISION_RESPONSE = FIXTURES / "api_revision.json"
@@ -76,9 +77,27 @@ def _seed_election(db) -> int:
         return election.id
 
 
+def _add_snapshot(
+    session: Session, revision_id: int, wikitext: str, status: str
+) -> None:
+    """One bronze snapshot row (the model is imported here so RED stays per-test)."""
+    from ingestor.models import PollSnapshot
+
+    session.add(
+        PollSnapshot(
+            revision_id=revision_id,
+            page=None,
+            wikitext=wikitext,
+            sha256=hashlib.sha256(wikitext.encode("utf-8")).hexdigest(),
+            status=status,
+        )
+    )
+
+
 def _seed_pending_poll(db) -> int:
     """A manual poll without an election, pending the resolution pass."""
     with db() as session:
+        _add_snapshot(session, 1, "manual poll snapshot", "processed")
         pollster = Pollster(name="Manual", slug="manual")
         session.add(pollster)
         session.flush()
@@ -99,9 +118,15 @@ def _seed_pending_poll(db) -> int:
 
 def _state(db) -> tuple:
     """Bronze rows plus the silver ids/counts that a no-news cycle must not touch."""
+    from ingestor.models import PollSnapshot
+
     with db() as session:
         return (
-            len(list(session.scalars(select(Ingestion)))),
+            list(
+                session.scalars(
+                    select(PollSnapshot.revision_id).order_by(PollSnapshot.revision_id)
+                )
+            ),
             _ids(session, Poll),
             _ids(session, PollResult),
             _ids(session, Pollster),
@@ -124,6 +149,7 @@ def test_docs_environment_schedule():  # R1, R2, R3
         "launchd",
         "fetch-polls",
         "ingest-polls",
+        "ingest-polls --from-bronze",
         "data/polls-sync.log",
         "polls-sync.yml",
         "Exit code",
@@ -160,13 +186,21 @@ def test_workflow_skeleton():  # R4, R5
 # --- The "no news" path of fetch-polls (T4: R6, R7) -------------------------
 
 
-def test_no_news_fetch_makes_one_api_call(tmp_path, monkeypatch):  # R6, R7
-    path = _snapshot(tmp_path, REVID)
-    before = path.read_bytes()
+def test_no_news_fetch_makes_one_api_call(db, tmp_path, monkeypatch):  # R6, R7, R8
+    from ingestor.models import PollSnapshot
+
+    wikitext = "previous snapshot"
+    with db() as session:
+        _add_snapshot(session, REVID, wikitext, "processed")
+        session.commit()
+        before = (
+            session.get(PollSnapshot, REVID).wikitext,
+            session.get(PollSnapshot, REVID).sha256,
+        )
+
     opener = FakeOpener(REVISION_RESPONSE.read_bytes())
     monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
-    monkeypatch.setattr(cli, "configure_logging", lambda: None)
-    monkeypatch.setattr(cli.settings, "raw_dir", tmp_path)
+    _use_cli(db, tmp_path, monkeypatch)
 
     assert cli.main(["fetch-polls"]) == 0
 
@@ -174,7 +208,9 @@ def test_no_news_fetch_makes_one_api_call(tmp_path, monkeypatch):  # R6, R7
     params = parse_qs(urlparse(opener.calls[0][0].full_url).query)
     assert params["action"] == ["query"]
     assert "oldid" not in params
-    assert path.read_bytes() == before
+    with db() as session:
+        snapshot = session.get(PollSnapshot, REVID)
+        assert (snapshot.wikitext, snapshot.sha256) == before
 
 
 # --- The full "no news" cycle (T5: R8, R9, R10) -----------------------------
@@ -207,11 +243,10 @@ def test_no_news_cycle_writes_nothing(db, tmp_path, monkeypatch):  # R8, R9, R10
 # --- Missing page fails the cycle (T6: R11) ---------------------------------
 
 
-def test_missing_page_fails_cycle(tmp_path, monkeypatch, caplog):  # R11
+def test_missing_page_fails_cycle(db, tmp_path, monkeypatch, caplog):  # R11
     opener = FakeOpener(MISSING_RESPONSE.read_bytes())
     monkeypatch.setattr("ingestor.polls.fetch.urlopen", opener)
-    monkeypatch.setattr(cli, "configure_logging", lambda: None)
-    monkeypatch.setattr(cli.settings, "raw_dir", tmp_path)
+    _use_cli(db, tmp_path, monkeypatch)
 
     with caplog.at_level(logging.ERROR):
         assert cli.main(["fetch-polls"]) == 1

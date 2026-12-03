@@ -53,7 +53,7 @@ Next.js que lee `gold` en servidor. `data/raw/` (bronce) no se versiona.
   uv run ingestor load-geography
   uv run ingestor ingest ../data/raw/congreso
   uv run ingestor fetch-polls
-  uv run ingestor ingest-polls
+  uv run ingestor ingest-polls --from-bronze
   ```
 
 ## Web
