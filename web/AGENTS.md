@@ -70,6 +70,20 @@ pnpm dlx shadcn@latest add <componente>   # añadir UI de shadcn
 - El nivel efectivo se calcula en cada llamada desde `LOG_LEVEL`; si falta o no es válido, `info`. Formato: fecha ISO, nivel y ámbito `[votoscope-web]`.
 - Nunca se loguean la URL de conexión ni credenciales.
 
+## Diseño (Stitch)
+
+MCP remoto `stitch` (`https://stitch.googleapis.com/mcp`), disponible en OpenCode
+y Antigravity. En OpenCode la clave se lee de
+`~/.config/opencode/stitch-api-key` (`{file:…}` en `opencode.json`), nunca del
+repositorio.
+
+El proyecto canónico de este frontend es
+[Votoscope](https://stitch.google.com/projects/732536898121434022)
+(`projectId` `732536898121434022`): úsalo en `list_screens`, `get_screen`,
+`download_file`, etc. Sus pantallas (nacional, CCAA, provincia y municipio;
+desktop/tablet/mobile) son la referencia visual de `web/`. Stitch es solo una
+herramienta de diseño: el código de producción no depende de él en runtime.
+
 ## Tests
 
 - Runner nativo de Node: `node --test` (sin framework ni transpilador; Node ≥ 24). Los tests viven en `web/tests/*.test.ts`.
