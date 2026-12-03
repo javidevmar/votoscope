@@ -22,9 +22,10 @@ Mientras el destino sea el Postgres local (docker-compose), el job que sincroniz
 
 ```crontab
 # Sondeos (Wikipedia): cada 12 h (06:00 y 18:00 locales); `crontab -e` para instalarla.
-0 6,18 * * * cd /Users/javier/Developer/1poller/ingestor && { /opt/homebrew/bin/uv run ingestor fetch-polls && /opt/homebrew/bin/uv run ingestor ingest-polls; } >> /Users/javier/Developer/1poller/data/polls-sync.log 2>&1
+0 6,18 * * * cd /Users/javier/Developer/1poller/ingestor && { /opt/homebrew/bin/uv run ingestor fetch-polls && /opt/homebrew/bin/uv run ingestor ingest-polls --from-bronze; } >> /Users/javier/Developer/1poller/data/polls-sync.log 2>&1
 ```
 
+- `fetch-polls` escribe la revisión en `bronze.poll_snapshot` (Postgres) e `ingest-polls --from-bronze` carga desde bronce sin leer ficheros locales; `data/raw/polls/` queda solo como entrada manual opcional.
 - Sin novedades el ciclo es una única llamada ligera a la API y termina con exit 0 sin escribir nada (salvo el pase de resolución de elección, que corre igual).
 - Exit code: `0` = sincronizado o sin novedades; distinto de 0 = error (página ausente o renombrada, red caída, Postgres parado) y el mensaje queda en `data/polls-sync.log`. El `&&` evita que `ingest-polls` corra si el fetch falló.
 - Las llaves `{ …; }` agrupan la cadena para que `>>` y `2>&1` cubran también la salida de `fetch-polls`: sin ellas la redirección solo aplicaría al último comando.

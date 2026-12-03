@@ -12,7 +12,7 @@ Votoscope es un agregador de resultados electorales de España.
 ## Dos partes
 
 1. **Ingestador — `ingestor/` (Python)**: pipeline bronce → plata → oro sobre PostgreSQL.
-   - **Bronce**: ficheros originales, inmutables, en `data/raw/`, más un registro por fichero en `bronze.ingestion` (ruta, sha256, tamaño, fuente, estado). Un fichero corregido entra como fichero nuevo.
+   - **Bronce**: ficheros originales, inmutables, en `data/raw/`, más un registro por fichero en `bronze.ingestion` (ruta, sha256, tamaño, fuente, estado). Un fichero corregido entra como fichero nuevo. Los sondeos de Wikipedia no viven en disco: su bronce es `bronze.poll_snapshot` (una fila por revisión con título, wikitexto, sha256 y estado).
    - **Plata**: tablas normalizadas en el esquema `silver`. Sin agregados.
    - **Oro**: cuatro **vistas materializadas** de resultados (`election_summary`, `result_by_area`, `result_by_station`, `station_turnout`, con índices) y dos **vistas** de sondeos (`poll_flat`, `poll_trend`), todas de solo lectura, en el esquema `gold`, creadas por migración desde `ingestor/src/ingestor/gold.py` (`matview_ddl()`, `index_ddl()` y `view_ddl()`). Las materializadas se refrescan con `uv run ingestor refresh-gold [--concurrently]` y al final de `ingest` si algún fichero quedó `processed`; entre refrescos pueden servir datos obsoletos. Los agregados y porcentajes solo existen aquí; la web no los recalcula. Contrato pantalla ↔ vista: [`../docs/db/gold.md`](../docs/db/gold.md).
 2. **Frontend — `web/` (Next.js 16, App Router, TypeScript)**: scaffold hecho con pnpm 10.28, Tailwind CSS 4 y shadcn/ui. Lee las vistas `gold` a través de un BFF obligatorio en `web/app/api/` (Route Handlers y módulos privados `_lib/`): toda llamada a PostgreSQL o a servicios externos vive ahí y el navegador no accede a la base. Render en servidor (Server Components), con el rol de solo lectura `votoscope_web`. Arranque local: `cd web && pnpm install && pnpm dev` (build: `pnpm build`; tests: `pnpm test`). Contrato de datos: [`../docs/db/gold.md`](../docs/db/gold.md).
@@ -20,12 +20,13 @@ Votoscope es un agregador de resultados electorales de España.
 ## Flujo de datos
 
 ```
-data/raw/  →  bronze.ingestion (registro)  →  silver (normalizado)  →  gold (matviews y vistas)  →  web/
+data/raw/  →  bronze.ingestion (registro de ficheros)  →  silver (normalizado)  →  gold (matviews y vistas)  →  web/
+Wikipedia (fetch-polls)  →  bronze.poll_snapshot  ───────────────────────────────↗
 ```
 
-El ingestador no descarga nada: trabaja sobre los ficheros que haya en `data/raw/`. Excepción acotada: los sondeos de Wikipedia se descargan por CLI (`uv run ingestor fetch-polls`), porque la revisión fija forma parte del contrato del snapshot.
+El ingestador no descarga nada: trabaja sobre los ficheros que haya en `data/raw/`. Excepción acotada: los sondeos de Wikipedia se descargan por CLI (`uv run ingestor fetch-polls`), que escribe el wikitexto de la revisión fija en `bronze.poll_snapshot`; no crea ficheros. `ingest-polls` carga ese snapshot desde la tabla (`--from-bronze`) o desde un `.wikitext` local.
 
-Bronce por proceso: `data/raw/congreso/{código}/` con los 10 `.DAT` (los ZIP originales se quedan en `refs/congreso/`, ver [data-sources.md](data-sources.md)). Bronce de sondeos: `data/raw/polls/wikipedia-en/2026-general/{revid}.wikitext` (wikitexto de una revisión fija; lo baja `uv run ingestor fetch-polls`).
+Bronce por proceso: `data/raw/congreso/{código}/` con los 10 `.DAT` (los ZIP originales se quedan en `refs/congreso/`, ver [data-sources.md](data-sources.md)). Bronce de sondeos: `bronze.poll_snapshot` (revisión fija, título, wikitexto, sha256 y estado); `data/raw/polls/wikipedia-en/2026-general/{revid}.wikitext` queda solo como entrada local opcional de `ingest-polls`.
 
 ## Mapa del repositorio
 

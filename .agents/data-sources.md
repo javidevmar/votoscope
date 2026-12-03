@@ -116,11 +116,12 @@ Avisos del gazetteer: la CCAA 08 se llama `Castilla - La Mancha` (literal de `co
 intención de voto al Congreso desde las generales del 23-jul-2023. Alcance: la
 sección *Voting intention estimates* (tablas por año, ámbito nacional).
 
-- **Snapshot (bronce)**: wikitexto de una revisión fija
-  (`data/raw/polls/wikipedia-en/2026-general/{revid}.wikitext`), descargado por
-  `uv run ingestor fetch-polls` (API, `oldid`) y cargado por
-  `uv run ingestor ingest-polls` en `pollster`/`poll`/`poll_result`
-  (`bronze.ingestion`, fuente `wikipedia-en`).
+- **Snapshot (bronce)**: el wikitexto de una revisión fija vive en
+  `bronze.poll_snapshot` en Postgres (revisión, título, wikitexto, sha256 y
+  estado), escrito por `uv run ingestor fetch-polls` (API, `oldid=`) y cargado
+  por `uv run ingestor ingest-polls --from-bronze` en
+  `pollster`/`poll`/`poll_result`. `data/raw/polls/wikipedia-en/2026-general/{revid}.wikitext`
+  es solo una entrada local opcional de `ingest-polls` (recargas sin red).
 - **Formato**: tablas de wikitexto; `cabecera` a dos filas; cuatro columnas
   fijas (firma, fechas, muestra, `participación`) + columnas de partido +
   `Lead`; las celdas de partido llevan `%` y proyección de escaños.

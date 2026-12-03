@@ -42,30 +42,33 @@ uv run ingestor ingest ../data/raw/congreso/02202307 --force
 Descarga a bronce el wikitexto de una revisión **fija** de la página de sondeos de Wikipedia (por defecto, «Opinion polling for the 2026 Spanish general election»).
 
 - Resuelve la revisión actual con la API (`action=query&prop=revisions&rvprop=ids|timestamp&redirects=1`) y descarga el wikitexto de esa revisión con `index.php?oldid={revid}&action=raw` (la revisión queda fijada por `oldid`).
-- Escribe en `RAW_DIR/polls/wikipedia-en/2026-general/{revid}.wikitext`; `--page` apunta a otra página y su carpeta pasa a ser un slug del título (p. ej. `opinion-polling-for-the-2027-spanish-general-election/`).
-- Si esa revisión ya está en disco, no la repite: el ciclo **sin novedades es una sola llamada a la API** y termina con exit 0.
-- Peticiones con `urllib` de la biblioteca estándar, User-Agent identificativo, timeout de 30 s y un reintento; si la petición falla tras el reintento, sale con exit 1 y log de error.
-- No toca la base de datos: el registro en `bronze.ingestion` lo hará `ingest-polls` al cargar el snapshot.
+- Escribe una fila en `bronze.poll_snapshot` con `revision_id`, el título (`page`), el wikitexto, su `sha256` y estado `registered`. **No crea ficheros**: el bronce de sondeos es la tabla, no `data/raw/`.
+- Si esa revisión ya está en `bronze.poll_snapshot`, no descarga: el ciclo **sin novedades es una sola llamada a la API** y termina con exit 0.
+- Si el `sha256` del contenido ya existe bajo otra revisión, no inserta una fila duplicada (avisa de la revisión que ya lo almacena) y sale con 0.
+- Peticiones con `urllib` de la biblioteca estándar, User-Agent identificativo, timeout de 30 s y un reintento; si la petición falla tras el reintento, sale con exit 1, log de error y ninguna fila nueva.
+- Necesita base de datos: el CLI inyecta `SessionLocal`.
 
 ```sh
 uv run ingestor fetch-polls
 uv run ingestor fetch-polls --page "Opinion polling for the 2027 Spanish general election"
 ```
 
-### `ingestor ingest-polls [ruta] [--force]`
+### `ingestor ingest-polls [ruta | --from-bronze] [--force]`
 
-Carga en `silver` los sondeos de los snapshots de Wikipedia (ficheros `.wikitext`).
+Carga en `silver` los sondeos de un snapshot de Wikipedia, desde `bronze.poll_snapshot` o desde un fichero local.
 
-- `<ruta>` puede ser un fichero de snapshot o un directorio; sin ruta se procesan los `.wikitext` bajo `RAW_DIR/polls/` (recursivo). El nombre debe ser `{revision_id}.wikitext` y el fichero debe estar bajo `RAW_DIR` (bronce guarda rutas relativas).
-- Registra cada snapshot en `bronze.ingestion` con su sha256, tamaño y `source = wikipedia-en`; si ya está `processed` (mismo sha256), se salta.
-- **Guard de revisión**: un snapshot con `revision_id` anterior al máximo ya cargado (`max(poll.revision_id)`) se ignora con warning y no se registra en bronce; `--force` reprocesa tanto los `processed` como los anteriores.
+- `--from-bronze` lee las filas de `bronze.poll_snapshot` que no estén `processed`, en orden ascendente de `revision_id`, sin leer ningún fichero local; es la vía del ciclo 2×/día. La ruta posicional se ignora.
+- Sin `--from-bronze`, `<ruta>` puede ser un fichero de snapshot o un directorio; sin ruta se procesan los `.wikitext` bajo `RAW_DIR/polls/` (recursivo). El nombre debe ser `{revision_id}.wikitext` y el fichero debe estar bajo `RAW_DIR`.
+- En la ruta local, la primera vez inserta la fila de `bronze.poll_snapshot` con `page` nulo (el fichero no lleva el título), el `sha256` del contenido y estado `registered`; si la revisión ya existe **no la modifica** (se carga su wikitexto de bronce). Si el `sha256` ya está bajo otra revisión (un fichero copiado), reutiliza esa fila con un warning.
+- El estado vive en `bronze.poll_snapshot` (`registered` → `processed` | `failed`); `bronze.ingestion` no se toca para los sondeos.
+- **Guard de revisión**: un snapshot con `revision_id` anterior al máximo ya cargado (`max(poll.revision_id)`) se ignora con warning y sale con 0; `--force` reprocesa tanto los `processed` como los anteriores.
 - Antes de decidir qué snapshots están pendientes corre el **pase de resolución de elección** (ver «Comportamiento de `ingest-polls`»); también cuando no hay ningún snapshot nuevo.
 - Un error en un snapshot no aborta los demás: se registra y se sigue; sale con código 1 si alguno falla (0 si todo queda `processed`/`skipped`, también sin snapshots pendientes).
 - No refresca las vistas materializadas de resultados: los sondeos son vistas normales y reflejan `silver` al instante.
 
 ```sh
-uv run ingestor ingest-polls                                   # todo RAW_DIR/polls/
-uv run ingestor ingest-polls ../data/raw/polls/wikipedia-en/2026-general/1380713440.wikitext
+uv run ingestor ingest-polls --from-bronze                     # ciclo 2×/día (sin ficheros)
+uv run ingestor ingest-polls ../data/raw/polls/wikipedia-en/2026-general/1383194971.wikitext
 uv run ingestor ingest-polls ../data/raw/polls --force
 ```
 
@@ -124,12 +127,12 @@ Por cada carpeta de elección, todo el trabajo de plata va en **una transacción
 
 ## Comportamiento de `ingest-polls`
 
-Por cada snapshot, todo el trabajo de plata va en **una transacción**; el registro en bronce y los cambios de estado van en transacciones aparte (igual que en `ingest`):
+Por cada snapshot, todo el trabajo de plata va en **una transacción**; el estado en `bronze.poll_snapshot` va en transacciones aparte (igual que en `ingest`):
 
-1. **Resolución de elección**: al inicio de cada ejecución, cada sondeo con `election_id` nulo se enlaza a la primera elección del mismo `election_type`, de ámbito nacional (sin CCAA ni municipio) y fecha estrictamente posterior a su `fieldwork_end`. Sin candidata o sin `fieldwork_end`, queda nulo. Es idempotente (solo mira los nulos), así que un sondeo cargado en una ejecución queda enlazado en la siguiente.
-2. **Bronce**: se calcula el sha256 del snapshot. Si no está en `bronze.ingestion`, se registra (`registered`, ruta relativa a `RAW_DIR`, tamaño, fuente `wikipedia-en`); si ya está `processed`, se salta (salvo `--force`).
-3. **Guard de revisión**: si el `revision_id` es anterior a `max(poll.revision_id)`, el snapshot se ignora con warning y sin registrar (salvo `--force`).
-4. **Parseo**: el wikitexto se convierte en filas de sondeo con el adaptador de la fuente (`polls/adapters/wikipedia_polls.py`).
+1. **Resolución de elección**: al inicio de cada ejecución, cada sondeo con `election_id` nulo se enlaza a la primera elección del mismo `election_type`, de ámbito nacional (sin CCAA ni municipio) y fecha estrictamente posterior a su `fieldwork_end`. Sin candidata o sin `fieldwork_end`, queda nulo. Es idempotente (solo mira los nulos), así que un sondeo cargado en una ejecución queda enlazado en la siguiente; también corre sin snapshots pendientes.
+2. **Bronce**: el snapshot se lee de `bronze.poll_snapshot` (vía `--from-bronze`) o se inserta desde un `.wikitext` local (`page` nulo, `sha256` del fichero, `registered`). Una revisión existente no se modifica: su wikitexto, `sha256` y `page` son inmutables; solo cambia `status`. Si un fichero local repite el `sha256` de otra revisión, se reutiliza esa fila con un warning (el `sha256` es único). `bronze.ingestion` no se usa para sondeos.
+3. **Guard de revisión**: si el `revision_id` es anterior a `max(poll.revision_id)`, el snapshot se omite con warning (salvo `--force`); no se inserta ni se modifica bronce.
+4. **Parseo**: el wikitexto **de bronce** se convierte en filas de sondeo con el adaptador de la fuente (`polls/adapters/wikipedia_polls.py`).
 5. **Validaciones** (antes de tocar `silver`): cada fila necesita firma (literal y nombre de encuestadora) y al menos dos partidos con valor; porcentajes 0–100, escaños 0–350 y `seats_min ≤ seats_max`; un snapshot sin sondeos es error (protege el borrado total de `silver`). La suma de porcentajes de un sondeo por encima de 100.5 solo avisa (la página no publica «otros»).
 6. **Plata (una transacción)**: get-or-create de `pollster` (por el slug de la firma) y de
    `party`: el adaptador resuelve cada rótulo de columna contra el catálogo
@@ -139,13 +142,16 @@ Por cada snapshot, todo el trabajo de plata va en **una transacción**; el regis
    El adaptador separa además los papeles del literal de firma —encuestadora, medio y
    reestimador— y el loader los escribe en `poll.source` (literal completo),
    `poll.media` y `poll.reestimator` (nulos cuando el literal no los distingue).
-   **Borrado total** de `poll`/`poll_result` e inserción de las filas del snapshot.
-   `silver` refleja el último snapshot ingerido; el histórico de revisiones vive en bronce.
+   **Borrado total** de `poll`/`poll_result` e inserción de las filas del snapshot, con
+   `poll.revision_id` = la revisión del snapshot de bronce (FK a
+   `bronze.poll_snapshot.revision_id`). `silver` refleja el último snapshot ingerido;
+   el histórico de revisiones vive en bronce y el linaje se consulta con un `JOIN` por
+   `revision_id`.
    La recarga (`--force`) es idempotente: reemplaza `poll`/`poll_result` enteros, así que
    el mismo snapshot deja el mismo contenido sin duplicar filas.
-7. **Estados**: si todo va bien, los sondeos quedan en `silver` y el fichero pasa a `processed`; si algo falla, la transacción se deshace y el fichero queda `failed` (la próxima ejecución lo reintenta).
+7. **Estados**: si todo va bien, los sondeos quedan en `silver` y la fila de `bronze.poll_snapshot` pasa a `processed`; si algo falla, la transacción de `silver` se deshace, la fila queda `failed` y la próxima ejecución la reintenta. Un fallo no aborta el resto de snapshots.
 
-- Las filas de `poll` cargadas antes de la migración de `media`/`reestimator` quedan con esas columnas nulas hasta recargar el snapshot con `uv run ingestor ingest-polls --force`; sin `--force`, el estado `processed` y el guard de revisión saltan el snapshot.
+- Las filas de `poll` cargadas antes de la migración de `media`/`reestimator` quedan con esas columnas nulas hasta recargar el snapshot con `uv run ingestor ingest-polls --from-bronze --force`; sin `--force`, el estado `processed` y el guard de revisión saltan el snapshot.
 
 ## Qué queda en `silver`
 
@@ -165,7 +171,7 @@ Por cada snapshot, todo el trabajo de plata va en **una transacción**; el regis
 - Los votantes no se almacenan: se derivan como `sum(vote.votes) + blank_votes + null_votes`.
 - Los sondeos (`pollster`, `poll`, `poll_result`) los carga `ingest-polls` y se reemplazan enteros en cada carga: `silver` refleja el último snapshot ingerido, no un histórico; recargar el mismo snapshot (`--force`) es idempotente y deja el mismo contenido.
 - No se cargan: el `04` (candidatos), los agregados `05`–`08` (el `05` solo se usa como fuente de nombres) ni las filas agregadas de CERA (CCAA y nacional: son sumas de las provinciales).
-- `bronze.ingestion` guarda una fila por fichero leído (ruta, sha256, tamaño, fuente y estado).
+- `bronze.ingestion` guarda una fila por fichero leído de elecciones (ruta, sha256, tamaño, fuente y estado); los snapshots de sondeos viven en `bronze.poll_snapshot`.
 
 ## Esquema `gold`
 

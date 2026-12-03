@@ -6,7 +6,7 @@ Proceso: toda feature con `sdd: true` en [`../feature_list.json`](../feature_lis
 
 ## Qué es
 
-Pipeline de datos (Python) que convierte los ficheros electorales descargados en local en tablas normalizadas de PostgreSQL y en las relaciones `gold` que consume el frontend: cuatro vistas materializadas de resultados y dos vistas de sondeos. Patrón medallón: bronce (ficheros + registro) → plata (`silver`) → oro (`gold`).
+Pipeline de datos (Python) que convierte los ficheros electorales descargados en local en tablas normalizadas de PostgreSQL y en las relaciones `gold` que consume el frontend: cuatro vistas materializadas de resultados y dos vistas de sondeos. Patrón medallón: bronce (ficheros + registro, y `bronze.poll_snapshot` para los sondeos) → plata (`silver`) → oro (`gold`).
 
 Los datos electorales se siguen descargando a mano; los sondeos de Wikipedia se descargan por CLI (`fetch-polls`) porque la revisión fija es parte del contrato del snapshot.
 
@@ -21,17 +21,17 @@ Los datos electorales se siguen descargando a mano; los sondeos de Wikipedia se 
 - **`.env.example`** — variables de entorno; copiar a `.env` para sobrescribir (gitignored).
 - **`src/ingestor/settings.py`** — configuración: `DATABASE_URL` (por defecto, el Postgres de docker-compose en `localhost:5434`), `RAW_DIR` (por defecto, `../data/raw`) e `INE_DIR` (por defecto, `../refs/ine`).
 - **`src/ingestor/db.py`** — engine y factoría de sesiones de SQLAlchemy.
-- **`src/ingestor/bronze.py`** — registro bronce compartido: `sha256()`, `find_registered()`, `register()` y `mark()` sobre `bronze.ingestion` (ruta relativa, sha256, tamaño, fuente y estado); lo usan los loaders de elecciones y de sondeos.
-- **`src/ingestor/models.py`** — definición del esquema, modelo v2 (inglés; esquemas `bronze`, `silver` y `gold`; PK natural INE en `autonomous_community`/`province`); las cuatro vistas materializadas de `gold` son `Table` de Core con `info={"matview": True}` y las dos vistas de sondeos con `info={"view": True}`, sin PK/FK.
+- **`src/ingestor/bronze.py`** — registro bronce compartido de ficheros: `sha256()`, `find_registered()`, `register()` y `mark()` sobre `bronze.ingestion` (ruta relativa, sha256, tamaño, fuente y estado); lo usa el loader de elecciones. Los sondeos no pasan por aquí: su bronce es `bronze.poll_snapshot`.
+- **`src/ingestor/models.py`** — definición del esquema, modelo v2 (inglés; esquemas `bronze`, `silver` y `gold`; PK natural INE en `autonomous_community`/`province`; `bronze.poll_snapshot` con PK natural `revision_id`); las cuatro vistas materializadas de `gold` son `Table` de Core con `info={"matview": True}` y las dos vistas de sondeos con `info={"view": True}`, sin PK/FK.
 - **`src/ingestor/gold.py`** — única fuente del DDL de `gold`, parametrizado por esquema: `MATVIEWS`/`matview_ddl()` (cuatro vistas materializadas), `index_ddl()` (sus siete índices) y `VIEWS`/`view_ddl()` (las dos vistas de sondeos); `refresh_gold()` refresca las materializadas (normal o `CONCURRENTLY`). Lo consumen la migración, el CLI y los tests.
 - **`src/ingestor/parties.py`** — resolución compartida de la identidad de partido: normalización → catálogo `data/party_catalog.toml` (con `color` opcional validado) → nombre existente → alta con warning; el resolver aplica el color curado a las filas nuevas y existentes.
 - **`src/ingestor/elections/`** — dominio de elecciones (ficheros del ministerio):
   - `parsers/` — longitud fija, agnóstica al proceso: un módulo por fichero (`file02`, `file03`, `file05`, `file09`, `file10`) y helpers en `common.py`.
   - `adapters/` — reglas por proceso electoral; registro por código (`congreso.py` para el 02; Senado/autonómicas/municipales añadirán módulo propio).
   - `loaders/` — persistencia: `geography.py` (`load-geography`), `election.py` (bronce: descubre, registra y marca el estado de los ficheros de una elección) y `silver.py` (plata: candidaturas, geografía y hechos de una elección).
-- **`src/ingestor/polls/`** — dominio de sondeos: `fetch.py` (descarga del snapshot: resuelve la revisión actual vía API y baja su wikitexto a `data/raw/polls/`; solo `urllib` de la stdlib); `parsers/wikitext.py`, lexer genérico de tablas de wikitexto (sondeos de Wikipedia; expande `rowspan` y `colspan`); `adapters/wikipedia_polls.py`, reglas de la fuente de sondeos (secciones y tablas por año, cabecera —con la separación de encuestadora/medio/reestimador del literal de firma—, partidos); `loaders/polls.py`, bronce de los snapshots (`ingest-polls`) con guard de revisión; `loaders/silver.py`, plata (encuestadoras, partidos, sondeos y enlace con elecciones).
+- **`src/ingestor/polls/`** — dominio de sondeos: `fetch.py` (descarga del snapshot con `urllib`: resuelve la revisión actual vía API y escribe su wikitexto en `bronze.poll_snapshot`, sin ficheros); `parsers/wikitext.py`, lexer genérico de tablas de wikitexto (sondeos de Wikipedia; expande `rowspan` y `colspan`); `adapters/wikipedia_polls.py`, reglas de la fuente de sondeos (secciones y tablas por año, cabecera —con la separación de encuestadora/medio/reestimador del literal de firma—, partidos); `loaders/polls.py`, bronce de los snapshots (`ingest-polls`, `--from-bronze`, estados y guard de revisión); `loaders/silver.py`, plata (encuestadoras, partidos, sondeos y enlace con elecciones).
 - **`src/ingestor/cli.py`** / **`logging.py`** — `configure_logging()` y el registro/despacho del CLI (`ingestor load-geography`, `ingestor ingest <ruta>`, `ingestor fetch-polls`, `ingestor ingest-polls [ruta]`, `ingestor refresh-gold [--concurrently]`). Cada subcomando vive en `src/ingestor/commands/` (`geography.py`, `elections.py`, `polls.py`, `gold.py`).
-- **`alembic/`** — migraciones; `2a1c9e836128` (inicial, regenerada con la PK natural INE), `06a250c36252` (`municipality.name` nullable), `bcd8a7409aec` (esquema `gold` y sus vistas), `9f3c2a1b7d40` (rol `votoscope_web`), `0fa48964369e` (`poll.media`/`reestimator`) y `bd22327c1d90` (cuatro vistas materializadas de resultados, índices y permisos), aplicadas en local. `env.py` toma la URL de `settings.py` (la de `alembic.ini` se deja vacía a propósito) y excluye del autogenerate las vistas y vistas materializadas (`include_object` sobre `info["view"]`/`info["matview"]`).
+- **`alembic/`** — migraciones; `2a1c9e836128` (inicial, regenerada con la PK natural INE), `06a250c36252` (`municipality.name` nullable), `bcd8a7409aec` (esquema `gold` y sus vistas), `9f3c2a1b7d40` (rol `votoscope_web`), `0fa48964369e` (`poll.media`/`reestimator`), `bd22327c1d90` (cuatro vistas materializadas de resultados, índices y permisos) y `9620ac451df5` (`bronze.poll_snapshot` y FK `silver.poll.revision_id`), aplicadas en local. `env.py` toma la URL de `settings.py` (la de `alembic.ini` se deja vacía a propósito) y excluye del autogenerate las vistas y vistas materializadas (`include_object` sobre `info["view"]`/`info["matview"]`).
 - **`alembic.ini`** — configuración de Alembic.
 - **`tests/`** — pytest; `tests/fixtures/` con recortes reales mínimos (sin red ni `refs/`).
 
@@ -59,7 +59,7 @@ Los datos electorales se siguen descargando a mano; los sondeos de Wikipedia se 
 - **Validaciones**: candidaturas de 10 ⊆ 03; mesas de 10 ⊆ 09; suma de votos de 10 == campo «votos a candidaturas» de 09 por mesa. Esta última se degrada a warning en los procesos donde los propios ficheros del ministerio no cuadran (años en `RELAXED_STATION_TOTALS` del adaptador; detalle en [`../.agents/data-sources.md`](../.agents/data-sources.md)).
 - **Geografía**: `load-geography` es idempotente y actualiza nombres desde `refs/ine/`; la ingesta crea los pseudo-municipios CERA (`<provincia>999`) y los municipios que ya no existen (nombre del 05 de su elección, o null con warning).
 - **Adaptadores**: un módulo por proceso en `elections/adapters/`; el registro despacha por el código de proceso del fichero 02 (Congreso = `02`).
-- **Sondeos** (`ingest-polls`): los snapshots `.wikitext` de `data/raw/polls/` se registran en bronce (fuente `wikipedia-en`) y se cargan en `pollster`/`poll`/`poll_result`; `silver` refleja el último snapshot (reemplazo total, guard por `revision_id` y `--force`). Al inicio de cada ejecución corre el pase que enlaza cada sondeo con la primera elección nacional posterior a su trabajo de campo.
+- **Sondeos** (`fetch-polls` + `ingest-polls`): `fetch-polls` guarda el wikitexto de la revisión fija en `bronze.poll_snapshot` (revisión, título, contenido, sha256 y estado; sin ficheros). `ingest-polls --from-bronze` carga los snapshots pendientes de esa tabla en `pollster`/`poll`/`poll_result`; la ruta local `ingest-polls <ruta>` sigue aceptando un `.wikitext` y alimenta la misma tabla (`page` nulo). `silver` refleja el último snapshot (reemplazo total, guard por `revision_id` y `--force`) y `poll.revision_id` enlaza con el snapshot de bronce. Al inicio de cada ejecución corre el pase que enlaza cada sondeo con la primera elección nacional posterior a su trabajo de campo.
 - **Relaciones `gold`**: solo lectura para la web, creadas por migración con el DDL de `src/ingestor/gold.py`. Las cuatro de resultados (`gold.election_summary`, `gold.result_by_area`, `gold.result_by_station`, `gold.station_turnout`) son **vistas materializadas** con índices que se refrescan con `uv run ingestor refresh-gold [--concurrently]` y una sola vez al final de `ingest` si algún fichero quedó `processed`; `ingest-polls` no refresca. `gold.poll_flat` y `gold.poll_trend` siguen siendo vistas. No se cargan ni se editan a mano: un cambio es una migración nueva con `matview_ddl()`/`index_ddl()`/`view_ddl()` actualizados. Contrato en [`../docs/db/gold.md`](../docs/db/gold.md).
 
 1. Editar `src/ingestor/models.py`.
@@ -79,8 +79,8 @@ Nunca: DDL a mano, SQL de inicialización, editar una migración ya aplicada (sa
 - `uv run alembic check` — verificar que no hay drift.
 - `uv run ingestor load-geography` — cargar el gazetteer INE (`refs/ine/`) en `silver`.
 - `uv run ingestor ingest <ruta>` — ingerir una carpeta de elección o una raíz con varias (las ya procesadas se saltan por sha256; `--force` recarga).
-- `uv run ingestor fetch-polls [--page <título>]` — descargar el snapshot de revisión fija de la página de sondeos a `data/raw/polls/wikipedia-en/` (sin novedades = una sola llamada a la API).
-- `uv run ingestor ingest-polls [ruta] [--force]` — cargar los snapshots `.wikitext` (ruta, o `RAW_DIR/polls/` recursivo) en `silver`; los `processed` se saltan y `--force` recarga.
+- `uv run ingestor fetch-polls [--page <título>]` — descargar a `bronze.poll_snapshot` el wikitexto de la revisión fija de la página de sondeos (sin novedades = una sola llamada a la API; no escribe ficheros).
+- `uv run ingestor ingest-polls [ruta | --from-bronze] [--force]` — cargar en `silver` los snapshots de `bronze.poll_snapshot` (`--from-bronze`, sin ficheros) o de un `.wikitext` local (ruta, o `RAW_DIR/polls/` recursivo); los `processed` se saltan y `--force` recarga.
 - `uv run ingestor refresh-gold [--concurrently]` — refrescar las cuatro vistas materializadas de resultados de `gold` (idempotente; `--concurrently` no bloquea a los lectores).
 - `uv run pytest` / `uv run ruff check .` — tests y lint.
 
@@ -88,6 +88,6 @@ La base de datos se levanta desde la raíz del repo: `docker compose up -d --wai
 
 ## Datos
 
-- Ficheros fuente: `../data/raw/` (no versionados; nunca se modifican); bronce por proceso en `data/raw/congreso/{código}/`.
-- Cada fichero ingerido queda registrado en `bronze.ingestion` con su sha256.
+- Ficheros fuente: `../data/raw/` (no versionados; nunca se modifican); bronce por proceso en `data/raw/congreso/{código}/` y bronce de sondeos en `bronze.poll_snapshot`.
+- Cada fichero ingerido de elecciones queda registrado en `bronze.ingestion` con su sha256; cada revisión de sondeos, en `bronze.poll_snapshot`.
 
