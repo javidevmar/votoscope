@@ -231,6 +231,15 @@ def _column_plan(label_cells: list[Cell], catalog: Catalog) -> _Plan | None:
     return _Plan(fixed=fixed, parties=parties)
 
 
+def is_separator_row(row: Row) -> bool:
+    """A row with no cells, or only empty cells and a colspan (separator)."""
+    if not row.cells:
+        return True
+    return all(not cell.text for cell in row.cells) and any(
+        "colspan" in cell.attrs for cell in row.cells
+    )
+
+
 def _read_table(table: Table, year: int, catalog: Catalog) -> list[PollRow]:
     """Data rows of one table: headers, separators and results skipped.
 
@@ -249,7 +258,7 @@ def _read_table(table: Table, year: int, catalog: Catalog) -> list[PollRow]:
             continue
         if RESULT_ROW_STYLE in row.attrs.get("style", ""):
             continue
-        if len(row.cells) == 1 and "colspan" in row.cells[0].attrs:
+        if is_separator_row(row):
             continue
         if len(row.cells) != len(header):
             logger.warning(

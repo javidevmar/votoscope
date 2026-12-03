@@ -150,7 +150,9 @@ def test_silver_covers_year_tables_and_range():  # R5, R6
 # --- Completeness arithmetic (T1: R7) ---------------------------------------
 
 
-def test_completeness_arithmetic_no_lost_rows():  # R7
+def test_completeness_arithmetic_no_lost_rows():  # R3, R4, R5
+    from ingestor.polls.adapters.wikipedia_polls import is_separator_row
+
     revision_id, path = _newest_snapshot()
     tables = poll_tables(path.read_text(encoding="utf-8"))
     rows = parse_polls(path.read_text(encoding="utf-8"))
@@ -163,9 +165,14 @@ def test_completeness_arithmetic_no_lost_rows():  # R7
                 skipped += 1  # two header rows per table
             elif RESULT_ROW_STYLE in row.attrs.get("style", ""):
                 skipped += 1  # election result row
-            elif len(row.cells) == 1 and "colspan" in row.cells[0].attrs:
-                skipped += 1  # separator row
+            elif is_separator_row(row):
+                skipped += 1  # empty or colspan separator row
     assert declared == len(rows) + skipped
+
+    if revision_id == 1383194971:
+        assert declared == 603
+        assert len(rows) == 588
+        assert skipped == 15
 
     with _real_session() as session:
         loaded = session.scalar(
@@ -185,19 +192,23 @@ def _report() -> str:
     )
 
 
-def test_docs_polls_run_completeness():  # R7, R8, R9, R10
+def test_docs_polls_run_completeness():  # R7, R8, R9, R10 (020)
     text = _report()
     for needle in (
         "fetch-polls",
         "ingest-polls",
         "Completitud",
-        "584",
+        "1383194971",
+        "588",
+        "603",
+        "colspan",
         "cabecera",
         "separadora",
         "resultado",
         "Lead",
         "Fuera de alcance",
         "FA",
+        "FV",
         "66–67",  # U+2013: the adapter warning literal
         "select count(*)",
         "silver.poll",
@@ -246,16 +257,21 @@ def test_docs_data_sources():  # R12, R15
     assert "../../docs/ingestor/polls-run.md" not in text
 
 
-def test_docs_data_sources_quirks():  # R13, R14
+def test_docs_data_sources_quirks():  # R13, R14 (018), R11 (020)
     text = _data_sources()
     for needle in (
         "rowspan",
+        "colspan",
+        "fila vacía",
         "CIS",
         "cabecera",
-        "2026 (after FA)",
+        "2026 (with Broad Front)",
+        "2026 (before Broad Front)",
         "separador",
         "resultado",
         "Lead",
+        "FA",
+        "FV",
         "cruce de año",
         "<2.0",
         "fecha de publicación",

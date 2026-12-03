@@ -28,7 +28,7 @@ from ingestor.parties import (
 
 FIXTURES = Path(__file__).parent / "fixtures" / "party_catalog"
 
-# The fifteen labels of the polls adapter (PARTY_COLUMNS), pinned to their slugs.
+# The seventeen labels of the polls adapter, pinned to their slugs.
 POLL_LABELS = {
     "PP": "pp",
     "PSOE": "psoe",
@@ -45,6 +45,8 @@ POLL_LABELS = {
     "Podemos": "podemos",
     "SALF": "salf",
     "Aliança.cat": "alianca-cat",
+    "FA": "fa",
+    "FV": "fv",
 }
 
 # Dotted spelling / clean spelling of the same brand (diagnosis).
@@ -237,8 +239,12 @@ def test_catalog_poll_labels() -> None:
         assert entry.slug == slug, label
     salf = catalog.lookup("salf")
     alianca = catalog.lookup("alianca-cat")
+    fa = catalog.lookup("fa")
+    fv = catalog.lookup("fv")
     assert salf is not None and salf.name == "Se Acabó La Fiesta"
     assert alianca is not None and alianca.name == "Aliança Catalana"
+    assert fa is not None and fa.name == "FA"
+    assert fv is not None and fv.name == "FV"
 
 
 def test_catalog_covers_2023_brands() -> None:

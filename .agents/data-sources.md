@@ -130,13 +130,24 @@ sección *Voting intention estimates* (tablas por año, ámbito nacional).
     `(Demócrata)`, `(Logoslab)`) comparten fecha y muestra y se cargan como
     filas propias con el literal completo en `poll.source`. El valor de la
     celda se arrastra a las filas siguientes que cubre el `rowspan`.
-  - Las tablas por año pueden partirse en varias tablas del mismo año: hoy
-    `2026 (after FA)` (solo cabeceras) y `2026 (before FA)`.
-  - Filas `separador` (una celda con `colspan`) y filas de `resultado` de una
-    elección (`style="background:#EFEFEF"`, p. ej. generales 2023 y europeas
-    2024): se saltan; los resultados ya viven en `vote`. La columna `Lead` se
-    ignora (es derivable); las notas al pie (`{{efn|…}}`) y referencias
-    (`<ref>…</ref>`) se descartan.
+  - `colspan` en filas de datos: en `2026 (with Broad Front)` cinco filas
+    traen una celda de partido con `colspan="2"` que cubre las columnas `FA`
+    (Broad Front) y `FV` (Valencian Front). El lexer repite la celda en las dos
+    columnas y el valor combinado se registra en ambas marcas (`fa` y `fv`); el
+    loader avisa si la suma de porcentajes supera 100.5.
+  - Las tablas por año pueden partirse en varias tablas del mismo año: en la
+    revisión `1383194971` son `2026 (with Broad Front)` y
+    `2026 (before Broad Front)` (en revisiones anteriores,
+    `2026 (after FA)` y `2026 (before FA)`).
+  - `fila vacía`: en `2026 (with Broad Front)` hay un `|-` seguido de otro `|-`
+    (una fila sin celdas) entre `The Objective` y `PSOE`; se clasifica como
+    separadora y se omite sin warning.
+  - Filas `separador` (sin celdas, o con celdas de texto vacío y `colspan`, como
+    las de `2023`) y filas de `resultado` de una elección
+    (`style="background:#EFEFEF"`, p. ej. generales 2023 y europeas 2024): se
+    saltan; los resultados ya viven en `vote`. La columna `Lead` se ignora (es
+    derivable); las notas al pie (`{{efn|…}}`) y referencias (`<ref>…</ref>`) se
+    descartan.
 - **Papeles del literal de firma**: la columna «Polling firm/Commissioner» mezcla
   papeles y el loader los separa. `Encuestadora/Medio` (`SocioMétrica/El Español`):
   la encuestadora va a `pollster` y el medio/comisionante a `poll.media`.
@@ -156,9 +167,54 @@ sección *Voting intention estimates* (tablas por año, ámbito nacional).
   - Celdas que son solo una nota (o un desglose) → sin valor en `poll_result`.
 - **Licencia**: el texto de Wikipedia es **CC BY-SA**; al reutilizarlo hay que
   citar la fuente y enlazar la revisión usada
-  (`https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1380859635`).
+  (`https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1383194971`).
 - **Verificación**: informe de ejecución, conteo de completitud y cotejo en
   [`../docs/ingestor/polls-run.md`](../docs/ingestor/polls-run.md).
+
+### Referencia rápida de wikitables
+
+Las tablas de la página son sintaxis de MediaWiki. Lo mínimo para leerlas:
+
+```wikitext
+{| class="wikitable"          ← abre la tabla; los atributos son opcionales
+|+ Título                     ← caption (opcional)
+|-                            ← empieza una fila
+! Encabezado A                ← celda de cabecera (empieza por !)
+! Encabezado B
+|- style="height:42px;"       ← otra fila, con atributos
+| dato 1                      ← celda normal (empieza por |)
+| dato 2
+|}                            ← cierra la tabla
+```
+
+- **Una celda por línea** en esta página (0 usos de `||`/`!!` en línea). El lexer
+  tokeniza `|`/`!` al inicio de línea; no soporta la forma inline de MediaWiki.
+- **Atributos de celda**: lo que va entre el `|` inicial y el siguiente `|`:
+
+  ```wikitext
+  | style="background:#ccc;" | 32.4
+  | colspan="2" | 7.2
+  ! style="width:43px;" | PP
+  ```
+
+- **`rowspan`**: la celda ocupa varias filas. La cabecera de cada tabla son dos
+  filas físicas: la primera declara las columnas fijas y los partidos con
+  `rowspan="2"`; la segunda solo trae las celdas de color de los partidos. Sin
+  expandir el `rowspan`, la segunda fila tendría 14 celdas frente a 19.
+- **`colspan`**: la celda ocupa varias columnas. En las filas de datos, un
+  `colspan="2"` en una columna de partido significa que el valor cubre las dos
+  marcas (p. ej. `FA` y `FV`).
+- **Contenido**: `[[File:Logo.svg|27px|link=People's Party (Spain)|PP]]` pinta
+  la imagen y muestra `PP`; `[[Se Acabó La Fiesta|SALF]]` muestra `SALF`;
+  `'''29.2'''` es negrita; `<ref>…</ref>` son citas; `{{party color|…}}` y
+  `{{Party shading/PP}}` son plantillas de estilo; `{{font|…|text=108}}` deja
+  `108` (proyección de escaños); `<br/>` separa porcentaje y escaños.
+- **Limpieza del lexer** (`ingestor/src/ingestor/polls/parsers/wikitext.py`):
+  borra referencias y `{{efn|…}}`, desenvuelve `{{smaller|X}}`/`{{font|…|text=X}}`,
+  convierte `<br>` en salto de línea, quita `'''` y recorta espacios. Después
+  expande `rowspan` y `colspan`; el adaptador decide qué tablas son de sondeos y
+  descubre las columnas de partido por el rótulo de la cabecera, nunca por
+  posición.
 
 ## Diferencias observadas entre procesos (¡ojo si sorprende algo!)
 

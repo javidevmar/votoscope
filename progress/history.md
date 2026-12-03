@@ -146,3 +146,14 @@ Las sesiones anteriores al arnés SDD están registradas en el historial de git.
 - **Review:** dos pasadas — `CHANGES_REQUESTED` (R13: test que exija `CONCURRENTLY` de verdad; R8: refresco único con dos elecciones; R20: `status.md` obsoleto; marcadores `R<n>` inline) → corregido → **APPROVED** (`progress/review_gold_matviews.md`), trazabilidad R1–R27 en `progress/impl_gold_matviews.md`.
 - **Verificación:** `./init.sh` verde (307 tests, ruff check/format, `alembic check` sin drift); ciclo `downgrade -1` → `upgrade head` con `relkind` correcto en cada estado; `refresh-gold` y `--concurrently` ejecutados contra el Postgres local.
 - **Cierre:** feature 19 `done`; cuatro commits atómicos en `feature/gold_matviews`, sin push. Siguiente: 20 `poll_source_drift` (la fuente derivó con la revisión `1383194971`).
+
+---
+
+## 2026-12-03 — Feature 20 `poll_source_drift` (colspan en filas y marcas FA/FV)
+
+- **Agente:** leader + spec-author + test-generator + implementer + reviewer (trabajo directo sobre `main`, autorizado por el usuario y registrado en `specs/020_poll_source_drift/design.md`).
+- **Cambios:** el lexer de wikitexto expande `colspan` en filas de datos conservando texto y atributos, con la fila vacía clasificada como separador (`is_separator_row`) y sin `column count mismatch`; `party_catalog.toml` añade FA y FV con nombre y color (`#F07901`, `#E84D00`); `.agents/data-sources.md`, `docs/ingestor/polls-run.md` e `ingestor/AGENTS.md` al día; spec completa en `specs/020_poll_source_drift/` y contrato/RED en `progress/tests_poll_source_drift.md` (15 failed / 303 passed / 1 skipped).
+- **Verificación:** 319 pytest verdes (33,6 s, sin skips), `./init.sh` verde (ruff, pytest, web tests/lint y `alembic check` sin drift); E2E con la revisión real `1383194971` (674.932 bytes): 603 declaradas = 588 cargadas + 15 saltadas, `silver.poll` 588, media 490 / reestimator 54, `silver.poll_result` 6.285; `test_live_poll_brands_colored` verde con la revisión nueva cargada.
+- **Review:** APPROVED (`progress/review_poll_source_drift.md`), trazabilidad R1–R13, inventario y SHA-256 de tests/fixtures contra el contrato sin desviaciones.
+- **Extra:** recreados `web/lib/logging.ts` y `web/lib/utils.ts` (el patrón `lib/` del `.gitignore` los ocultaba) y acotado el patrón a `/lib/` y `/lib64/`; índice OpenWiki generado (`openwiki/`, workflow y bloque en `AGENTS.md`).
+- **Cierre:** feature 20 `done`; commits atómicos en `main`, sin push ni PR. Siguiente: 21 `bronze_poll_snapshots` (spec primero).

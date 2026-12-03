@@ -9,6 +9,8 @@ import logging
 import sys
 from pathlib import Path
 
+import pytest
+
 from ingestor.polls.parsers.wikitext import Cell, clean, parse_tables
 
 MODULE_PATH = (
@@ -109,6 +111,10 @@ ROWSPAN_THREE = (
 )
 
 ROWSPAN_ONE = '{| class="wikitable"\n|-\n| rowspan="1" | A\n| B\n|-\n| C\n|}\n'
+
+COLSPAN_WITH_ROWSPAN = (
+    '{| class="wikitable"\n|-\n| rowspan="2" colspan="2" | A\n| B\n|-\n| C\n|}\n'
+)
 
 EFN_ONLY_CELL = (
     '{| class="wikitable"\n|-\n| {{efn|Includes separate figures for Compromís}}\n|}\n'
@@ -235,6 +241,42 @@ def test_rowspan_one_is_noop():  # R8
     assert [cell.text for cell in rows[1].cells] == ["C"]
 
 
+@pytest.mark.parametrize("span", [2, 3])
+def test_colspan_repeats_cell_in_data_row(span):  # R1
+    wikitext = f'{{| class="wikitable"\n|-\n| colspan="{span}" | 7.2\n| 3.1\n|}}\n'
+    (table,) = parse_tables(wikitext)
+    (row,) = table.rows
+    assert [cell.text for cell in row.cells] == ["7.2"] * span + ["3.1"]
+    assert row.cells[0].attrs == {"colspan": str(span)}
+    # The repeated cell keeps its text and attributes: one object per column.
+    assert row.cells[0] == row.cells[span - 1]
+
+
+@pytest.mark.parametrize(
+    ("cell", "attrs"),
+    [
+        ("| A\n", {}),
+        ('| colspan="1" | A\n', {"colspan": "1"}),
+        ('| colspan="abc" | A\n', {"colspan": "abc"}),
+        ('| colspan="0" | A\n', {"colspan": "0"}),
+        ('| colspan="-2" | A\n', {"colspan": "-2"}),
+    ],
+)
+def test_colspan_absent_one_or_invalid_is_single_cell(cell, attrs):  # R2
+    (table,) = parse_tables('{| class="wikitable"\n|-\n' + cell + "|}\n")
+    (row,) = table.rows
+    assert len(row.cells) == 1
+    assert row.cells[0].text == "A"
+    assert row.cells[0].attrs == attrs
+
+
+def test_colspan_and_rowspan_combine():  # R1, R2
+    first, second = parse_tables(COLSPAN_WITH_ROWSPAN)[0].rows
+    assert [cell.text for cell in first.cells] == ["A", "A", "B"]
+    assert [cell.text for cell in second.cells] == ["A", "A", "C"]
+    assert first.cells[0] == first.cells[1] == second.cells[0] == second.cells[1]
+
+
 def test_refs_removed():  # R9
     assert clean("A<ref>nota</ref>C") == "AC"
     assert clean('A<ref name="a">nota con {{cite web|url=x}}</ref>C') == "AC"
@@ -308,7 +350,9 @@ def test_module_has_no_io():  # R17
     assert "open(" not in source
 
 
-def test_docs_ingestor_agents():  # R20
+def test_docs_ingestor_agents():  # R20 (007), R12 (020)
     text = (REPO_ROOT / "ingestor" / "AGENTS.md").read_text(encoding="utf-8")
     assert "wikitext.py" in text
     assert "lexer genérico" in text
+    assert "colspan" in text
+    assert "rowspan" in text

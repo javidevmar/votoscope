@@ -109,6 +109,11 @@ name = "EVC"
 name = "EXISTE"
 color = "#607d8b"
 
+[parties.fa]
+# Polls-only brand (no file 03 yet): name and colour as the polls source publishes them.
+name = "FA"
+color = "#F07901"
+
 [parties.fe-de-las-j]
 name = "FE de las J"
 
@@ -127,6 +132,11 @@ color = "#1b3a6b"
 
 [parties.fuerza-civica]
 name = "FUERZA CÍVICA"
+
+[parties.fv]
+# Polls-only brand (no file 03 yet): name and colour as the polls source publishes them.
+name = "FV"
+color = "#E84D00"
 
 [parties.gbai]
 name = "GBAI"

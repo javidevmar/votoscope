@@ -25,9 +25,11 @@ from ingestor.polls.adapters.wikipedia_polls import (
     parse_signature,
     poll_tables,
 )
+from ingestor.settings import settings
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "wikipedia_polls"
 REPO_ROOT = Path(__file__).resolve().parents[2]
+RAW_SUBDIR = Path("polls") / "wikipedia-en" / "2026-general"
 MODULE_PATH = (
     Path(__file__).resolve().parents[1]
     / "src"
@@ -101,6 +103,8 @@ PARTY_LABELS = {
     "Podemos": "podemos",
     "SALF": "salf",
     "Aliança.cat": "alianca-cat",
+    "FA": "fa",
+    "FV": "fv",
 }
 
 
@@ -156,13 +160,14 @@ def test_synthetic_columns_mapping():  # R5, R6, R7
         "salf",
         "alianca-cat",
         "adelante-andalucia",
-        "FA",
+        "fa",
     ]
     assert row.results["pp"].pct == Decimal("33.0")
     assert row.results["vox"].pct == Decimal("18.0")
     assert row.results["salf"].pct == Decimal("4.0")
     assert row.results["alianca-cat"].pct == Decimal("2.0")
     assert row.results["adelante-andalucia"].pct == Decimal("1.0")
+    assert row.results["fa"].pct == Decimal("5.0")
 
 
 def test_fixed_columns_by_label():  # R4
@@ -170,6 +175,44 @@ def test_fixed_columns_by_label():  # R4
     assert row.source == "Alpha/Medio"
     assert row.sample_size == 1000
     assert row.turnout == Decimal("67.6")
+
+
+def test_synthetic_colspan_row_expands_and_skips_empty(caplog):  # R1, R3, R4
+    text = _fixture("synthetic_colspan.wikitext")
+    with caplog.at_level(logging.WARNING):
+        rows = parse_polls(text)
+    assert [row.source for row in rows] == [
+        "Alpha/Medio",
+        "CIS (Target Point)",
+        "More in Common",
+    ]
+    # The combined FA/FV cell is repeated into both covered columns (the key is
+    # the catalogue slug once the ficha exists, the raw label before that).
+    covered = [
+        result for key, result in rows[0].results.items() if key.lower() in {"fa", "fv"}
+    ]
+    assert covered == [PollResultRow(Decimal("5.0"), 5, 5)] * 2
+    assert "column count mismatch" not in caplog.text
+    declared = sum(len(table.rows) for _, table in poll_tables(text))
+    assert declared == len(rows) + 3  # header + empty row + separator
+
+
+def test_real_revision_1383194971_parses_588(caplog):  # R1, R3, R4, R5
+    path = settings.raw_dir / RAW_SUBDIR / "1383194971.wikitext"
+    if not path.is_file():
+        pytest.skip("snapshot 1383194971 not in data/raw/ (local run only)")
+    with caplog.at_level(logging.WARNING):
+        rows = parse_polls(path.read_text(encoding="utf-8"))
+    assert len(rows) == 588
+    assert "column count mismatch" not in caplog.text
+    covered = [
+        row
+        for row in rows
+        if "fa" in row.results and row.results.get("fv") == row.results["fa"]
+    ]
+    assert len(covered) == 5
+    for row in covered:
+        assert row.results["fv"] == row.results["fa"]
 
 
 def test_unknown_column_warns_and_kept(tmp_path, caplog):  # R3, R4
@@ -538,6 +581,7 @@ def test_fixtures_present():  # R28
         "synthetic_dates.wikitext",
         "synthetic_cells.wikitext",
         "synthetic_columns.wikitext",
+        "synthetic_colspan.wikitext",
         "synthetic_out_of_scope.wikitext",
     ):
         assert (FIXTURES / name).is_file()

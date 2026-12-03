@@ -294,7 +294,7 @@
         "prueba end-to-end documentada: fetch-polls + ingest-polls de la revisión nueva y conteo sin filas perdidas"
       ],
       "sdd": true,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 21,

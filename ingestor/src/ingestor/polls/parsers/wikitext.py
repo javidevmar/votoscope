@@ -90,7 +90,9 @@ def parse_tables(wikitext: str) -> list[Table]:
             continue
         if stripped == "|}":
             close_row()
-            tables.append(Table(rows=_expand_rowspans(rows), attrs=table_attrs))
+            tables.append(
+                Table(rows=_expand_rowspans(_expand_colspans(rows)), attrs=table_attrs)
+            )
             inside = False
         elif stripped.startswith("|-"):
             close_row()
@@ -110,7 +112,9 @@ def parse_tables(wikitext: str) -> list[Table]:
     if inside:
         logger.warning("unterminated table at end of input")
         close_row()
-        tables.append(Table(rows=_expand_rowspans(rows), attrs=table_attrs))
+        tables.append(
+            Table(rows=_expand_rowspans(_expand_colspans(rows)), attrs=table_attrs)
+        )
     return tables
 
 
@@ -191,6 +195,25 @@ def _find_balanced(text: str, start: int) -> int | None:
         else:
             index += 1
     return None
+
+
+def _expand_colspans(rows: list[Row]) -> list[Row]:
+    """Repeat each cell ``colspan`` times so every row has its covered columns."""
+    expanded: list[Row] = []
+    for row in rows:
+        cells: list[Cell] = []
+        for cell in row.cells:
+            cells.extend(cell for _ in range(_colspan(cell)))
+        expanded.append(Row(cells=cells, attrs=row.attrs))
+    return expanded
+
+
+def _colspan(cell: Cell) -> int:
+    """``colspan`` attribute as an int (1 when absent, invalid or < 1)."""
+    try:
+        return max(int(cell.attrs.get("colspan", "1")), 1)
+    except ValueError:
+        return 1
 
 
 def _expand_rowspans(rows: list[Row]) -> list[Row]:

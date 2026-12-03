@@ -1298,6 +1298,8 @@ POLL_LABELS = {
     "Podemos": "podemos",
     "SALF": "salf",
     "Aliança.cat": "alianca-cat",
+    "FA": "fa",
+    "FV": "fv",
 }
 
 COLOUR_CATALOG = """
@@ -1394,7 +1396,7 @@ def test_live_poll_brands_colored():  # R22
             entry = catalog.lookup(slug)
             assert entry is not None, slug
             assert color == entry.color, slug
-        # The fifteen poll labels are the ones the source publishes.
+        # The seventeen poll labels are the ones the source publishes.
         assert set(expected) <= set(actual)
     finally:
         engine.dispose()

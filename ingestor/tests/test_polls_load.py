@@ -190,6 +190,70 @@ def test_cli_registers_and_loads(db, tmp_path, monkeypatch):  # R1, R3-R8, R23, 
         )
 
 
+# --- Source drift: colspan rows and the FA/FV fichas (T1, T7, T9) ------------
+
+
+def test_load_synthetic_colspan_snapshot(db, tmp_path, caplog):  # R1, R3, R4, R6
+    with caplog.at_level(logging.WARNING):
+        (outcome,) = _ingest(db, tmp_path, 200, "synthetic_colspan.wikitext")
+    assert outcome.status == "processed"
+    assert "column count mismatch" not in caplog.text
+
+    with db() as session:
+        polls = {poll.source: poll for poll in session.scalars(select(Poll))}
+        assert set(polls) == {
+            "Alpha/Medio",
+            "CIS (Target Point)",
+            "More in Common",
+        }
+        # parse_signature roles land in poll.media / poll.reestimator (R6).
+        assert (
+            polls["Alpha/Medio"].media,
+            polls["Alpha/Medio"].reestimator,
+        ) == ("Medio", None)
+        assert (
+            polls["CIS (Target Point)"].media,
+            polls["CIS (Target Point)"].reestimator,
+        ) == (None, "Target Point")
+        assert (
+            polls["More in Common"].media,
+            polls["More in Common"].reestimator,
+        ) == (None, None)
+
+        results = _results(session, polls["Alpha/Medio"].id)
+        assert results["fa"].pct == Decimal("5.0")
+        assert results["fv"].pct == Decimal("5.0")
+        assert (results["fa"].seats_min, results["fa"].seats_max) == (5, 5)
+        assert (results["fv"].seats_min, results["fv"].seats_max) == (5, 5)
+
+
+def test_load_fa_fv_columns_catalog_colors(db, tmp_path, caplog):  # R7
+    with caplog.at_level(logging.WARNING):
+        (outcome,) = ingest_polls_path(
+            db,
+            _write_snapshot(
+                tmp_path,
+                200,
+                _table(
+                    ("Alpha/Medio", "1 Oct", "1,000", "67.6", "30.0", "5.0", "3.0"),
+                    parties=("PP", "FA", "FV"),
+                ),
+            ),
+            tmp_path,
+        )
+    assert outcome.status == "processed"
+    assert "unknown party column" not in caplog.text
+
+    with db() as session:
+        parties = {party.slug: party for party in session.scalars(select(Party))}
+        assert (parties["fa"].name, parties["fa"].color) == ("FA", "#F07901")
+        assert (parties["fv"].name, parties["fv"].color) == ("FV", "#E84D00")
+        (poll,) = session.scalars(select(Poll))
+        results = _results(session, poll.id)
+        assert results["fa"].pct == Decimal("5.0")
+        assert results["fv"].pct == Decimal("3.0")
+
+
 # --- Reuse and replacement (T5: R3, R4, R7) ---------------------------------
 
 
@@ -661,20 +725,20 @@ def test_unknown_label_creates_party_with_warning(db, tmp_path, caplog):  # R31
                 200,
                 _table(
                     ("Alpha/Medio", "1 Oct", "1,000", "67.6", "30.0", "5.0"),
-                    parties=("PP", "FA"),
+                    parties=("PP", "ZZ"),
                 ),
             ),
             tmp_path,
         )
     assert outcome.status == "processed"
     assert "unknown party label" in caplog.text
-    assert "FA" in caplog.text
+    assert "ZZ" in caplog.text
     with db() as session:
-        fa = session.scalar(select(Party).where(Party.slug == "fa"))
-        assert fa.name == "FA"
-        fa_id = fa.id
+        zz = session.scalar(select(Party).where(Party.slug == "zz"))
+        assert zz.name == "ZZ"
+        zz_id = zz.id
         (poll,) = session.scalars(select(Poll))
-        assert _results(session, poll.id)["fa"].pct == Decimal("5.0")
+        assert _results(session, poll.id)["zz"].pct == Decimal("5.0")
 
     (outcome,) = ingest_polls_path(
         db,
@@ -683,15 +747,15 @@ def test_unknown_label_creates_party_with_warning(db, tmp_path, caplog):  # R31
             201,
             _table(
                 ("Alpha/Medio", "1 Oct", "1,000", "67.6", "31.0", "5.0"),
-                parties=("PP", "FA"),
+                parties=("PP", "ZZ"),
             ),
         ),
         tmp_path,
     )
     assert outcome.status == "processed"
     with db() as session:
-        (reused,) = session.scalars(select(Party).where(Party.slug == "fa"))
-        assert reused.id == fa_id
+        (reused,) = session.scalars(select(Party).where(Party.slug == "zz"))
+        assert reused.id == zz_id
 
 
 # --- Documentation (T15: R29, R30) ------------------------------------------

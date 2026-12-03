@@ -1,101 +1,117 @@
 # Ejecución real y cotejo de los sondeos
 
-- Feature 11 (`polls_run`), rama `feature/polls-run`, fecha 2026-10-18.
+- Feature 11 (`polls_run`) y actualización de la feature 20 (`poll_source_drift`),
+  fecha 2026-11-07.
 - Página: «Opinion polling for the 2026 Spanish general election» — revisión
-  [1380859635](https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1380859635).
-- Snapshot: `data/raw/polls/wikipedia-en/2026-general/1380859635.wikitext`
-  (651.942 bytes; sha256 `8a21b27fd3ec6c05bd2766ef3ef98a8f2f3780378b43b0a83d066b43b18f50c2`).
+  [1383194971](https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1383194971)
+  (2026-11-01).
+- Snapshot de referencia:
+  `data/raw/polls/wikipedia-en/2026-general/1383194971.wikitext` (674.932 bytes;
+  sha256 `75870f5b32c0a7eebb51d5f2e7cc65e6fb11c52fcfab6220376acca1b74015c5`).
+- La revisión actual de la página el 2026-11-07 es `1384277278`; el conteo de
+  588 corresponde a la revisión fija `1383194971`, no a la actual.
 
-## Comandos ejecutados
+## Comandos
+
+`fetch-polls` resolvería la revisión actual (`1384277278`, 2026-11-07); para no
+desplazar el snapshot de referencia no se descarga y se usa el `oldid` fijo.
 
 ```sh
 cd ingestor
-uv run ingestor fetch-polls     # exit 0 — revid=1380859635, snapshot descargado
-uv run ingestor ingest-polls    # exit 0 — revision 1380859635 processed (575 polls)
+uv run ingestor fetch-polls   # resuelve la revisión actual: 1384277278 (2026-11-07)
+# snapshot de referencia fijo (oldid=1383194971), mismo User-Agent que fetch.py:
+curl -A 'votoscope-ingestor/0.1 (https://github.com/javidevmar/votoscope)' \
+  'https://en.wikipedia.org/w/index.php?oldid=1383194971&action=raw' \
+  -o ../data/raw/polls/wikipedia-en/2026-general/1383194971.wikitext
+uv run ingestor ingest-polls ../data/raw/polls/wikipedia-en/2026-general/1383194971.wikitext
 ```
 
-Salida relevante de `fetch-polls`:
+Salida relevante de `ingest-polls` (exit 0):
 
 ```text
-INFO ingestor.polls.fetch resolved page=Opinion polling for the 2026 Spanish general election revid=1380859635 timestamp=2026-10-18T11:36:42Z
-INFO ingestor.polls.fetch downloaded snapshot .../data/raw/polls/wikipedia-en/2026-general/1380859635.wikitext
-```
-
-Salida relevante de `ingest-polls` (los dos snapshots anteriores ya estaban
-`processed` y se saltaron; los avisos son del snapshot nuevo):
-
-```text
-INFO ingestor.polls.loaders.polls .../1380713440.wikitext: skipped (already processed)
-INFO ingestor.polls.loaders.polls .../1380777984.wikitext: skipped (already processed)
-WARNING ingestor.polls.adapters.wikipedia_polls unknown party column: FA
-WARNING ingestor.polls.adapters.wikipedia_polls unknown party column: FV
-WARNING ingestor.polls.adapters.wikipedia_polls unparseable turnout: 66–67
-INFO ingestor.polls.loaders.polls .../1380859635.wikitext: processed revision 1380859635 (575 polls)
+WARNING ... Sondaxe/La Voz de Galicia: percentages add up to 103.5 (limit 100.5)
+WARNING ... NC Report/La Razón: percentages add up to 102.3 (limit 100.5)
+WARNING ... IMOP/El Confidencial: percentages add up to 103.9 (limit 100.5)
+INFO ingestor.polls.loaders.polls .../1383194971.wikitext: processed revision 1383194971 (588 polls)
 ```
 
 ## Completitud
 
 Método: declaradas = filas `|-` de cada tabla por año (incluye las dos filas de
-cabecera); cargadas = `silver.poll` con `revision_id = 1380859635`. Las filas
-saltadas se clasifican por diseño: cabeceras (`!`), separadoras (una celda con
-`colspan`) y filas de resultado de una elección (`style="background:#EFEFEF"`).
+`cabecera`); cargadas = `silver.poll` con `revision_id = 1383194971`; las filas
+saltadas se clasifican por diseño: cabeceras (`!`), `separadora` (fila vacía o
+celdas de texto vacío con `colspan`) y filas de `resultado` de una elección
+(`style="background:#EFEFEF"`).
 
 | Tabla (año) | Declaradas | Cargadas | Saltadas |
 | --- | --- | --- | --- |
-| 2026 (after FA) | 2 | 0 | 2 cabeceras |
-| 2026 (before FA) | 160 | 158 | 2 cabeceras |
+| 2026 (with Broad Front) | 16 | 13 | 2 cabeceras + 1 separadora (fila vacía) |
+| 2026 (before Broad Front) | 160 | 158 | 2 cabeceras |
 | 2025 | 180 | 178 | 2 cabeceras |
 | 2024 | 171 | 168 | 2 cabeceras + 1 resultado (europeas 2024) |
 | 2023 | 76 | 71 | 2 cabeceras + 2 separadoras + 1 resultado (generales 2023) |
-| **Total** | **589** | **575** | **14** |
+| **Total** | **603** | **588** | **15** |
 
-Aritmética: declaradas (589) = cargadas (575) + saltadas (14). En `silver` hay
-575 `poll` (todos con `revision_id = 1380859635`), 6.125 `poll_result` y 28
-`pollster`; `pollster` y `party` no se borran entre snapshots, solo se
-reemplazan `poll` y `poll_result`.
+Aritmética: declaradas (603) = cargadas (588) + saltadas (15). Ninguna fila
+declarada queda sin explicación. En `silver` hay 588 `poll` con
+`revision_id = 1383194971`, 6.285 `poll_result` y 29 `pollster` (`pollster` y
+`party` no se borran entre snapshots; solo se reemplazan `poll` y
+`poll_result`).
 
-Frente a la referencia ≈584 del plan (157 + 180 + 171 + 76): +5 filas
-declaradas. La diferencia está en 2026: la página partió la anualidad en
-`2026 (after FA)` (2 filas, solo cabeceras) y `2026 (before FA)` (160 filas),
-162 en total frente a las 157 de la referencia; las otras tres anualidades
-siguen en 180/171/76. Ninguna fila declarada queda sin explicación.
+Las 5 filas con `colspan="2"` de `2026 (with Broad Front)` cubren las columnas
+`FA` y `FV`: el valor combinado se registra en las dos marcas (`fa` y `fv`), una
+aproximación documentada. 3 de esas filas superan la suma de 100.5 y emiten el
+warning esperado del loader (no aborta la carga).
+
+Desglose por anualidad del trabajo de campo: 2023 = 71, 2024 = 168, 2025 = 178,
+2026 = 171 (13 + 158 de las dos tablas de 2026).
 
 ## Método (reproducible)
 
 ```sql
--- cargadas del snapshot (575)
-select count(*) from silver.poll where revision_id = 1380859635;
--- resultados (6.125) y encuestadoras (28)
-select count(*) from silver.poll_result;
-select count(*) from silver.pollster;
--- snapshots de la fuente en bronce (3 processed: 2 previos + el de esta ejecución)
+-- cargadas del snapshot (588)
+select count(*) from silver.poll where revision_id = 1383194971;
+-- resultados (6.285)
+select count(*) from silver.poll_result pr
+  join silver.poll p on p.id = pr.poll_id where p.revision_id = 1383194971;
+-- roles de la firma (490 con media, 54 con reestimator)
+select count(*) from silver.poll where revision_id = 1383194971 and media is not null;
+select count(*) from silver.poll where revision_id = 1383194971 and reestimator is not null;
+-- snapshots de la fuente en bronce
 select count(*) from bronze.ingestion where source = 'wikipedia-en' and status = 'processed';
--- desglose por anualidad del trabajo de campo (71/168/178/158)
-select extract(year from fieldwork_end), count(*) from silver.poll group by 1 order by 1;
+-- marcas nuevas y color curado
+select p.slug, p.color from silver.party p
+  join silver.poll_result pr on pr.party_id = p.id
+  where p.slug in ('fa', 'fv') group by 1, 2;
+-- desglose por anualidad (71/168/178/171)
+select extract(year from fieldwork_end), count(*) from silver.poll
+  where revision_id = 1383194971 group by 1 order by 1;
 ```
 
-`revision_id` de procedencia: 1380859635. Enlace a la revisión usada:
-`https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1380859635`.
+`revision_id` de procedencia: 1383194971. Enlace a la revisión usada:
+`https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1383194971`.
 
 ## Fuera de alcance
 
 - Columna `Lead` (derivable de los porcentajes; el adaptador la ignora).
 - Tablas de secciones distintas de *Voting intention estimates* (*Voting
   preferences*, *Victory likelihood*, *Hypothetical scenarios* y subnacionales).
-- Columnas de partido sin filas de datos en las tablas del alcance: `FA`
-  (*Broad Front*) y `FV` (*Valencian Front*); solo aparecen en la cabecera de
-  `2026 (after FA)`, que no tiene filas de datos. No generan `poll_result`.
+- El valor combinado de las celdas `colspan="2"` se repite en `FA` y `FV`; no se
+  modela como coalición ni como un resultado conjunto (exigiría cambio de
+  esquema y del contrato `gold`).
+- Comentarios HTML (`<!-- … -->`) que la revisión añade en algunas celdas de
+  escaños: el adaptador emite `unparseable seats` y deja el valor a nulo; no
+  afectan al conteo de filas.
 
 ## Avisos observados
 
-- `unknown party column: FA` — columna de partido desconocida en la cabecera de
-  `2026 (after FA)`; se conserva el rótulo crudo y no hay filas de datos que
-  cargar. Efecto: ningún `poll_result` de `FA` en esta revisión.
-- `unknown party column: FV` — columna nueva en la misma cabecera (no estaba en
-  la revisión anterior); mismo tratamiento y mismo efecto nulo.
-- `unparseable turnout: 66–67` — la participación de
-  `Ipsos/La Vanguardia` (15–21 May 2025, muestra 2.000) no es numérica; se carga
-  como `turnout` nulo (warning del adaptador, la fila se conserva).
+- `percentages add up to 103.5` (`Sondaxe/La Voz de Galicia`), `102.3`
+  (`NC Report/La Razón`) y `103.9` (`IMOP/El Confidencial`): esperados al
+  duplicar el valor combinado `FA`/`FV`; el loader solo avisa.
+- `unparseable turnout: 66–67` — la participación de `Ipsos/La Vanguardia`
+  (15–21 May 2025, muestra 2.000) no es numérica; se carga como `turnout` nulo.
+- `unparseable seats` en 15 celdas con comentarios HTML de la revisión nueva;
+  el porcentaje y los escaños conocidos se cargan igualmente.
 
 ## Cotejo
 
@@ -106,14 +122,14 @@ publica.
 
 | Firma (source) | Fechas | Comprobación (página → silver) | Veredicto |
 | --- | --- | --- | --- |
-| SocioMétrica/El Español | 10–11 Oct 2026 | PP 32,6 % / 141 escaños → 32,60 / 141; PSOE 26,2 % / 104 → 26,20 / 104 | OK |
+| Sondaxe/La Voz de Galicia | 26–28 Oct 2026 | PP 29,2 % / sin escaños → 29,20 / nulo; PSOE 26,9 % → 26,90; FA/FV 7,2 % (celda `colspan="2"`) → 7,20 en ambas; muestra 1.200; participación 77,2 | OK |
+| EM-Analytics/Electomanía | 28–30 Oct 2026 | PP 31,5 % / 133 escaños → 31,50 / 133; PSOE 25,8 % / 108 → 25,80 / 108; FA 6,2 % / 12 y FV 1,4 % / 2 → 6,20 / 12 y 1,40 / 2 | OK |
 | Sigma Dos/El Mundo | 22–29 Dec 2025 | PP 32,7 % / 141 escaños → 32,70 / 141; PSOE 26,5 % / 107 → 26,50 / 107 | OK |
 | SocioMétrica/El Español | 26–30 Dec 2024 | PP 33,5 % / 146 escaños → 33,50 / 146; PSOE 28,3 % / 116 → 28,30 / 116 | OK |
-| SocioMétrica/El Español | 25–31 Dec 2023 | PP 38,7 % / 154 escaños → 38,70 / 154; PSOE 29,2 % / 115 → 29,20 / 115 | OK |
-| EM-Analytics/Electomanía | 24–25 Jul 2023 | PP 31,8 % / 129 escaños → 31,80 / 129; PSOE 33,0 % / 127 → 33,00 / 127 | OK |
 | Ipsos/La Vanguardia | 15–21 May 2025 | PP 34,4 % / 145 escaños → 34,40 / 145; PSOE 30,4 % / 128 → 30,40 / 128 | OK |
+| EM-Analytics/Electomanía | 24–25 Jul 2023 | PP 31,8 % / 129 escaños → 31,80 / 129; PSOE 33,0 % / 127 → 33,00 / 127 | OK |
 
-Nota: la celda de participación `66–67` de ese último sondeo degrada a nula
+Nota: la celda de participación `66–67` del sondeo de Ipsos degrada a nula
 (warning del adaptador); el resto de valores de la fila se carga con normalidad.
 La fila de 24–25 Jul 2023 es la más antigua del alcance y su trabajo de campo
 arranca el 24-jul-2023, un día después de las generales.
