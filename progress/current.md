@@ -10,4 +10,4 @@
 
 ## Próximo paso
 
-- Ninguna sesión abierta. Siguiente: feature 21 `bronze_poll_snapshots` (`pending`, `sdd: true`); empezar por el spec y su aprobación humana.
+- Ninguna sesión abierta. La cola de `feature_list.json` está vacía; la 21 `bronze_poll_snapshots` queda a la espera del merge de su PR.

@@ -310,7 +310,7 @@
         "docs al día: architecture, data-model, data-sources e ingesta (el bronce de sondeos deja de ser un fichero en disco)"
       ],
       "sdd": true,
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
