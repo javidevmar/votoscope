@@ -16,6 +16,8 @@ from __future__ import annotations
 from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
 
+from ingestor.elections.seats import refresh_election_seats
+
 # Results first, polls afterwards. There are no dependencies between relations.
 MATVIEWS: tuple[str, ...] = (
     "election_summary",
@@ -305,12 +307,13 @@ def refresh_gold(
     concurrently: bool = False,
     gold_schema: str = "gold",
 ) -> None:
-    """Refresh the gold materialized views and collect planner statistics.
+    """Refresh the gold materialized views and the computed seats table.
 
     The normal mode refreshes the four in one transaction (readers see the whole
     change at once); ``concurrently`` needs an autocommit connection (Postgres
     forbids ``REFRESH ... CONCURRENTLY`` inside a transaction block) and the
-    unique indexes declared in ``index_ddl``.
+    unique indexes declared in ``index_ddl``. ``election_seat`` is recomputed
+    afterwards in its own transaction (idempotent method-scoped replacement).
     """
     with session_factory() as session:
         options = {"isolation_level": "AUTOCOMMIT"} if concurrently else {}
@@ -323,3 +326,5 @@ def refresh_gold(
             connection.execute(text(f"ANALYZE {gold_schema}.{name}"))
         if not concurrently:
             session.commit()
+
+    refresh_election_seats(session_factory, gold_schema=gold_schema)

@@ -5,7 +5,13 @@
     "one_feature_at_a_time": true,
     "require_tests_to_close": true,
     "require_approved_spec_to_implement": true,
-    "valid_status": ["pending", "spec_ready", "in_progress", "done", "blocked"],
+    "valid_status": [
+      "pending",
+      "spec_ready",
+      "in_progress",
+      "done",
+      "blocked"
+    ],
     "sdd_required_when": "feature has \"sdd\": true"
   },
   "features": [
@@ -311,6 +317,85 @@
       ],
       "sdd": true,
       "status": "done"
+    },
+    {
+      "id": 22,
+      "name": "election_seats",
+      "initiative": "web-sections",
+      "title": "Cómputo de escaños por provincia (D'Hondt) en gold",
+      "description": "El ingestador reparte los escaños del Congreso por provincia con D'Hondt y los guarda en una tabla gold con el método usado; el reparto provincial oficial es dato de referencia versionado.",
+      "acceptance": [
+        "gold.election_seat guarda una fila por (elección, partido, provincia) con seats y method ('dhondt'); el total nacional por partido es la suma de sus provincias",
+        "el reparto provincial oficial de escaños por elección vive como dato de referencia versionado y suma 350 por elección (Ceuta y Melilla 1)",
+        "el cálculo D'Hondt corre en el ingestador como método registrado y extensible a otros, con umbral del 3% por circunscripción, y se refresca con ingest/refresh-gold de forma idempotente",
+        "tests: 2023 reproduce PP 137, PSOE 121, VOX 33, Sumar 31, ERC 7, Junts 7, EH Bildu 6 y el resto 8; caso sintético de umbral y empate",
+        "migración, models.py, ERD, alembic check sin drift y docs (architecture/data-model/gold) actualizados"
+      ],
+      "sdd": true,
+      "status": "done"
+    },
+    {
+      "id": 23,
+      "name": "web_elections",
+      "initiative": "web-sections",
+      "title": "Índice de elecciones y detalle nacional",
+      "description": "Layout y navegación común, índice /elecciones con todas las elecciones cargadas y detalle con resumen y resultados nacionales.",
+      "acceptance": [
+        "layout común fiel a la maqueta de Stitch (tokens de color, tipografía Inter, sidebar/cabecera y pie) con componentes shadcn/ui y las dependencias de gráficos aprobadas",
+        "/elecciones lista todas las elecciones de gold.election_summary por fecha descendente (tipo, fecha, nombre y participación) y cada una enlaza a /elecciones/[id]",
+        "/elecciones/[id] muestra la ficha de Stitch: resumen, participación/abstención, hemiciclo de escaños desde gold.election_seat (círculos; half-donut si hay menos de 25 escaños), barras y tabla de resultados nacionales; id inexistente responde 404",
+        "BFF en app/api/: listado, detalle y series con parámetros validados; ningún componente importa pg ni contiene SQL",
+        "tests herméticos de estructura/BFF y docs al día (web/AGENTS.md y contrato en docs/db/gold.md)"
+      ],
+      "sdd": true,
+      "status": "pending"
+    },
+    {
+      "id": 24,
+      "name": "web_election_territory",
+      "initiative": "web-sections",
+      "title": "Desglose territorial por CCAA y provincia",
+      "description": "El detalle de elección añade los resultados por comunidad autónoma y provincia, con selección de CCAA.",
+      "acceptance": [
+        "/elecciones/[id] añade el desglose por CCAA desde gold.result_by_area (level = 'community') con votos, % y escaños",
+        "la selección de una CCAA muestra sus provincias (level = 'province') con votos, % y escaños, por enlace con query param validado",
+        "los gráficos de escaños siguen la regla de Stitch: círculos en el nacional y half-donut en ámbitos con menos de 25 escaños",
+        "BFF: servicios con validación del nivel y de los códigos INE; sin SQL ni credenciales fuera del BFF",
+        "tests herméticos y contrato de docs/db/gold.md actualizado"
+      ],
+      "sdd": true,
+      "status": "pending"
+    },
+    {
+      "id": 25,
+      "name": "web_polls",
+      "initiative": "web-sections",
+      "title": "Sección de encuestas: todas en una tabla filtrable",
+      "description": "/sondeos lista todas las encuestas cargadas, agrupadas por sondeo, con filtros, paginación y atribución CC BY-SA.",
+      "acceptance": [
+        "/sondeos lista todas las encuestas de gold.poll_flat agrupadas por sondeo (encuestadora, fechas, muestra, participación y % / escaños por partido) por fecha descendente",
+        "filtros por encuestadora y partido y paginación en servidor, con el estado en la URL (query params validados)",
+        "atribución CC BY-SA enlazando a la revisión de Wikipedia (source y revision_id)",
+        "BFF: endpoint paginado con parámetros validados; sin SQL ni credenciales fuera del BFF",
+        "tests herméticos y docs al día (web/AGENTS.md y contrato en docs/db/gold.md)"
+      ],
+      "sdd": true,
+      "status": "pending"
+    },
+    {
+      "id": 26,
+      "name": "web_poll_trend",
+      "initiative": "web-sections",
+      "title": "Tendencia de las encuestas por partido",
+      "description": "/sondeos/tendencia dibuja la serie temporal por partido a partir de gold.poll_trend, sin dependencias nuevas.",
+      "acceptance": [
+        "/sondeos/tendencia dibuja una serie por partido sobre gold.poll_trend (x = poll_date, orden ya garantizado), con los colores de partido y huecos donde falta el dato",
+        "selección de partidos y rango temporal por query param validado, sin dependencias nuevas (SVG propio)",
+        "BFF: servicio de tendencia con parámetros validados; sin SQL fuera del BFF",
+        "tests herméticos del servicio y contrato de docs/db/gold.md actualizado"
+      ],
+      "sdd": true,
+      "status": "pending"
     }
   ]
 }

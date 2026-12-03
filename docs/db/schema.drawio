@@ -1255,10 +1255,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="g_title" value="Votoscope — gold (vistas materializadas y vistas)" style="text;html=1;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" parent="1" vertex="1">
+        <mxCell id="g_title" value="Votoscope — gold (tabla calculada, vistas materializadas y vistas)" style="text;html=1;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" parent="1" vertex="1">
           <mxGeometry x="40" y="0" width="600" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="g_matviews_note" value="Vistas materializadas (refresco: ingestor refresh-gold [--concurrently]; al final de ingest si hubo ficheros procesados):&#10;election_summary — uq_gold_election_summary_election_id&#10;result_by_area — uq_gold_result_by_area_grain (NULLS NOT DISTINCT), ix_gold_result_by_area_province&#10;result_by_station — uq_gold_result_by_station_grain, ix_gold_result_by_station_municipality&#10;station_turnout — uq_gold_station_turnout_grain, ix_gold_station_turnout_municipality&#10;Vistas (no materializadas): poll_flat, poll_trend" style="text;html=1;align=left;verticalAlign=top;fontSize=12;whiteSpace=wrap;" parent="1" vertex="1">
+        <mxCell id="g_matviews_note" value="Tabla calculada (refresco: ingestor refresh-gold [--concurrently]; al final de ingest si hubo ficheros procesados):&#10;election_seat — uq_gold_election_seat_grain, ix_gold_election_seat_election_method_party (method dhondt)&#10;Vistas materializadas (mismo refresco):&#10;election_summary — uq_gold_election_summary_election_id&#10;result_by_area — uq_gold_result_by_area_grain (NULLS NOT DISTINCT), ix_gold_result_by_area_province&#10;result_by_station — uq_gold_result_by_station_grain, ix_gold_result_by_station_municipality&#10;station_turnout — uq_gold_station_turnout_grain, ix_gold_station_turnout_municipality&#10;Vistas (no materializadas): poll_flat, poll_trend" style="text;html=1;align=left;verticalAlign=top;fontSize=12;whiteSpace=wrap;" parent="1" vertex="1">
           <mxGeometry x="40" y="1320" width="1560" height="180" as="geometry" />
         </mxCell>
         <mxCell id="g_election_summary" value="election_summary" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;" parent="1" vertex="1">
@@ -2441,6 +2441,81 @@
           <mxGeometry x="55" width="255" height="30" as="geometry" />
         </mxCell>
         <mxCell id="g_poll_trend_seats_max_row_flags" value="NULL" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=2;align=center;whiteSpace=wrap;html=1;" parent="g_poll_trend_seats_max_row" vertex="1">
+          <mxGeometry x="310" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat" value="election_seat" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Arial;" parent="1" vertex="1">
+          <mxGeometry x="1780" y="100" width="400" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_id_row" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;strokeColor=#666666;whiteSpace=wrap;html=1;" parent="g_election_seat" vertex="1">
+          <mxGeometry y="30" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_id_row_key" value="PK" style="shape=partialRectangle;fillColor=none;top=0;left=0;bottom=0;right=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=1;html=1;connectable=0;pointerEvents=0;" parent="g_election_seat_id_row" vertex="1">
+          <mxGeometry width="55" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_id_row_text" value="id integer" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=1;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" parent="g_election_seat_id_row" vertex="1">
+          <mxGeometry x="55" width="255" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_id_row_flags" value="NOT NULL" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=2;align=center;whiteSpace=wrap;html=1;" parent="g_election_seat_id_row" vertex="1">
+          <mxGeometry x="310" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_election_id_row" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=none;whiteSpace=wrap;html=1;" parent="g_election_seat" vertex="1">
+          <mxGeometry y="60" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_election_id_row_key" value="FK1/UK" style="shape=partialRectangle;fillColor=none;top=0;left=0;bottom=0;right=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=1;html=1;connectable=0;pointerEvents=0;" parent="g_election_seat_election_id_row" vertex="1">
+          <mxGeometry width="55" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_election_id_row_text" value="election_id integer" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" parent="g_election_seat_election_id_row" vertex="1">
+          <mxGeometry x="55" width="255" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_election_id_row_flags" value="NOT NULL" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=2;align=center;whiteSpace=wrap;html=1;" parent="g_election_seat_election_id_row" vertex="1">
+          <mxGeometry x="310" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_party_id_row" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=none;whiteSpace=wrap;html=1;" parent="g_election_seat" vertex="1">
+          <mxGeometry y="90" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_party_id_row_key" value="FK2/UK" style="shape=partialRectangle;fillColor=none;top=0;left=0;bottom=0;right=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=1;html=1;connectable=0;pointerEvents=0;" parent="g_election_seat_party_id_row" vertex="1">
+          <mxGeometry width="55" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_party_id_row_text" value="party_id integer" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" parent="g_election_seat_party_id_row" vertex="1">
+          <mxGeometry x="55" width="255" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_party_id_row_flags" value="NOT NULL" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=2;align=center;whiteSpace=wrap;html=1;" parent="g_election_seat_party_id_row" vertex="1">
+          <mxGeometry x="310" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_province_ine_code_row" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=none;whiteSpace=wrap;html=1;" parent="g_election_seat" vertex="1">
+          <mxGeometry y="120" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_province_ine_code_row_key" value="FK3/UK" style="shape=partialRectangle;fillColor=none;top=0;left=0;bottom=0;right=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=1;html=1;connectable=0;pointerEvents=0;" parent="g_election_seat_province_ine_code_row" vertex="1">
+          <mxGeometry width="55" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_province_ine_code_row_text" value="province_ine_code varchar(2)" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" parent="g_election_seat_province_ine_code_row" vertex="1">
+          <mxGeometry x="55" width="255" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_province_ine_code_row_flags" value="NOT NULL" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=2;align=center;whiteSpace=wrap;html=1;" parent="g_election_seat_province_ine_code_row" vertex="1">
+          <mxGeometry x="310" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_method_row" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=none;whiteSpace=wrap;html=1;" parent="g_election_seat" vertex="1">
+          <mxGeometry y="150" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_method_row_key" value="UK" style="shape=partialRectangle;fillColor=none;top=0;left=0;bottom=0;right=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=1;html=1;connectable=0;pointerEvents=0;" parent="g_election_seat_method_row" vertex="1">
+          <mxGeometry width="55" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_method_row_text" value="method varchar(30)" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" parent="g_election_seat_method_row" vertex="1">
+          <mxGeometry x="55" width="255" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_method_row_flags" value="NOT NULL" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=2;align=center;whiteSpace=wrap;html=1;" parent="g_election_seat_method_row" vertex="1">
+          <mxGeometry x="310" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_seats_row" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=none;whiteSpace=wrap;html=1;" parent="g_election_seat" vertex="1">
+          <mxGeometry y="180" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_seats_row_key" value="" style="shape=partialRectangle;fillColor=none;top=0;left=0;bottom=0;right=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=1;html=1;connectable=0;pointerEvents=0;" parent="g_election_seat_seats_row" vertex="1">
+          <mxGeometry width="55" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_seats_row_text" value="seats integer" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" parent="g_election_seat_seats_row" vertex="1">
+          <mxGeometry x="55" width="255" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="g_election_seat_seats_row_flags" value="NOT NULL" style="shape=partialRectangle;fillColor=none;strokeColor=none;collapsible=0;dropTarget=0;connectable=0;overflow=hidden;verticalAlign=middle;fontSize=11;fontStyle=2;align=center;whiteSpace=wrap;html=1;" parent="g_election_seat_seats_row" vertex="1">
           <mxGeometry x="310" width="90" height="30" as="geometry" />
         </mxCell>
       </root>

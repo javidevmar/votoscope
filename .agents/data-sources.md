@@ -45,6 +45,25 @@ De `FICHEROS.doc` / `FICHEROS.rtf` (Ministerio del Interior), incluidos en cada 
 | 10 | votos por candidatura por mesa y CERA |
 | 11, 12 | municipios de menos de 250 habitantes (**solo elecciones municipales**) |
 
+## Escaños provinciales del Congreso (referencia versionada)
+
+Los escaños que corresponden a cada provincia no se calculan en el pipeline:
+son un dato oficial que se versiona en
+`ingestor/src/ingestor/data/congress_seats.toml` para las 13 generales
+(1986-06-22 → 2023-07-23). Cada entrada declara las 52 provincias INE, suma
+exactamente 350 escaños, da 1 a Ceuta (`51`) y Melilla (`52`) y al menos 2 al
+resto.
+
+- **Fuente**: columna «Número de «Escaños» a distribuir» del fichero
+  `0702aamm.DAT` del Ministerio del Interior (posiciones 150–155), que
+  reproduce el Real Decreto de convocatoria publicado en el BOE.
+- **Por qué no sale del censo**: LOREG Art. 162 reparte los 350 diputados por
+  población de derecho (Padrón), no por el censo electoral; para 2023-07-23 el
+  censo daría Barcelona `30` cuando el reparto oficial es `32`.
+- **Cotejo**: el D'Hondt exacto sobre este reparto y los votos provinciales
+  reproduce el resultado oficial de `0802aamm.DAT` en las 13 elecciones (0
+  discrepancias); el vector 2023 está fijado en los tests herméticos.
+
 ## Formato
 
 - Registros de longitud fija, uno por línea; en la práctica el fin de línea es LF en toda la serie (la spec dice CR+LF; el único CRLF es el 04 de 2023).

@@ -35,7 +35,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.exc import OperationalError
 
-from ingestor import cli
+from ingestor import cli, gold
 from ingestor.errors import IngestError
 from ingestor.gold import MATVIEWS, refresh_gold
 from ingestor.models import (
@@ -774,9 +774,17 @@ class _RecordingSession:
         self.commits += 1
 
 
-def test_refresh_gold_concurrently_emits_concurrently():  # R13
+def test_refresh_gold_concurrently_emits_concurrently(monkeypatch):  # R13
     """``concurrently=True`` really emits REFRESH ... CONCURRENTLY, not a plain one."""
     session = _RecordingSession()
+    seat_calls: list[tuple[object, str]] = []
+
+    def fake_refresh_election_seats(factory, *, gold_schema="gold", **kwargs):
+        seat_calls.append((factory, gold_schema))
+
+    monkeypatch.setattr(
+        gold, "refresh_election_seats", fake_refresh_election_seats, raising=False
+    )
     refresh_gold(lambda: session, concurrently=True)
 
     statements = session.connection_.statements
@@ -791,6 +799,11 @@ def test_refresh_gold_concurrently_emits_concurrently():  # R13
     )
     assert session.execution_options == {"isolation_level": "AUTOCOMMIT"}
     assert session.commits == 0
+    # The computed seats table refreshes in the same entry point.
+    assert len(seat_calls) == 1
+    factory, gold_schema = seat_calls[0]
+    assert factory() is session
+    assert gold_schema == "gold"
 
 
 def test_election_summary_aggregates(db):  # R5, R11
@@ -1890,13 +1903,24 @@ def test_drawio_gold_page():  # R18
         "ix_gold_result_by_station_municipality",
         "uq_gold_station_turnout_grain",
         "ix_gold_station_turnout_municipality",
+        "uq_gold_election_seat_grain",
+        "ix_gold_election_seat_election_method_party",
     ):
         assert index in note_value, index
+    assert "election_seat" in note_value
+
+    def container(name: str) -> list[ET.Element]:
+        return [cell for cell in cells if _is_table(cell) and cell.get("value") == name]
+
+    def markers(container_cell: ET.Element) -> list[str]:
+        return [
+            cell.get("value") or ""
+            for cell in _descendants(cells, container_cell.get("id"))
+            if "partialRectangle" in (cell.get("style") or "")
+        ]
 
     for name, columns in GOLD_VIEWS.items():
-        containers = [
-            cell for cell in cells if _is_table(cell) and cell.get("value") == name
-        ]
+        containers = container(name)
         assert len(containers) == 1, name
         properties = {
             (cell.get("value") or "").split()[0]
@@ -1904,14 +1928,31 @@ def test_drawio_gold_page():  # R18
             if cell.get("value")
         }
         assert set(columns) <= properties, f"missing columns in {name}"
+        # Views have no PK/FK/UK: no constraint marker below their containers.
+        assert not any(
+            value.startswith(("PK", "FK", "UK")) for value in markers(containers[0])
+        ), name
 
-    # Views have no PK/FK: no constraint marker anywhere on the page.
-    keys = [
-        cell.get("value") or ""
-        for cell in cells
-        if "partialRectangle" in (cell.get("style") or "")
-    ]
-    assert not any(value.startswith(("PK", "FK")) for value in keys)
+    # The computed seats table is an ordinary table: six columns, PK/FK/UK.
+    seats = container("election_seat")
+    assert len(seats) == 1
+    seat_properties = {
+        (cell.get("value") or "").split()[0]
+        for cell in _descendants(cells, seats[0].get("id"))
+        if cell.get("value")
+    }
+    assert {
+        "id",
+        "election_id",
+        "party_id",
+        "province_ine_code",
+        "method",
+        "seats",
+    } <= seat_properties
+    seat_markers = markers(seats[0])
+    assert any(value.startswith("PK") for value in seat_markers), seat_markers
+    assert any(value.startswith("FK") for value in seat_markers), seat_markers
+    assert any(value.startswith("UK") for value in seat_markers), seat_markers
 
 
 # --- Contract and environment documents (R13, R14, R16, R17) -----------------
@@ -1955,8 +1996,12 @@ def test_docs_gold_contract():  # R19
         "ingest-polls",
         "uq_gold_result_by_area_grain",
         "ix_gold_result_by_station_municipality",
+        # Feature 22: the computed seats table.
+        "election_seat",
+        "congress_seats.toml",
     ):
         assert token in text, token
+    assert "dhondt" in text.lower()
     for name in GOLD_MATVIEWS:
         assert f"| `{name}` | materializada |" in text, name
     for name in ("poll_flat", "poll_trend"):
@@ -2002,6 +2047,10 @@ def test_docs_data_model_gold():  # R19
         "NULLS NOT DISTINCT",
     ):
         assert token in v2, token
+    # Feature 22: computed seats table and its versioned reference data.
+    assert "gold.election_seat" in v2
+    assert "congress_seats.toml" in v2
+    assert "dhondt" in v2.lower()
 
 
 def test_docs_ingesta_and_agents_gold():  # R19, R20
@@ -2021,6 +2070,10 @@ def test_docs_ingesta_and_agents_gold():  # R19, R20
         "station_turnout",
         "poll_flat",
         "poll_trend",
+        # Feature 22: computed seats by province and its reference data.
+        "election_seat",
+        "congress_seats.toml",
+        "seats.py",
     ):
         assert token in ingesta, token
 
@@ -2033,11 +2086,15 @@ def test_docs_ingesta_and_agents_gold():  # R19, R20
     assert "refresh-gold" in agents
     assert "include_object" in agents
     assert "gold.election_summary" in agents
+    assert "elections/seats.py" in agents
+    assert "congress_seats.toml" in agents
+    assert "gold.election_seat" in agents
     assert "- Vistas `gold`." not in agents
 
     status = _doc(".agents", "status.md")
     assert "bd22327c1d90" in status
     assert "gold_matviews" in status
+    assert "gold.election_seat" in status
     # The stale claim of the feature-15 bullet must not come back.
     assert "seis vistas" not in status.lower()
 
@@ -2046,7 +2103,11 @@ def test_docs_ingesta_and_agents_gold():  # R19, R20
     assert "docs/db/gold.md" in architecture
     assert "vistas materializadas" in architecture.lower()
     assert "refresh-gold" in architecture
-    assert "gold (matviews y vistas)" in architecture
+    assert (
+        "gold (matviews y vistas)" in architecture
+        or "gold (tablas, matviews y vistas)" in architecture
+    )
+    assert "gold.election_seat" in architecture
 
     web = _doc("web", "AGENTS.md")
     assert "docs/db/gold.md" in web

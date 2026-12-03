@@ -106,12 +106,26 @@ def test_role_has_usage_and_select_on_every_gold_view(db):  # R25
         text(
             "SELECT c.relname FROM pg_class c "
             "JOIN pg_namespace n ON n.oid = c.relnamespace "
-            "WHERE n.nspname = 'gold' AND c.relkind IN ('v', 'm') "
+            "WHERE n.nspname = 'gold' AND c.relkind IN ('r', 'v', 'm') "
             "AND NOT has_table_privilege(:role, c.oid, 'SELECT')"
         ),
         {"role": ROLE},
     ).scalars()
     assert list(missing) == []
+
+    # The computed seats table is an ordinary table (feature 22) and read-only.
+    seat_relkind = db.execute(
+        text(
+            "SELECT c.relkind FROM pg_class c "
+            "JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE n.nspname = 'gold' AND c.relname = 'election_seat'"
+        )
+    ).scalar()
+    assert seat_relkind == "r"
+    assert db.execute(
+        text("SELECT has_table_privilege(:role, 'gold.election_seat', 'SELECT')"),
+        {"role": ROLE},
+    ).scalar()
 
     # The four results relations are materialized views (feature 19) and keep
     # their explicit grant; the two polls views stay plain views.
@@ -179,7 +193,7 @@ def test_role_cannot_write_or_create_in_gold(db):  # R26
             text(
                 "SELECT count(*) FROM pg_class c "
                 "JOIN pg_namespace n ON n.oid = c.relnamespace "
-                "WHERE n.nspname = 'gold' AND c.relkind IN ('v', 'm') "
+                "WHERE n.nspname = 'gold' AND c.relkind IN ('r', 'v', 'm') "
                 "AND has_table_privilege(:role, c.oid, :privilege)"
             ),
             {"role": ROLE, "privilege": privilege},

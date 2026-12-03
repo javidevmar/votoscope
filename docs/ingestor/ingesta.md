@@ -29,7 +29,7 @@ Ingiere una elección, o varias, desde ficheros locales.
 - Los ficheros deben estar bajo `RAW_DIR` (por defecto `data/raw/`), porque `bronze.ingestion.file_path` es relativo a esa carpeta. La copia de trabajo es `data/raw/congreso/{código}/`.
 - Si todos los ficheros de una elección ya están `processed` en bronce (mismo sha256), la elección **se salta**; con `--force` se recarga igualmente.
 - Un error en una elección no aborta las demás: se registra y se sigue; el proceso sale con código 1 si alguna falló (0 si todo quedó `processed` o `skipped`).
-- Al terminar, si algún fichero quedó `processed`, refresca las cuatro vistas materializadas de `gold` **una sola vez** (fuera del bucle de elecciones). Si todo se saltó, no refresca nada (ver «Esquema `gold`»).
+- Al terminar, si algún fichero quedó `processed`, refresca las cuatro vistas materializadas de `gold` y recalcula `gold.election_seat` **una sola vez** (fuera del bucle de elecciones). Si todo se saltó, no refresca nada (ver «Esquema `gold`»).
 
 ```sh
 uv run ingestor ingest ../data/raw/congreso/02202307        # una elección
@@ -75,15 +75,22 @@ uv run ingestor ingest-polls ../data/raw/polls --force
 ### `ingestor refresh-gold [--concurrently]`
 
 Refresca las cuatro **vistas materializadas** de resultados de `gold`
-(`election_summary`, `result_by_area`, `result_by_station`, `station_turnout`).
+(`election_summary`, `result_by_area`, `result_by_station`, `station_turnout`)
+y recalcula la tabla calculada `gold.election_seat`.
 
 - Sin opciones, refresca las cuatro en una transacción y actualiza estadísticas
-  (`ANALYZE`): los lectores ven el cambio de golpe.
+  (`ANALYZE`): los lectores ven el cambio de golpe; después reescribe
+  `gold.election_seat` en su propia transacción.
 - `--concurrently` usa `REFRESH MATERIALIZED VIEW CONCURRENTLY`: no bloquea a
   los lectores (algo más lento) y exige los índices únicos, que crea la
-  migración.
+  migración. El recálculo de `gold.election_seat` es un `DELETE`/upsert por
+  `method` en una transacción, invisible a medias para los lectores.
+- `election_seat` se calcula con el D'Hondt registrado (`dhondt`) y los escaños
+  provinciales oficiales de `ingestor/src/ingestor/data/congress_seats.toml`;
+  solo se reemplazan los métodos pedidos (por defecto `dhondt`).
 - Es idempotente: ejecutarlo dos veces con los mismos datos deja el mismo
-  contenido. Sale con código 0; los errores de SQL suben como cualquier loader.
+  contenido y los mismos ids. Sale con código 0; los errores de SQL suben como
+  cualquier loader.
 - No toca `silver` ni bronce: solo recalcula las instantáneas de `gold`.
 - Las dos vistas de sondeos (`poll_flat`, `poll_trend`) no se refrescan: son
   vistas normales.
@@ -175,14 +182,20 @@ Por cada snapshot, todo el trabajo de plata va en **una transacción**; el estad
 
 ## Esquema `gold`
 
-`gold` no se carga: son **relaciones de solo lectura** que la migración crea
-sobre `silver`. Su DDL vive en `ingestor/src/ingestor/gold.py` (`matview_ddl()`,
-`index_ddl()` y `view_ddl()`), única fuente que consumen la migración y los
-tests; los agregados y porcentajes solo existen aquí (la web no los recalcula).
+`gold` no se carga a mano: son **relaciones de solo lectura** construidas sobre
+`silver`. El DDL de las vistas vive en `ingestor/src/ingestor/gold.py`
+(`matview_ddl()`, `index_ddl()` y `view_ddl()`), única fuente que consumen la
+migración y los tests; `gold.election_seat` la calcula
+`ingestor/src/ingestor/elections/seats.py` con los escaños oficiales de
+`data/congress_seats.toml`. Los agregados, porcentajes y escaños solo existen
+aquí (la web no los recalcula).
 
 - Las cuatro de resultados son **vistas materializadas** con índices: son
   instantáneas y se refrescan con `ingestor refresh-gold [--concurrently]` y al
   final de `ingest` cuando algún fichero quedó `processed`.
+- `gold.election_seat` es una **tabla calculada** de escaños por provincia,
+  partido y `method` (`dhondt` por defecto), poblada por el mismo refresco; solo
+  guarda partidos con escaños y es idempotente.
 - Las dos de sondeos son **vistas** normales: reflejan `silver` al instante y
   no se refrescan (además `poll_trend` conserva su `ORDER BY` contractual).
 
@@ -192,16 +205,18 @@ tests; los agregados y porcentajes solo existen aquí (la web no los recalcula).
 | `gold.result_by_area` | materializada | una fila por (elección, nivel, área, partido); `level` = `national`, `community`, `province` o `municipality` |
 | `gold.result_by_station` | materializada | una fila por (elección, mesa, partido) con la identidad y geografía de la mesa |
 | `gold.station_turnout` | materializada | una fila por (elección, mesa) con censo, nulos, blancos, válidos, votantes y participación |
+| `gold.election_seat` | tabla calculada | una fila por (elección, `method`, provincia, partido) con sus escaños; `dhondt` reparte los escaños oficiales de `congress_seats.toml` |
 | `gold.poll_flat` | vista | una fila por (sondeo, partido): encuestadora, fechas, muestra, `pct`, escaños y snapshot (`source`/`revision_id`) |
 | `gold.poll_trend` | vista | la misma fila con `poll_date` = fin (o inicio) del trabajo de campo, ordenada para la tendencia |
 
 - Se aplican con `uv run alembic upgrade head` (la migración crea el esquema,
-  las cuatro vistas materializadas —pobladas y con sus siete índices— y las dos
-  vistas). `alembic check` las excluye del autogenerate con `include_object` en
-  `alembic/env.py` (`info["view"]` y `info["matview"]`): no se crean como tablas
-  ni se vigilan como tales.
-- Un cambio de columnas o de SQL es **otra migración** con `matview_ddl()`,
-  `index_ddl()` o `view_ddl()` actualizados; nunca se edita una relación a mano
-  ni se duplica su SQL.
+  las cuatro vistas materializadas —pobladas y con sus índices—, las dos vistas
+  y la tabla `gold.election_seat` con su `GRANT SELECT`). `alembic check`
+  excluye las vistas del autogenerate con `include_object` en `alembic/env.py`
+  (`info["view"]` y `info["matview"]`), pero vigila `election_seat` como tabla.
+- Un cambio de columnas o de SQL de una vista es **otra migración** con
+  `matview_ddl()`, `index_ddl()` o `view_ddl()` actualizados; un cambio de
+  `gold.election_seat` pasa por `models.py` y una migración autogenerada.
+  Nunca se edita una relación a mano ni se duplica su SQL.
 - Contrato pantalla ↔ vista, índices y refresco:
   [`../db/gold.md`](../db/gold.md).

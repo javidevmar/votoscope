@@ -7,7 +7,7 @@ Contexto para agentes IA. Índice general: [`../AGENTS.md`](../AGENTS.md).
 - ERD de referencia: **`docs/db/schema.drawio`** (draw.io nativo, editable; una página por esquema y dominio (Bronze, Silver, Bronze polls, Silver polls, Gold)).
 - Modelos: **`ingestor/src/ingestor/models.py`** (SQLAlchemy 2).
 - Migraciones: **`ingestor/alembic/`** — son la fuente de verdad de la base de datos.
-- Esquemas: `bronze` (registro de ingestas), `silver` (hechos normalizados) y `gold` (vistas materializadas y vistas de solo lectura para el frontend).
+- Esquemas: `bronze` (registro de ingestas), `silver` (hechos normalizados) y `gold` (tabla calculada, vistas materializadas y vistas de solo lectura para el frontend).
 
 ## Regla de sincronización (obligatoria)
 
@@ -41,16 +41,17 @@ Nunca se escribe DDL a mano ni ficheros SQL de inicialización. Nunca se edita u
 - `silver.poll`: sondeo del snapshot de Wikipedia; `election_type` obligatorio y `election_id` nullable (la fuente publica sondeos de 2026 sin elección todavía); fechas de campo, muestra, participación y `revision_id` (BIGINT, FK a `bronze.poll_snapshot.revision_id`; es el linaje del snapshot); `source` guarda la cabecera literal; `media` y `reestimator` guardan el medio/comisionante y el autor de la proyección alternativa cuando el literal de la firma los distingue (nulos si no).
 - `silver.poll_result`: porcentaje y proyección de escaños (`seats_min`–`seats_max`) de un partido en un sondeo; UK (`poll_id`, `party_id`).
 
-### `gold` — vistas materializadas y vistas de solo lectura para la web
+### `gold` — tabla calculada, vistas materializadas y vistas para la web
 
-Creadas por migración desde `ingestor/src/ingestor/gold.py` (`matview_ddl()`,
-`index_ddl()` y `view_ddl()`); no son tablas y no viven en `silver`: los
-agregados y porcentajes solo existen aquí. Las cuatro relaciones de resultados
-son **vistas materializadas** con índices y se refrescan con
-`uv run ingestor refresh-gold [--concurrently]` (y al final de `ingest` cuando
-algún fichero quedó `processed`); las dos de sondeos siguen siendo **vistas**.
-La web no agrega hechos; contrato pantalla ↔ vista en
-[`../docs/db/gold.md`](../docs/db/gold.md).
+Las vistas se crean por migración desde `ingestor/src/ingestor/gold.py`
+(`matview_ddl()`, `index_ddl()` y `view_ddl()`); `gold.election_seat` es la
+única tabla calculada de `gold` (la escribe el ingestor) y no hay agregados en
+`silver`: los totales, porcentajes y escaños solo existen aquí. Las cuatro
+relaciones de resultados son **vistas materializadas** con índices y se
+refrescan con `uv run ingestor refresh-gold [--concurrently]` (y al final de
+`ingest` cuando algún fichero quedó `processed`), junto con `gold.election_seat`;
+las dos de sondeos siguen siendo **vistas**. La web no agrega hechos; contrato
+pantalla ↔ vista en [`../docs/db/gold.md`](../docs/db/gold.md).
 
 - `gold.election_summary` (materializada; `uq_gold_election_summary_election_id`
   único por `election_id`): una fila por elección con censo, nulos, blancos,
@@ -71,6 +72,13 @@ La web no agrega hechos; contrato pantalla ↔ vista en
   `ix_gold_station_turnout_municipality` por `(election_id,
   municipality_ine_code)`): una fila por (elección, mesa) con censo, nulos,
   blancos, candidaturas, válidos, votantes y `turnout_pct`.
+- `gold.election_seat` (tabla calculada; `uq_gold_election_seat_grain` único
+  por `(election_id, method, province_ine_code, party_id)`,
+  `ix_gold_election_seat_election_method_party` por `(election_id, method,
+  party_id)` y `CHECK (seats > 0)`): una fila por (elección, método, provincia,
+  partido) con los escaños del Congreso. `method` es extensible (`'dhondt'` por
+  defecto) y el cálculo usa los escaños provinciales oficiales versionados en
+  `data/congress_seats.toml` (LOREG Art. 162; no se derivan del censo).
 - `gold.poll_flat` (vista): una fila por (sondeo, partido) con encuestadora,
   fechas, muestra, participación, `source`/`revision_id`, `pct` y escaños.
 - `gold.poll_trend` (vista): la misma fila con `poll_date` =

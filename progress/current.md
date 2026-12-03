@@ -10,4 +10,4 @@
 
 ## Próximo paso
 
-- Ninguna sesión abierta. La cola de `feature_list.json` está vacía; la 21 `bronze_poll_snapshots` queda a la espera del merge de su PR.
+- Ninguna sesión abierta. Siguiente feature de la cola: 23 `web_elections` (spec por reescribir con Stitch + escaños).
