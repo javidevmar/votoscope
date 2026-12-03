@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:7422e9ea212025e9440a06870b242b9e012b25468cce6b37938cbbcac9ec285e",
+  "claims": [
+    {
+      "id": "claim_82f1672a03434d5e8d16b1dbdca5e989",
+      "statement": "La portada es un Server Component `force-dynamic` que llama al servicio `app/api/_lib/gold.ts`, renderiza la última elección y sus resultados nacionales en servidor y no usa componentes cliente ni Server Actions.",
+      "evidence": [
+        {
+          "resource": "repo://web/AGENTS.md#L57-L63",
+          "version": "repo-lines-v1:sha256:573d456494ddc9b0be15da5062e8b3be60453fcba6af4f1ff1885283c01d1dc4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcwNThjMzBhZTc3YmI2ZmU1OGNkYmIyY2YwMTNmNGY4MDNjYzJhZDU5MzE4NmMxM2RjZjJmNzIxNmU4OWRjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmODZhODgzODdiZTY1YWQzY2U4YjQxMzY1ZGE2ZmY1MTZiYTBjZjdiMDYwZjFmNGUzZTI5MzJlMDRlZjRjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBkZmNhMjU4MzMwMmY5ZTIxYzUxZTBiNGExNzYzODVjZTEwZmYwYjExNDUwYjJlMmNjODZmM2FkYjUzZDQ3YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWFkN2RlNWJiNzc2YzliODhjZjM3MzUzNzhhZGE5YWUwNDcyZjQxNTk5N2ZjNTllZDJhNzZlNjQ3MmU1ODI0MyJ9"
+        },
+        {
+          "resource": "repo://web/app/page.tsx#L1-L11",
+          "version": "repo-lines-v1:sha256:15108b843df1058a8486052a57986c0099ee6850c7df8358532e9e6d9af9a8e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMmRkNGYzZjBhMjM4NDIwNDhjMjI4ZTE2NjViZWI4YWUyYjUxYTNlYWY4OThkMWZlZmRmMWQ4YTRmZWI0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxOTIxNDU1Yjk3MmU0YzQ3NTg0YWFjYzRkYjk5NjNlMTMyNWRhNmY5NTc1MzVkM2FmOGEwODYzNTUxYzczN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3Yjc3ZTUwZjljYmYzNzNhNDkyMWRjYzBhNTljNWE5OWU2YTkwMjIyNmEwODNlZTJiN2U5ODI3NTA5ZTEzMTMifQ"
+        },
+        {
+          "resource": "repo://web/app/page.tsx#L19-L37",
+          "version": "repo-lines-v1:sha256:9719a290fceee2d0be2203e8a9b4ad1a60085810b59c1c801c11a8a2634c8604:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMmE5ZmM0NDkyNWVkMjNjMjdkMGIxYmFmMDFiOWUwYjg1ODEwYWU2MmZhMTI5Yzg5NmE5NzRjMGFkMTE0ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlOWViMTMwMGRmY2QwODliNThjOTRhNzE4MGRjNWY2Y2NiYmUxOTM2NWFiOGViMDNmZTgzZGM0NzcxNzIzZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4NTVjMmIyM2NkYjAxZDM1ZmQyZmQwZWEwM2YyZTE0ZGU1NWRlNDJhN2NmZjRlZGQzOGVlYWI3YTMzOTM3MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YzRhNzU5ZTBlYzQyNzg4YjU5NjVkYjc2NzdlZGE5YzU2ZDU1ODliNzE5OTdjNDQ5NDY1Mzg1MTVkZDE2YjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b48703374e234f439bf203e4735a482e",
+      "statement": "El BFF crea el pool de `pg` de forma perezosa, exige `DATABASE_URL` y etiqueta las conexiones como `votoscope-web`.",
+      "evidence": [
+        {
+          "resource": "repo://web/app/api/_lib/db.ts#L1-L18",
+          "version": "repo-lines-v1:sha256:6bfd57841b5b09d60dd57f6c656bed81390e5078ad3bc36d73e0ac90edd90751:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOWVmYmE4YWVlYTAyYTdiMmNmYzA4NjkzMzhkODIyZWM1MDg0YzY5YzgxZjdmNmZjMGI2MGFmZWM4YWU0YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYTllOGM1M2Q4NThhZWU1Mzc3MmQ2NWE0MDkwOTI0ODE5OGM5ZWFkMTg3NGFmMGI5NDJjODg3ZGMxZjYzNTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_47389565c84942e6b5e484b5bc5e7c87",
+      "statement": "`queryRows` ejecuta consultas parametrizadas, registra SQL normalizado, filas y duración en `debug`, y en error registra el mensaje y relanza sin loguear credenciales.",
+      "evidence": [
+        {
+          "resource": "repo://web/app/api/_lib/db.ts#L20-L41",
+          "version": "repo-lines-v1:sha256:4e55166e67397f445e0927a3c7362676d083c7d5061c8d0de324aa552682f116:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3YzFkMGY1NjgwNjk2YjI2NTI5ODdlNTM2OThmNmIyNGU0YWRmNDc0ZjkyMWZkYjkxNTBmOTg0NzBlYTU2NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e9c832d77f24a89af8311a9c9256883",
+      "statement": "Todo el SQL de la web vive en `app/api/_lib/gold.ts`: la última elección sale de `gold.election_summary` ordenada por fecha y los resultados nacionales de `gold.result_by_area` filtrados por `election_id` y `level = 'national'`.",
+      "evidence": [
+        {
+          "resource": "repo://web/app/api/_lib/gold.ts#L3-L20",
+          "version": "repo-lines-v1:sha256:5b5d10427bb9d48a9c668f30800660072db990627fb7aaa06c67b8e5cfd27633:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMGEzYTkzNzA2YTliMmEyODdlZTQ5YmY3MDMyZTdhMzAxZDEyMjlkNTVkNzdlN2JkYTIxYmNjMDM2ZWQyN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzMDYwN2VhNmFkMDZlMTIyMGNhNWM1NjYzMmQ5MzhmZWRjYjNkYzNlMjMyNDhiZGRhOTVhNTc0OWY1OWJlZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNWIxMGUwODVmZDczODUzMTc4N2JhNWJkMGIxODBhOTU2MTMwMTdkNmI2M2QwMDUxZmNiMWI3NjhmMDliZjkifQ"
+        },
+        {
+          "resource": "repo://web/app/api/_lib/gold.ts#L81-L115",
+          "version": "repo-lines-v1:sha256:11fa97bd4ae985b59a4a59424c07e9094f23176785b812e6c6563a2bd68e558b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MDIwNmQwNzk0MGU3NDlmOTFiZDdiMGI4ZTkzNWJmODJmMmQ1NTljYTNhOTMzNWI3NzA4ZDI3YzgyNDIyZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyODE0NTk2ZTE3OTU0ZjFiMjI1YTg0MWVkYjFhYTMwMDc3MGNkOWZkODdjZDE0N2U2ZDc1ZDk2ZWJiOWE5NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9dbb69ada03b485da5e1ebb451141cf5",
+      "statement": "El mapeo del BFF convierte los `bigint`/`numeric` que `pg` devuelve como cadenas a números, conserva los nulos y devuelve tipos `ElectionSummary` y `NationalResult`.",
+      "evidence": [
+        {
+          "resource": "repo://web/app/api/_lib/gold.ts#L22-L79",
+          "version": "repo-lines-v1:sha256:ea7920d71dc912c8a6dfbbda3904705b9e1fff0151346f928cdae4f088c72ae4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYWRlMGJhNzM1MDZmYWNhNjViOGQ0ZjBhMTQyYTkwYTA4MWU2ODMxZWMxODlhZDQ0ZDAxNDQwMGU0ZDliNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlYzU0MmM4YzFmYjQ3ZjlkY2NiMzI4MjNiN2JlNjdmZjFkZDFhMjdmZTYxN2JmMDFlY2ZmNjY4OTVmOWE4ZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3YTg5NzI0NjY3ZjE4NDRjZGY3OWUyYWI5ODUzNWQyNDNjMGJkODFhMjU3MTg3Mjc5YzEwYTFhYzU2MjQ2ZjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1fa7e38aae949779bc2c75c5ae42065",
+      "statement": "Los dos Route Handlers declaran `force-dynamic` y `Cache-Control: no-store`; los errores internos se traducen a `500 { error: \"internal\" }` y se loguean sin filtrar SQL ni credenciales.",
+      "evidence": [
+        {
+          "resource": "repo://web/app/api/gold/latest-election/route.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:e1edeb13de063b3f7f56bcaa630101dde3b56cdee38287c425fdc614f61b55d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NDFmMzY3MzNiOGFhMjM4MWI3NzRjZmUwZGFkYjllM2QyYTQ5NTI1NzllMGI1YjhlOTBkMmI0NTVjYjViNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://web/app/api/gold/national-results/route.ts#L25-L35",
+          "version": "repo-lines-v1:sha256:1d0bfe2fc5049eba6f207dddeabbedc8e6a4e97a576142d667ed182c6cfbb249:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NTk1ZjRlZTVmZjYzZDUwOTUwNDE5ZGMzNDQxNDUxMzg1MWRjOTczNmZkMTdhNGY3YmZhOTMwYjI2MWI2ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1OGQzYTY1NDgzYzFjN2U2YTNkYmY0ZTZkNjNmODVmMWNlMjJkMmVlMTcwNzE0MTc3ZjBlY2ViNDllMWE3ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5bfde620d20041eeb3029ba766faf112",
+      "statement": "`parseElectionId` solo acepta un entero positivo seguro formado por dígitos y lanza `RangeError` para el resto; el Route Handler responde 400 sin tocar la base.",
+      "evidence": [
+        {
+          "resource": "repo://web/app/api/_lib/params.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:e47fa3a5210ee45355a485f19279e5f0e6ee32cf67b06cfb010e210c4749af6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZmY2NjYxYjY5YThhNTY3YTY5YTg0Y2NlNjFkNDgyNDBkNDYxOTVmNWYxODMxNmZiYjFmODJhYWM2YjNkMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZmYzYWYyNTg0Nzc0MWI4ZDBlMjcwNWUwM2U5NzhiNTZhNzVkZDdlNTM2YzYwMzM0NmY5NDA4MjlhMjFiYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://web/app/api/gold/national-results/route.ts#L9-L23",
+          "version": "repo-lines-v1:sha256:dd167ef7da8e60012d457f0a9b144c6db48b8f8bed726779844dcdc8130ab306:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYzZmYmZlOTc3YTQ2YTU3MWUxMmE1NWNmNWUwMGQ2MDAzYzdhM2NkY2U3MWJiYjRiM2NhZGRiMzVkZDE5YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiZTViMTM1MDI5NzU1ODY0ZjRmZTYyOWNjYTk5ZGMwY2RiYzJlYzU2NDIzM2VlMmZlYTFjZjZiYzAzM2E3YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5M2ZhN2ZjMTlmZTdjMTE1ZDBkMmE4MTEzZjhhMTZiZjUzMzRhMjhiYzQ4ZDlmYjVjZGZiZjRjY2VmMTJlMzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bac72816072341f5b7cc69da0d6b92e0",
+      "statement": "El rol `votoscope_web` solo tiene `USAGE` y `SELECT` en `gold`, sin acceso a `silver`/`bronze` ni escritura, y la contraseña se configura por entorno porque la migración no la fija.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/alembic/versions/9f3c2a1b7d40_web_readonly_role.py#L20-L28",
+          "version": "repo-lines-v1:sha256:12a467f532a0b227874349d2b3b19961cd1328bd23da99fb7d4a6f8fc5147829:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY4NzY2NDk4MzgzYWZiMDc2MjBjODdjMDM2NWNiNjAzMTMyOWM4ZWMxZWEwZjJhMzBjM2VlOTVjNGZiOGI4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWI2OGNkZjExM2E1M2JmODQ1Y2VmNTRjMTgxNzI1ZGVjZmJiMTFmZWZkMDllYzk5MjE0Njg3Y2EzYzJhOWUzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNmMDYxYjAwN2NkYmU5ZGIyOTI5MDQ5NjYzYzg5MGVhMmNiZjliNDY4MjMwYmFkYjkyNDlhODQwYjZjZmIxMCJ9"
+        },
+        {
+          "resource": "repo://web/AGENTS.md#L45-L55",
+          "version": "repo-lines-v1:sha256:1904676a9bb6b4ad6348c6ec807f5c1664bb44e8da3c45ae1cc19f554e91f347:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmY2I0OWRkNDE2ZWQxZGJjZTliNjgyNDQyZmJjMWFmNGI5Yzk2NmI1NWU5YjZjZDcxNDg1NmUwZDM1ZjA5ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZTc3YjYxYmY1ZTIyNDRiMzlkY2Y1YjRjZTM4M2E0NTI0MzJlNzIzY2QyMjBkMDVlNGEyZmI5ODE5MThlMGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExNjY5NzI3YmU3ZTZmYWQ0ZGU0Yzk0Yjg5NjliNDk4M2E5Y2UzOGViYTM3NDA0ZjNkNzk3YzkxNTIyYzcxZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMDQ1MGI2OTRiZTgyMTA0MTM1MmVlYzZmOTUzZDliOWQ2M2ZiZmVkNjlmNjg3ZWVjM2EzNTczOTNmZjVmMmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_32de7fe84be442779ac845db728ad058",
+      "statement": "Los tests de estructura garantizan que fuera de `app/api/` no hay SQL ni imports de `pg`, ni Server Actions ni `NEXT_PUBLIC_DATABASE_URL`, y que `db.ts`/`gold.ts` sí contienen el acceso a `pg` y a `gold`.",
+      "evidence": [
+        {
+          "resource": "repo://web/tests/structure.test.ts#L102-L148",
+          "version": "repo-lines-v1:sha256:e6fe4f2c2bf43476fe72ff5eb68157525a8932c66dde12deefa6b4b12758df1e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZWJlYThkOWEzODU5NmQyODUxN2ZjODI1YzZlYzU5OGQwZTY2N2EwNDkzOGRmMzU2NTYyZjNmODI0YzZlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxOTcwMGZjNmU4ZjZlNTgzNzM5ZTY0NGVlYzk3NTQ4NTgwZDUwNDU4YWExMTZiZjYwYmM1NTFmNTliMjEwMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNjUxNmU1NTZmY2JhMjJjNWJjMmUxOWUyZGQ4NmIxYWZjMTY4ZjQzYTkxZTdkZjYxMzVjOWM2MTYzYzBlNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_455d0bc50beb4ffba932ee5bf6e46e37",
+      "statement": "El logger de la web no tiene dependencias, filtra por `LOG_LEVEL` en cada llamada, usa formato ISO con nivel y ámbito, y nunca registra la URL de conexión ni secretos.",
+      "evidence": [
+        {
+          "resource": "repo://web/lib/logging.ts#L1-L41",
+          "version": "repo-lines-v1:sha256:99c35822b538a1f8a239c665fa5d3587db6eb0183a48e9fe59a2e87cc857cd15:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZTdlODZiZmY0NTc2YTMzNjZjMTA0M2U2YzA4YTE0MzMwZTUxNTI1NmQ1MmYzZDM2NDUzZjU2NmNiYmMwYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYmE1OTNmODgyYzFhM2M5MzIzNTg1ZDViZTljYjFkY2NjMjdkYTVmY2IxZDE5NzJmYTBhNGFjZmJjNTgwMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://web/tests/logging.test.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:36195e5d93c5f4e4a21a713d58cf1a23ab7382092d3359a25201204cce7ba176:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YzdjY2UwYTcwYjM0ZWZhM2FlMzgwZWExMjA2ZTRmZjAwMzNmZjJmNzZlN2M2ZGZlNGNlM2Y3ZGNkMDg2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjA3NWI4MzYxNmRlNzk4ODJjMTAwOTUxOWEyOGMyMzdmZGE2NzFhNzg3MWY0MmJiYTRjNjNiMTI1M2VjOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MjJkZTlhOWU4ZGU2NTc1OWJiNmE5M2QyZDE3ZDgzYjJhMzUzYmFhOGUxOGIwNzM0M2VhMDRlYjQ2YWEzOTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c522943061f64ad6b67d03f44ca2d10e",
+      "statement": "El test live de la web ejecuta el servicio contra `gold` y verifica la última elección, los resultados nacionales tipados y que el log de debug no contiene la URL ni la contraseña; se salta sin base.",
+      "evidence": [
+        {
+          "resource": "repo://web/tests/gold_live.test.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:b7581ad429cc910c7f0512a92e65410d3bb961ef5e534307c88a42ac349d2078:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YzdjY2UwYTcwYjM0ZWZhM2FlMzgwZWExMjA2ZTRmZjAwMzNmZjJmNzZlN2M2ZGZlNGNlM2Y3ZGNkMDg2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyYzk3MzhjYThjYjdiOTY2ZjI2YzU0MDEwMzExYzU4NGQ4ZDk1NDNhYmEzOTg3ODVkODNlMDQyY2U0ZTJlYWQifQ"
+        },
+        {
+          "resource": "repo://web/tests/gold_live.test.ts#L99-L120",
+          "version": "repo-lines-v1:sha256:bffa3cdbff34fd99d6865ac9ce8b94afb859992dbdc56d162e0520d27db0d333:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYWFkMjZlNDNiNDExMDNmMTk1YTdjYWIzODM3ZjE1Nzk4MWRkNWZiYzAwOTBmZDVkODA2MDEzNGZkZDViMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMWYwOGUzNWZkNTFmMTJiNzAxZTIzZjRjYjE1OTE4MWQ0ZGUyN2U0Nzk3NmY2NzkxNGU2NmE4ZDY4MDQ4ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjZTk2OWE4Njc1Y2EwNmU0MjBiNzA2MmY2ZWNjMTgyMzdmOTc4MWEwYjUxMDk3Yzg4NzI2NzdhNzNmNWQzYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZjAzNGFjMjRjYWVhNTQxODY1ZmQwZWQxYWQ3NTQ4NDM2NzZhYzY0NTlhNjA5OWY0YmU0NDY0NzRlYjg4OGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16e05884a71545f0bb2ddcd4bde46a2c",
+      "statement": "El build de la web no necesita base de datos porque la portada es dinámica; el render se comprueba con el smoke de `pnpm dev`.",
+      "evidence": [
+        {
+          "resource": "repo://web/README.md#L31-L62",
+          "version": "repo-lines-v1:sha256:e32702d7633849492f6b54b7d6bca1ce1f4ff9b3351b4289128ceb3c2eec9ac9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YTJlZWVhN2MxODBkYzUyZmM0N2RjN2E3OGE4MTA2OWU5YzhiYjFlZjg4ZDkxZTFhNDFmMGE4NDhjNjQyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NTIyNDgzNmEwYjRiMGRhODVhNThmMTZiNzlkOTEyYTdlZDg3ODVhNmZhMTIyZWE0YWJjYjBjODcwNmNiZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyOWY0N2U1NGZmNzhlOGFmYTg0M2ZlZjczMjQ2ZDFjODczY2RlYmY1ZmNmNjYxODVkYjJkZWZkNTJhMjE1NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

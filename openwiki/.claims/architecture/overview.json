@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3ec824233c035e75e3bdfb953b5bc76f1cf97f66162d128bbee77ee429b84721",
+  "claims": [
+    {
+      "id": "claim_4ef4b7e55fab410e8b09561711bb587e",
+      "statement": "Votoscope separa un ingestador Python que escribe PostgreSQL y una web Next.js que solo lee las relaciones `gold` en servidor.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/architecture.md#L12-L18",
+          "version": "repo-lines-v1:sha256:3906bcc706699162b45ffba9aec65bf2da4e941543797034e565176cb796131a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhmODYzNGNkMTdjZmU0MTNkY2Y5ZDhiMDVhZDcxMGNiZDcxMmNlMDFiMTJlNmU4NDJiMThjMDU3ZDlkMDcwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg4OGIwYzRhNTljZmNhNmI0NGQ3Y2I1YmE0ZDgzOGVlZWYyNmIzMTFhODRlYjA5ZmJkY2E1NjE1ZjAyMDhlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODUwZjgwNTVmZTJhY2ZhYWY2OTkwMzEwYTljYmFkMzc2N2YxZDllMWM4ODE1NmFiNzFhOWViNDJjMGVlNGI3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE3MDFmMTdiMzA4NzdkMzExNzU1ZWFiNDkwYzYzNGY1OWVmYjcyYWRhMGNmM2M5OGUwMjA0NzZmNjI2OGVkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_02026f6a2ead4e88821adf6a575f6c9b",
+      "statement": "El pipeline sigue el patrón medallón: ficheros inmutables en `data/raw/` registrados en `bronze.ingestion` por sha256, hechos normalizados en `silver` y relaciones de solo lectura en `gold`.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/architecture.md#L14-L17",
+          "version": "repo-lines-v1:sha256:40813d065aa393ec833d592f7368dfca438012acdf4078a82ea19db3f6bbabe5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTlkZjUwN2U0NWYxMzkxZjc1MWExNjkxMGNhZmE0MzA3OTA5MjQzNTgwMGE5NTBmOTQ0YzhmMGU2MTkzMmMyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzNhY2Y5MjA2N2I0NmZkZDY4NDYzNTQ0NWY3ZjVjNzg4NjU1NjRiZTllYzIyZjQ3OGJmMDhlZjU1MDc0YTllNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM0NWE0OWVkZWQyMWUwMzdjOTM4NmNmMTNmZmUyZmM4YjhlYjhjZWU5MmNhNDA4YzhmNzYxMjVlMWZjOWI3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWFjZTI4Yzk2Nzk4NDlmMGFiZjUyNDVjYTE5ZjFhMWVkN2M4NjVjMTUxZGMzODViMzI4NmNjNzk2MDc1NjNlMiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/bronze.py#L1-L6",
+          "version": "repo-lines-v1:sha256:622358b190642bfe5f12da5c7b346f17e34080f5298065542890f06b1a3b402e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDE3MmJjNWU0MjlkYmRmOWZhMDJkNWZiNmVmOTY0YTkwMzc3NjIxMDExNWZiYTA5NDViOGE3NjEyMjNjMzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNmMTNiMTBmYmIwMzMyNzgxNTE5ZjI1MTUwYjljNjU4NjI3NTcwMmNkOGE0OWM2YTYyYjRmYTU4ZTE2MmY4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e59c54071e184477bacce3ae8607ff41",
+      "statement": "Los agregados y porcentajes se calculan solo en `gold`; `silver` guarda hechos y la web no los recalcula.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L3-L9",
+          "version": "repo-lines-v1:sha256:505458d54765aaf3ce3e8371d37db54271d624701b3cde7e8081331064cf4ae6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThmYTAyMGNlMzc2M2M0ZWUyZTFlZTlmYTI5NzllYmU0NWRjZTY5MDYxOWQxYTE0NGU2N2EyMjBlNjAxMWUzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I4ZDhkYjI5NTNkMTYwYzVlYmUzYWY1ZTk4OTI5NTY1YTM1MGM1ZDQ1N2U3YmNlMjBiNmI3YTgyYjIxMGU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM4MTYyMWRkMzExNWE1NTg1OThlN2YwNGViYmMyOTZkMDJiODU4ZDFkNWFmNWE4MjUzNGU0ZGYyY2I5YWM4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDVjOTM3YjRkMmUyZTc2OTEyYmJjZmExZDYwZmJmYTA5ODExOTdkNzFhMjhmOWZiMzE5ZTMyOGI2NWE3NGU3ZSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L5-L6",
+          "version": "repo-lines-v1:sha256:82a219cf8b6ef39a42406e3c2a477ecac58195b860804c6f1ed776a73405072e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODU5Yjc2NTEyN2Q2Yzk0MjlhYmY3NTJhMWRkZGFkOWM0Y2M1ZjU2Njg5NWIyODgzNjZmMGZmZjY4ZjY0YWMzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMyZDAzNmEwYWFmZTA4Y2Q2ZTQyZDk0YWU3MGRhMDU0OWY2ODQwZDkzOWZlMzgyM2FiZTljNzRkYTJiYzM5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE1NWRlOGQwMDQ1ZTJmZWZhNzQwYTYwZjgxOTg4MDAyZTkzMGVmZjlhNzY4ZTc0MmM3MDhiMjUzMjk3MDM5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVmZDI5NzRiMWY0Mjk1YzAwOTIyZjkzMjdiY2U1OWMyYTJjYTU1OTBhNzU4YWRiMjg4MmFmNWJkMTAyMGUzMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6aa36aa8510b49828c076724235fc9e1",
+      "statement": "Las cuatro relaciones de resultados de `gold` son vistas materializadas con índices y pueden servir datos obsoletos entre refrescos, mientras que las dos de sondeos son vistas que reflejan `silver` al instante.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L20-L26",
+          "version": "repo-lines-v1:sha256:cf51d422d66fd297c6589f811e1c18d866f71b762ede53e7f5e2d3d9b40ce287:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FiODg1NTBmNWNmZTk5MzlkYjBkZTg3NTM1MzM3ZTBmYTdiZGE3MjI4MWI2ZjBjYmZiZjY3ODJiNWU3ZmRiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFlYTU1Mzc0OWYwOTUxY2MyZGEwOTZiOTJlN2E4MTU4OGU4NzBiNjBhZjRmODA1YmY0MDVhZjFiMmYwNzRlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTBiYzA3NzRlMzA4ODJjNjI5ODQ1ZmU4NmJkYWUxYzQyYWZkMGVkNTdhYWMzNWUzYWVlZGM5YmNmOWY3NzYyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTZmMWUxZTM0YjJlYmRmZDlhMmViOGE2YzAwOWEwNGMzN2JmZTA0MzJkN2Y5NWJmZDEwOTg0ZGRlMzBjYzY0OCJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L8-L12",
+          "version": "repo-lines-v1:sha256:cdc7d0c77ea41b90e058cc4825430edfe967b0623c32465fe29f23d9ebbac99b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNiNWI3Y2RiOTA4NzM4MWY4ZDZlNmNkZWE3NzFmYTk1NmRlNTViMTIxYWVkMjZhZTgwNjJhY2VhOWJkY2Q4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZiNTkyOTA1MjUyYzA1ZjYzMzY3YmI5N2UzMTAxMDkyYjc4NmYwYTYwNTEyNzMxNGMzOWM4YTE5NjM1Nzk1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3378cb5c5ef1475ab3817ec53af793c2",
+      "statement": "El DDL de `gold` vive solo en `ingestor/src/ingestor/gold.py`; la migración lo ejecuta y los tests crean las mismas relaciones en esquemas desechables.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L278-L300",
+          "version": "repo-lines-v1:sha256:1271c3ff0417473d87d820a2a793a820ac9ce43da4d8018eeb1bea2f778f02e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZmMwOGQ1M2Q2NTU5NThlNjhmZjE2MWM3NDE2Y2ZmYmE0MjE2ZjkxN2VhMTU3ZWQzZTdjMTlhNGY2NjMzOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNDMxZDY1Y2QyY2JlYzdiNDFjOWMxYTRkZjlhMGY3NmEyNDBkYTM4ZWU4NWM4M2RmYzc1ZjcwZmRlMmU0ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMzNlYmJmZmIwNWY5MDAxOWNmYmY4ZmQ1OTBjMTk3YjNkMGI3MTkxMGRlOGQwMzFjZDJhMmNkM2U2ZDZhYjgifQ"
+        },
+        {
+          "resource": "repo://ingestor/tests/conftest.py#L60-L70",
+          "version": "repo-lines-v1:sha256:d5b85c9e5f360ce45cc0fecb88f5c87bd8db3c2e6b3e806cb6cac74b1ecfa25f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZGQ3NmRlNjE5YzdiMDcwNzM5NDgxNTI3MGJhNzM4YWQxYmE5OTY1NTgwNWNhNmIzZGI5MTRhOWQzNzEwNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYjY2ZDBlNWI1MjdlZDg4YmI1MWY2ODE5ZjE2Y2ViNjRlMjhiMjM2MTZlZjA4MjlhMDExNTMyZDA3MzMxYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZDA2N2U5NTMzZmI1NGQ2YzMxNzJlYjQ5NjgyMDk4NTZjOTVkYTNjOThmNTc3N2VjYjdkNTAzNzcxMmVlZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNTU4MmFjOGFiZjIyODNkMzk4N2NmN2I3MmY4ZWRmYzVkZDM0YTNiZTQ2ZDAxNWY3Y2QyMDNhNjc3NDlhNmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f660ed4e7f141ff8b45f68fd63e1c2a",
+      "statement": "Los datos electorales se leen de `data/raw/`, salvo los sondeos de Wikipedia, que se descargan por CLI para fijar la revisión del snapshot.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/architecture.md#L22-L28",
+          "version": "repo-lines-v1:sha256:81e3fd9a724b03e7cff88378f94b5afcc2cf4fb596a38062a5d5244d57222756:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdlMmMzNmM4NDdiZDI4MDEwOWFkNTJiZmZlYjdmOGNmZjIxNWM4ODM3ZWMxMTVhMThhZjJmZjM5ZDAyMGExZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWE3MDFmMTdiMzA4NzdkMzExNzU1ZWFiNDkwYzYzNGY1OWVmYjcyYWRhMGNmM2M5OGUwMjA0NzZmNjI2OGVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGFkMDQ2MGNkNWM3YzI1Y2FiYzI0ODA5YzJhMDcwMzc2YjllMGM4YzZjYWYyOWQ2ZjE1YjA1MzhlMDBiZDgzOCJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/fetch.py#L1-L6",
+          "version": "repo-lines-v1:sha256:cd7cd16066a70f96a5613830b9a1548189d154cf563a69fcc9b9fb1f10cfb634:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTBlY2Q4OGZiNjYzZDRkMDkxNTdiN2U1OGI4MDQ1YzRmNTEwYmNmYWZjN2QzNjVhMWNlN2U4ODQ1YTViOTc5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c83a952beb147179fc1a4783fc5827c",
+      "statement": "El CLI `ingestor` configura logging, registra los cinco subcomandos y despacha inyectando la factoría de sesiones y los settings; los `IngestError` se loguean y devuelven código 1.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/cli.py#L23-L53",
+          "version": "repo-lines-v1:sha256:118a8cd2ae0d97eca42f33197835350c3ad212143ab9f9865382ce5a4e23e368:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NDBhYmY0ZDM3NmViNGUzYWUxZjNiZDU3Y2FhYjlhMTg1OGJlMjBjNTdlNzRmN2YwNGExOGQ1NTI4ZGZmMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMDg2NmUxYmNjNWFiNzZlM2VmNTkwMTJkMGFkMzlhNjg3YWJlMDAyM2I0MzhhY2IxMTMwYTE4ODI1ZTgxOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMDA5N2U0YWE1MDA2OGJhMTU3ZjlhMjczOWZhZDg2OTk1ZTFlMGNkY2NkYWRjNTg5N2MyMDM0Yzc0ZDNlZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5N2U5MzM3ZThhNjUwN2NmZjU3YmY2ZmIwNzQ0ZTlkMWI5Yjc2YzM2NDEyYzg5NzgwMDk3ODM5ZTZkNDRhMDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_984d29373b1043cc9d27032b74f8b3b2",
+      "statement": "La portada de la web es un Server Component `force-dynamic` que obtiene los datos llamando al módulo del BFF, sin componentes cliente ni Server Actions.",
+      "evidence": [
+        {
+          "resource": "repo://web/AGENTS.md#L57-L63",
+          "version": "repo-lines-v1:sha256:573d456494ddc9b0be15da5062e8b3be60453fcba6af4f1ff1885283c01d1dc4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcwNThjMzBhZTc3YmI2ZmU1OGNkYmIyY2YwMTNmNGY4MDNjYzJhZDU5MzE4NmMxM2RjZjJmNzIxNmU4OWRjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmODZhODgzODdiZTY1YWQzY2U4YjQxMzY1ZGE2ZmY1MTZiYTBjZjdiMDYwZjFmNGUzZTI5MzJlMDRlZjRjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBkZmNhMjU4MzMwMmY5ZTIxYzUxZTBiNGExNzYzODVjZTEwZmYwYjExNDUwYjJlMmNjODZmM2FkYjUzZDQ3YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWFkN2RlNWJiNzc2YzliODhjZjM3MzUzNzhhZGE5YWUwNDcyZjQxNTk5N2ZjNTllZDJhNzZlNjQ3MmU1ODI0MyJ9"
+        },
+        {
+          "resource": "repo://web/app/page.tsx#L1-L11",
+          "version": "repo-lines-v1:sha256:15108b843df1058a8486052a57986c0099ee6850c7df8358532e9e6d9af9a8e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMmRkNGYzZjBhMjM4NDIwNDhjMjI4ZTE2NjViZWI4YWUyYjUxYTNlYWY4OThkMWZlZmRmMWQ4YTRmZWI0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxOTIxNDU1Yjk3MmU0YzQ3NTg0YWFjYzRkYjk5NjNlMTMyNWRhNmY5NTc1MzVkM2FmOGEwODYzNTUxYzczN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3Yjc3ZTUwZjljYmYzNzNhNDkyMWRjYzBhNTljNWE5OWU2YTkwMjIyNmEwODNlZTJiN2U5ODI3NTA5ZTEzMTMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:451e5e188d503972b4068a0820c0a0b3e46694dcb51a9958b37c02e0f9f7f574",
+  "claims": [
+    {
+      "id": "claim_c7980c799d674c46bfec14f3b09e8e4f",
+      "statement": "`gold` solo contiene relaciones de solo lectura: las cuatro de resultados son vistas materializadas y las dos de sondeos son vistas; los agregados y porcentajes existen únicamente en esta capa.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L3-L9",
+          "version": "repo-lines-v1:sha256:505458d54765aaf3ce3e8371d37db54271d624701b3cde7e8081331064cf4ae6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThmYTAyMGNlMzc2M2M0ZWUyZTFlZTlmYTI5NzllYmU0NWRjZTY5MDYxOWQxYTE0NGU2N2EyMjBlNjAxMWUzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I4ZDhkYjI5NTNkMTYwYzVlYmUzYWY1ZTk4OTI5NTY1YTM1MGM1ZDQ1N2U3YmNlMjBiNmI3YTgyYjIxMGU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM4MTYyMWRkMzExNWE1NTg1OThlN2YwNGViYmMyOTZkMDJiODU4ZDFkNWFmNWE4MjUzNGU0ZGYyY2I5YWM4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDVjOTM3YjRkMmUyZTc2OTEyYmJjZmExZDYwZmJmYTA5ODExOTdkNzFhMjhmOWZiMzE5ZTMyOGI2NWE3NGU3ZSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L20-L26",
+          "version": "repo-lines-v1:sha256:cf51d422d66fd297c6589f811e1c18d866f71b762ede53e7f5e2d3d9b40ce287:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FiODg1NTBmNWNmZTk5MzlkYjBkZTg3NTM1MzM3ZTBmYTdiZGE3MjI4MWI2ZjBjYmZiZjY3ODJiNWU3ZmRiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFlYTU1Mzc0OWYwOTUxY2MyZGEwOTZiOTJlN2E4MTU4OGU4NzBiNjBhZjRmODA1YmY0MDVhZjFiMmYwNzRlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTBiYzA3NzRlMzA4ODJjNjI5ODQ1ZmU4NmJkYWUxYzQyYWZkMGVkNTdhYWMzNWUzYWVlZGM5YmNmOWY3NzYyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTZmMWUxZTM0YjJlYmRmZDlhMmViOGE2YzAwOWEwNGMzN2JmZTA0MzJkN2Y5NWJmZDEwOTg0ZGRlMzBjYzY0OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1fe991015874a6391d09638990db774",
+      "statement": "`result_by_area` tiene una fila por (elección, nivel, área, partido), con `level` restringido a national, community, province o municipality y solo las columnas de área del nivel correspondiente rellenas.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L16-L28",
+          "version": "repo-lines-v1:sha256:63ae308e2fc1c581bdc3d3f86e1899f26794828c279b2c5124ac54cf75b8676c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiZWRhNTMyMjBkMzZmNjIyOTA4YWNkMjEwYTU1MzczNWY5MTg3NTdiOGZmYTcyM2JhMzI4MzAxMzlkYzdkODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NThhOWY2NWFkNDRhNzE2ZDczY2MwMjMxOGIzN2NhZWFhOTgwMDBkMDY3NWJmYjlkMmRlYzg1NDdmMTY3ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2N2IxMWM2YjY4Y2E5ZGI2MWE5ZWVjZGUxZmRkZGY1M2U1NjI5MDE0OGJiNmVmNmNjODZkNzJhZjljOTU3NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiYTIyZTFhZDc0NzBmY2E1OTc0N2JmYjJhNGY2NzQ4YmEwNDk3NGJmMzkxYTc3MDZiZTE1NzliMjZiMDFlN2EifQ"
+        },
+        {
+          "resource": "repo://docs/db/gold.md#L77-L80",
+          "version": "repo-lines-v1:sha256:61617b6de1e7a4bc14207ba79e903c13f7e578add798ba68b4bfa2f89821c103:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYzZGRiODUzOWIyMzZjYjE1ZTY2ZDJkM2NkYzg1NWY4N2VlODM0MWQzOWQyYjJhMDliM2E5ZTk3OTliYWIzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEwNWJlZjhiYzg1NjY3MTEwMWZlNWIzYzU0YjA2ZTI0NTI2ZmY5NTgzZDQ3MzJjMzU4OGFlOWY4YzIyMTQ3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTQ4NTM2YzlkYTRjZWIzZmIxMzJhYTYxNzI2OGFhZWU0MWVhNTI0ODU5ZGYwZTQ0MmNiYzBjNTcwNDlmZmQyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmM3NWNhYmI1N2RkMzRhOGIzNDc3ODc4ZDA1M2U3OTdkM2Y2NWQzY2E2MTQ4ZjM1MGFiZjZjNmRiOTM0OTZiNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5543be5944584245945586b84f01ddb3",
+      "statement": "`result_by_area` calcula los votos en blanco en la misma CTE que los votos a candidaturas y usa una ventana para el denominador de válidos, evitando joins por claves nullable.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L144-L165",
+          "version": "repo-lines-v1:sha256:a86ba96e51c8fc5b9523563b627334d0b7642d9e20af0888956e65db79f26fe0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5N2RmOTdmY2VmMTRmNGM0OTNlYWM2MmU4MWZiM2NiMjI5MmY1MmY5MmEwY2RlYjBiMWExNDI5YWI1NjA5NTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MzFiOWJiYjA1YjExMWNhODQwYmY3OTI1MmViMTU5OTAyMDMyZTA1NTUzNWRhNDgyNGNmZDY5MGZmOTQ4ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZDM0ZTQ5Nzc2NDhmZjg3Nzc5NDBlMjU4NTgyOTQyMjYzMTQ2OWE5YTlhNWUwYTE0NjUyMGZlZDQ1OTMwOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZDNhNzRhYzc1YWQyMTRiODQ4MDY5ZWE1MDEyZjg1MjhmNmE3NmFhYjM1MmJlZDJiM2RlNTJmZjU1NzM2YmUifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L54-L56",
+          "version": "repo-lines-v1:sha256:09ddbbabd180fd59afb19ae9e02d78c640ac25ed4ed3754c655c679b2bda73b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg4NmZkMDhiOGQ0YjFjMzg3MmM3N2JlOGM1MTU2NGJhY2Y3ODY2MzczMjU1MjIyYmUwZmFjMWFhYzE3ZTA4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjVjYzRjN2QxYTMyYTg3ZTY3ZWNmYjdmOTBhZjg2YTRhZTFkMDM0ZmYzMGRjY2YyOTFjN2M0YjhmOWRhYWQyOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzllMjcwYWVlYWI2NWMwY2E3YjQxMjQ5OTA1NWU2MDZkZDg4Zjk1NTE0YzQyNjk5Nzg4YzNiMGViMjQ3YWRjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2JlOGZiYzQwY2UxODM5YzQzMTQxNTIzY2JlYjZmM2I4ZGMyNjJmNjVkYjc3ZmI1YjJkNGM0M2M3NjA0ZTdlOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bbc1bf1523264800a0aca96931d1789e",
+      "statement": "Las cuatro vistas materializadas tienen siete índices en total, incluido un índice único por relación para permitir `REFRESH MATERIALIZED VIEW CONCURRENTLY`.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L30-L45",
+          "version": "repo-lines-v1:sha256:80f0889ba5b4c71a32f8282882d42654a6f28a181719858c14ea49f700fb0a18:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NjMwOTc1YzJiMGMzYWUxMzRjZTMzODhiNWE0ZTdmZjdkZjM0ZWRmMDBlZGZkYjNiZDIwMzc4NzJkNWQ0NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGMxNDJiZGQ1NjA3YjJiYmIzMmI5YTQxMDlhZmE1NDA0MmZhZTdjODAzMTVjOTg5NTcxZWNmZTBmN2JlN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmMmM0OGFkYjc3MzNkNGIzZDc4NjQ1NmI3OWYzNmUxOTc5NjhhNWJkMDU2ZDFiOTFkZmFhMTUwYjJiYmM4MjYifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L255-L275",
+          "version": "repo-lines-v1:sha256:c9a0be93fa90252506f48cac2ee8bcdbe91a0718b8e33d9f4dc07040a2fc5802:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZDEzM2QxNTgxZTQ1YTQ0MDMxYzdkNWM5Mjc0YzdlMmYwODRhOGE5YmRkM2ExMWQ5YWY3ZjMzZDcyY2ZmN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1NmI1MzEwZDhmY2ExN2FkZjIzMzFjYTdmYWIwYWJiNTY5N2U0MDUyNTFlNzk1ZWYyOWQwNDVhMTg4ODJjY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYjJkOTk4YzZiMTBlMDkzZTZkNmQxMmEwMmRlNmViNmNjNTdmMjM0ZTFhOWNkODgyM2Y4NTI4MmEzNDU4MTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c13f8872a824402b34c80834fddba21",
+      "statement": "`ingest` refresca las cuatro vistas materializadas una sola vez al final y solo si algún fichero quedó `processed`; `ingest-polls` no refresca porque sus vistas son normales.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L52-L59",
+          "version": "repo-lines-v1:sha256:4fd6236982843653169b18f6e716f917a435e5f6bcf1cf8b358acb101d34ca28:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ5YjdmMTkwZTljYjg1NzRmMTE5MDZjMGVmNTViZTZhNGZkMzI2Y2Q4OWJkNjlkMDcwMzRkYzlhMGQ0NWJjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FmNTA4MjNkMzUxZTkxZjQ5MGY4ZjM5ZTc4NTE1NThjYjgzZmRhZjI5MzdmMTNjMmEwZjg5MDljNjBjNDc4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2U0ZjAxYTI1MWRmMjhmYThhMzdmZTg2NTA0N2QzN2FmMzA4YTA3NTFkZjFkZTg0Mjc2MDcyYTBkMzc1MWZiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNlYTcyYjIyNDY1Njg5OGY5ZDc2ODY2YTQwYzk3ZTg4OWY4NWRmZGU3YTgzMDdmZWQ1NzI0YmY4ZGYxZTcxZiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/commands/elections.py#L42-L48",
+          "version": "repo-lines-v1:sha256:600ee7625f4a377e20b987da204e24d01f093b6e5935c08d826c8b3ae80dec1f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY2OWU1NWQzOWMxYzM2ODM2NzdiODE0Nzc1MDc0NDFjZWI3YTFmYzViYWNkZGFkZjdkYzM5Y2E4ZjZkZWFiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjgxNjE2NmU0M2MxODY4MmQ1Y2NlNWRhOGY5MDllMzkyZGE2ZGNlY2RiNzBmNTcwZjY5YzkyY2UxZjBhMjcxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGUwZDIxNTc1ZjhjMTU5ZjQyY2NlZWE2YzQ2YWEwZmI1YTQ5MGFmOWFhOTRhY2Y0ODJjZjQ5ODExNTFjYmM3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGZiN2NhMTRlYjFiODZlMGMyNjhkY2UwZWU4YzhlYjlmMmZhOGZiMTVlNTI4NmM4OGUyZDU5YzFjYjM3YjhjNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e000b5ad09b47e9a39c6d3be4f346b2",
+      "statement": "El refresco normal ejecuta las cuatro materializadas en una transacción y luego `ANALYZE`; el modo `concurrently` usa autocommit y no bloquea a los lectores.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L46-L59",
+          "version": "repo-lines-v1:sha256:8a7c9af37920c922ca14228fd4e159bfcb514e60ec70243e799093569a67afd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmVjMGY0ZGFjYjhkOWY0ZmFhZmNkMjU2MTI3OGNhZjZkOTg4ZjU0NzIwODliMjRmZjgwNTVlYTY3YzI1OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZjUwODIzZDM1MWU5MWY0OTBmOGYzOWU3ODUxNTU4Y2I4M2ZkYWYyOTM3ZjEzYzJhMGY4OTA5YzYwYzQ3ODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNTI2YTZiMDZlNTQ3NDVkOTY3ZjM5N2MyNmViOWM0MzlkYmFhNGZmZWMxNGViNDlkYmY1NDRlZTY1MTU5NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZWE3MmIyMjQ2NTY4OThmOWQ3Njg2NmE0MGM5N2U4ODlmODVkZmRlN2E4MzA3ZmVkNTcyNGJmOGRmMWU3MWYifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L303-L325",
+          "version": "repo-lines-v1:sha256:27824a69a3eb4f8f815e9f9e72eb6855798ee74da139324942d21bc2e48959f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxMGE1ZWJjMzY5MjFlNjQ0MjgzMWUzMjVmMTk3MmY0NDliMDAxOGNhMWU5OWFjN2NhNjMxM2I2ZDYzODEyNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0M2JkZTVkYTRjM2FkZTFlNDg0YmY4MDhhZGE2MjcyMzRlNWM3OGYxMGI1NjMzOWI5NDY4NDRlNzNiMmQ2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlYzhhZWY2NDEzZTBjOTBjMWU3NTYzMzVlNzQ2ZDlkYzA0MDExNzY4MTliZTFkZWJmMmZlZjJmNzM1YTM5MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ba36dc62104476784060dc52b82277b",
+      "statement": "Los válidos son candidaturas más blancos, los votantes son válidos más nulos, `pct` se calcula sobre válidos y `turnout_pct` sobre censo, ambos redondeados a dos decimales y nulos si el denominador es cero.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L81-L87",
+          "version": "repo-lines-v1:sha256:0504bb6111a3da9e12a7847b218c5af0601db1924ad453b9f8a8c0a558e7145e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU5N2ZhZWM1NTFjZTM0ODUxNjQ3OTcxNWFmNGMwYmUzOGQ5MTY5MDUyYWFhNGM2OGFhYzc0MTg4NmQ3ZDIyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYwYzQ3ZGI1Y2I4NGRlMDJkOTcwYTc4OTMwNDg0ZThjZmI3MTM5NzIxMmUxZmQyZGU0YTE3NDM1MWNiZmRkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJlNDVhNzM3ZmUwNGZiOWIwODg4ZmQ2NzU5MzY2MTkxZmZhM2Y1OTE5YWZjNjU0ZjI0N2Q2ZTBlOWVjOTY0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODMwMDhkYzdlYmM3ODY0MGQ2Y2E5ZGI1NGRkZGYyOTlmZWE5MjRmYjk1NzI3YjU1ODQ2ZmVhNTY2YzY0Y2IwOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c006918e4e72439e8af9eaba5cbe9d82",
+      "statement": "En sondeos, `poll_date` es `coalesce(fieldwork_end, fieldwork_start)` y `poll_trend` ordena por esa fecha, `poll_id` y `party_slug`; `poll_flat` no filtra y puede devolver porcentajes y escaños nulos.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L90-L94",
+          "version": "repo-lines-v1:sha256:33890c359f59f56069ce904c01791e03405dd04f175ba4ed60ac9c6a74c6c7e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzlhZWQxMmIyNTU4ZmQ3NmM4YjMxZGQ0NDBjOTJiYjRiYzBiYTgwY2Y4NzJhM2NlY2ExZmU2MTY4MzdmMThhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkwNjQ4MzMyMzQ2ZTdiNzZkYzdmNDNjMmQ0NjIyNzcxZWY5MzI5MTc2OTAxZTZhNzczYTk4ZjRjODczMzQ4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRhMmNlZjZlMzY2ZjZhODU4NGMxNTkwMGY2NjhmYzZmZWNhMDk1ZTEwZTI4NmNkM2JlZWU0MTliYjIwYWUyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTEyZDcxMTY5Y2Y5YjUyZDU0NDk5OGNiOTVjMGU3NGNhNDY2ZWNmZWU1M2Y5ODJjYWFhZTQ2YTE2OTQwMDliMSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L240-L253",
+          "version": "repo-lines-v1:sha256:3d97f06507f77661b690c12268858dfb19ac625d143f9174acf642349c1c6f5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNWJiMjUyYjBkZGYzMTQyMDViMTIyNmJkMmM2MzRkOWY1MjUwMmFkZWVmN2FhZjMxNWI3MmM5ZDkzZGI3OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NmRjZmZmMmU3ZTNhOGE5MWE4YmNlNDM4NzIzNTc4YjM3MDIyOWVlMzcxNDlkMDZhZDBkMDg1YmE5NmJiYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyZmY1ZjE0OGI5MzRkZDI2OTdhYTY4OTE4ZmQ3N2FmMTJkZjZlZmU0MjA4NTE4MDZkYzIzM2MwZDNiZjYxYTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3604e14377294d4e9535f8700e595406",
+      "statement": "El DDL de `gold` vive solo en `ingestor/src/ingestor/gold.py`; las migraciones importan `matview_ddl`, `index_ddl` y `view_ddl`, y la de materializadas concede `SELECT` a `votoscope_web`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/alembic/versions/bcd8a7409aec_gold_views.py#L22-L27",
+          "version": "repo-lines-v1:sha256:afce55abbfed6cb33d82053acf7d8c1d88b71160968fc9cfcee7e2d582d08951:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY4NzY2NDk4MzgzYWZiMDc2MjBjODdjMDM2NWNiNjAzMTMyOWM4ZWMxZWEwZjJhMzBjM2VlOTVjNGZiOGI4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWI2OGNkZjExM2E1M2JmODQ1Y2VmNTRjMTgxNzI1ZGVjZmJiMTFmZWZkMDllYzk5MjE0Njg3Y2EzYzJhOWUzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjAzMGY3ZTk1YjJjMDY0MmM5NGQ2MmY2M2YwMTg3OTc5NjdlN2NlOTQ1ZGQwYzIzNWI2MDZlMTRiZjUzZWIzMiJ9"
+        },
+        {
+          "resource": "repo://ingestor/alembic/versions/bd22327c1d90_gold_materialized_views.py#L211-L221",
+          "version": "repo-lines-v1:sha256:8fbfbb17f356e2648599bcc30e84b149c8bbdce88c4bf90713cfd2c7aed67906:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmODc2NjQ5ODM4M2FmYjA3NjIwYzg3YzAzNjVjYjYwMzEzMjljOGVjMWVhMGYyYTMwYzNlZTk1YzRmYjhiOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MmFjNGViYzkzYjRmZjUxMWQ0ZjExNWRmZDQyMTJhMTgyYjUwMDU3ZTdlMzkxOGFkZjQwOTNkODJhZTVjZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZjA2MWIwMDdjZGJlOWRiMjkyOTA0OTY2M2M4OTBlYTJjYmY5YjQ2ODIzMGJhZGI5MjQ5YTg0MGI2Y2ZiMTAifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L278-L300",
+          "version": "repo-lines-v1:sha256:1271c3ff0417473d87d820a2a793a820ac9ce43da4d8018eeb1bea2f778f02e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZmMwOGQ1M2Q2NTU5NThlNjhmZjE2MWM3NDE2Y2ZmYmE0MjE2ZjkxN2VhMTU3ZWQzZTdjMTlhNGY2NjMzOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNDMxZDY1Y2QyY2JlYzdiNDFjOWMxYTRkZjlhMGY3NmEyNDBkYTM4ZWU4NWM4M2RmYzc1ZjcwZmRlMmU0ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMzNlYmJmZmIwNWY5MDAxOWNmYmY4ZmQ1OTBjMTk3YjNkMGI3MTkxMGRlOGQwMzFjZDJhMmNkM2U2ZDZhYjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3b0e241f00642a4860614943c84b656",
+      "statement": "El contrato pantalla‑vista fija qué relación y qué filtro usa cada pantalla prevista, desde la portada hasta el detalle de mesa y las dos pantallas de sondeos.",
+      "evidence": [
+        {
+          "resource": "repo://docs/db/gold.md#L61-L74",
+          "version": "repo-lines-v1:sha256:a2edc1a7c95ff3afa84b9174783b20a8a240ff8804c307d45e0fe8659111dfe3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ZDEzNmRkOGRjYmQ0ZTMwOGMwNDJmMWYzMzAxNmY2MDZjMjFlNDc2Y2JhODFlYmYxNGM3OTkyMTQ0NWE1NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1NjEyMGY5OGQ0NjNhN2EzOGNlNzMzNmM1Mzc2OWEzNmM3ZGE2YzRlNGM0N2UwZmM5NzM5OTAwNjdhYTZhZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOTgwZDU1Nzc0NWM2NWY3ZWEwYzAwY2Q3ZTI2ZTBkZmQyNmFiYWE5OTRlYWU3MzZhZDU2MjhkZDRhOTU1MGYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

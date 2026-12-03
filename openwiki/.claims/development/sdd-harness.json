@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:fabd21dcc457ebdf28f65a195729cc6637336f50fa3962564daabaf893683cf4",
+  "claims": [
+    {
+      "id": "claim_9433be3677674adf95d53cc0f4c1f15b",
+      "statement": "`feature_list.json` es la cola única de trabajo: se trabaja una sola feature a la vez, en orden de `id`, con estados `pending`, `spec_ready`, `in_progress`, `done` y `blocked`.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/specs.md#L163-L178",
+          "version": "repo-lines-v1:sha256:d30578a5cb0f4bd38b17b7acb04607e92186d590725c08107cdc6523d33f9c6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZmJmOGRhYmJhOGMzZDM1Njc2MTJiYzVmOTcyZGQzOTE5NmYyYzY4ODQ2YjMwODE1MzEzNmIwZDQyYTM2NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwOTcxNTcwMmY4ZTMxNGEyMTU4YzRjNWEyYTFmOWI3Yjc1MDRiYjQ2ZDA0YWE4MWQ3MTdjNmI5OTMyOGYyN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YmE4YzIxZmYwNTVhMmUyZjcwMzU4MzgyOTM1YjE1YTA5OTA3NGM1ODljODEyOWMwYzE2OGQyMDYyOTQ5NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1OTdjMDVmMWFhYTE3ZmJkYzg4ZGY3OTVlYTVmNGNiODIzOTAxY2E3Zjg4ZjQyNDY1MGZiODgyMTk0NzdhYTEifQ"
+        },
+        {
+          "resource": "repo://AGENTS.md#L12-L26",
+          "version": "repo-lines-v1:sha256:dfac373d450e8ea91a47d933596384bbb02b2481a088f0b36fef6f1dc81ea5d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0M2Y0NGYxY2EyZTM0OWUwY2U2MTQ4ZmI2ZDcyZGYwNjg0ZTlkYmUzM2NlYWMxYmQ1NGRjZDg0MTJlOGZjMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGU4ZjFhYmU0ZDYyZDUxOTlkNTcwNmM5OWE5YmJkMDE4ZjcwZTJjMmI3ZWNmMTQyN2FhYWU1MzY5OGZlYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYjAzYzIyYTM1N2M5Zjk0ODg3MzRiZmYxYjk5YzdlYzJkMWNlZTVkZTRmYjY3YjdjMzc2NzgyMWI0YmQwODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a33921a471b4401b8a8bbdd3a082f1f7",
+      "statement": "Toda feature con `sdd: true` recibe una carpeta `specs/<NNN>_<name>/` con `requirements.md`, `design.md` y `tasks.md`; el generador de tests añade `tests.md` después.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/specs.md#L8-L29",
+          "version": "repo-lines-v1:sha256:c9e85e61600a7605eb0fa394b91bbf118f6b67e697639c82789dea255e237901:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZDc4ZjA2YzE0MDc0MzhmNTRkYjkzMzBjZjJmMWIwMDgyMjE0YzQwNDdkMDFmN2UyNzNmN2YzMTc3YjViMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMDY5OWFkNWY4ZGVkZWExNzk5NzExOWI2NzMxYWUyMmE3OGU0M2ZlYmVhOWYwMDA5Y2NkOWRhNGE2ZmViNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjNzVmNDc3N2JmNTEyMjc5OTQ3MTc1YWNjODE5ODA4ZTZiNzY5MDhmZjgxNGY1OGY4M2I2ZDM4MjkwMzlmOTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca61323982df4ef581c2e785d37e609a",
+      "statement": "`requirements.md` usa EARS estricto: cada requisito tiene id `R<n>`, un único `MUST` o `MUST NOT` y una de las cinco formas permitidas; cada criterio de acceptance se mapea a un requisito.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/specs.md#L282-L304",
+          "version": "repo-lines-v1:sha256:e2b2afde6a6a15cc55b06263344740a7c0210166c3e676076727d66c6bf8265d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZWJlNjNkMDY4OGRjMTQ4Y2VhOTE1ZmEyNGU1MmM1YmUwZDFlOWNmNmE1YWE5ZjJmYTgzYjFhY2M4NzAzYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiYmJjOTU3NGE3OWFkOWMxMjIyOTE0YTE1ZjYxNzc5OGZiZTIxOTU2N2ZkOWQzYWVhZmEzYTVmNmVhOWM1Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwY2NkZGQxNTk5YjFkYzI3MzExMjFkYTUyM2QxODhjOTgzMjJiYWMwNmM4ZjQ3ODAzZTVhZDViNzA5OTczNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e41a630c9cb4780b8f8728b9d796da3",
+      "statement": "`design.md` documenta ficheros, firmas, excepciones y alternativas descartadas antes de tocar código, y `tasks.md` es una lista ordenada con checkbox donde cada tarea referencia al menos un `R<n>`.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/specs.md#L319-L347",
+          "version": "repo-lines-v1:sha256:fa15b68b319f5063211db2aab6a3f7331b3ce19182844c8bad5e6f16c3ffccbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZDMyMDE2MDg3Mjk3MmE5MmU4MTg2ZDYzNDNmYTFlYmEyNzMyOTY3ZjJlYTU3NTNkZTQzZDQ4NDhhODlhMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYmI0MjM5ZTU5ZDFiNGRhMjBiOGI2NzRmYWE2MGExZjJkMzQ0ZWRjZWZjODA0YTJjMGY0ODg1ZDc1Y2YyZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiNzVlMTdmMmU4NzY1YjAzYmYyM2RlNGE0MGE4MjQ1YjExMDEzNjFjZWY4Njc0YTgzOWE5ZmEyYmY2NzkxZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af5e095d196b4bc5aa2d94284bdf704c",
+      "statement": "El flujo tiene dos puertas humanas: aprobación del spec antes de implementar y revisión del working tree antes de commitear.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/specs.md#L180-L199",
+          "version": "repo-lines-v1:sha256:8b86e949cf1ad169148991f1b3ff12eda57b137e2e749914836ab23a7e03ca29:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMTViZjQwY2RkZmE2NTEyYTBhOGJhZDNlMzkwM2MyM2ZlOTlhN2ZkNzRiYTUwOWRkODNkZWY4ZjZkY2IzMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYzUwOWYxYWU5NDc3NTY3OTRiNmFiZWEyNTI5MzYwYzVjNGI3N2ZiN2QwODUxMGUzZDFiZGQ4OTVmODg5YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YmZkZTEyNzcyZGRlN2QzNDgxZWU5ZTZlOTVlZTc2Nzk2NzQ2MjY5OTM0MjhiZTM0YWRiMzBkMGY2ZmFiNmMifQ"
+        },
+        {
+          "resource": "repo://AGENTS.md#L40-L53",
+          "version": "repo-lines-v1:sha256:3773e4af36ae3f2422f26a413a47c3ab135324ab650bfa79337f9654e7e12ec4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NmRhOWVmODA5MzM1MjJiMjY5NTgwZGMxZjBmMjJjZjAwMzJmMWZmZjM2MGQ4YmIzZThmYzkzYjgwZWYxZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MjYyYTcyZmE4NTcxOGVkYTY3YTA5ZmU0OWYxOGFjMmYxZDI5MzdhNjNhOGIyNTNmODJiN2ZhZmI0YWI1MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwOGEwNDE0M2VhY2I5YmI2MzRmMWNmNzYxN2FiZThmNTM5NjI5MDIwYjBkNDBhNTg4NjBiMzg3ZTMyZWUzNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMmQyNjI0ODE0YmYwMDAyZWNhYjQyZjRlOWQwZGFlY2M1MDA2Yjc3YmJlOTQ4NDQyMDBmOTlkOWQxMmM0MTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e817e640d479457ea082231995790a62",
+      "statement": "Los roles están separados: test-generator crea y modifica exclusivamente tests y fixtures, implementer nunca los edita, reviewer revisa en solo lectura y github-handler es el único que cambia estado de git o GitHub.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/specs.md#L203-L226",
+          "version": "repo-lines-v1:sha256:344786eef9187c9c494131671df20bd673d204cc3411ba276d1fd590ff1aa2d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMGIyZDU3YjM0YjgzYmRmYjQyYjgzNDc2N2YwYWM5ZWI5OWMwNGE0NzQwMmFlYjA0NjcyM2ZhY2Q2ZmU5OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5YmZkZTEyNzcyZGRlN2QzNDgxZWU5ZTZlOTVlZTc2Nzk2NzQ2MjY5OTM0MjhiZTM0YWRiMzBkMGY2ZmFiNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0N2RjMzAxZDkwNmU3YmI2ZGZmMzMyNTI4OTg0NGQ5MjNkYWI3NmMxMzM3MjlkMThlNzZmNzllZGNkNTg5ZGEifQ"
+        },
+        {
+          "resource": "repo://.agents/specs.md#L77-L85",
+          "version": "repo-lines-v1:sha256:074e1b0c08cd94c057b65770b2ba16e2843a7ae6ea9a9e1eccf27efa242d63e6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGIxNWYzMmRmMTQ1YzE5MjgyZTAwMmE4Yjg2NDFkMDc0M2NmMmYxZmFmM2U5ZDE0NmJkZmQ0MzNhZTZkZGY4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JhNTIxNGFkMWY5NDMzMDA1YzU0M2MyMTE5ZGQ4MGQ1MmMyMDI3ZTdhMTMxYzk4NWIxMmQwYzc3NjU1Y2NlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYyYWVjY2Y4MDM0MDE3NzQ5OWE5MDE4YmI0MjkwNzVhNjNiOWQ0OTI1OTk1ODdlYTM1OTY4NjU5NGRmNjU4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzEwNzVhZGQxZDNiOGJhM2Y3ZTIyZmFjMDVmMDdlNmM3NWY3ZjE2ZmM3NTBjOGUzZTc5NTNiNWJjODlhYzAxOSJ9"
+        },
+        {
+          "resource": "repo://.opencode/agents/leader.md#L1-L8",
+          "version": "repo-lines-v1:sha256:053c6228b5344159a3a4ae84f9434a0dbb72e135a1222f90d5f41d115507fe3d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUyZDcxMTEwM2Q1MGE0Mzc4MzBjNmZiY2QwNGZiNGJhYjQ5YTBmODJmNmQyNmQxYzc5MWM2ZTg0ODhkZDA5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUyZDcxMTEwM2Q1MGE0Mzc4MzBjNmZiY2QwNGZiNGJhYjQ5YTBmODJmNmQyNmQxYzc5MWM2ZTg0ODhkZDA5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVkNzg2OTk5YTQ1YTliMWRjNzI4MWRiNDdjYWJlOTcxZDZlNjVkMzEyNmVkNDgzZmE5YjM1ZTNmZjFlMzhmZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a09919fde6e44667b2734ca1e1e19899",
+      "statement": "La secuencia canónica es leader → test-generator → leader → implementer → reviewer; el implementador reproduce el RED del contrato antes de tocar producción y hace el mínimo cambio para GREEN.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/specs.md#L203-L215",
+          "version": "repo-lines-v1:sha256:7028890b691d9dec09b854995aa3524870759b8bac016d5c7d54466014ae4bc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMGIyZDU3YjM0YjgzYmRmYjQyYjgzNDc2N2YwYWM5ZWI5OWMwNGE0NzQwMmFlYjA0NjcyM2ZhY2Q2ZmU5OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYWFmOTVjYmNkNWM4MjY0NTc4MGI0MGFlODgwMDRiNmUzODQ4YmMyNjAwODE2OWI1NWFkY2QwNGQxODRlOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5YmZkZTEyNzcyZGRlN2QzNDgxZWU5ZTZlOTVlZTc2Nzk2NzQ2MjY5OTM0MjhiZTM0YWRiMzBkMGY2ZmFiNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZTNjOWQyMTczNTA2YmYzOTYwNTA4NWI5MTUyZGQ4ODE2ZjlkMzNjMWE0ZGQ5MjUxYTE1ZDdkOTVlMThhZGQifQ"
+        },
+        {
+          "resource": "repo://.agents/specs.md#L247-L268",
+          "version": "repo-lines-v1:sha256:ccfc7ba39b2150f0489fb3068d4000d32be8b7e98d6d42b60bc0a76b84cac62a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1YTU5ODNmZDQyYzNkZWJjMzE4YjBiMmVjOTAzMzM5YzFlYWJmM2FkNDdiM2QzMmQ2NGZiNDViOTZjNjY3ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3OWUxZDJlMmQ4NWFiOWU0NTg5NTdjZmY0OTllNDEwNWIxMDUxMTk5NjJlNzdjZjc1ZWYzYjQwOWI4OTMwOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyNWI1YWQ0N2RhM2Q2ZThlZjdkZjEzZDEyOTNlMmQ2MWViZWYyNWIxNGI0NTEzYmUwMzk0ZDNjNWY2NDZiYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNTQzNjAzNGUyMjA4ZGY4NmMwZmU4ZjQ4MzgzMThjYmU4YWFjNTMzMzM4NzY1ODQ1OGM4N2I3N2ZmOTMzNTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_42aad2e80a8d44aa87b2cda1e7654504",
+      "statement": "`./init.sh` es el gate ejecutable: valida arnés, cola y specs, y ejecuta ruff, pytest, tests y lint de la web y `alembic check` según `harness.config.json`.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L31-L38",
+          "version": "repo-lines-v1:sha256:3ba80dbeb3cd9250d9cceb8df2f7ddac6293ba5c0c44df8712a3440e5bfb3edd:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UwYTI2ZjlhYmQzNGQ0NzAzYTk0NWE4MDM2NWEyNDBlNTA4ZjE0Y2FjZTNmNmQzOGM4Zjg4MjljOWY2YWYxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjg4OGZkMmFmOGI3Y2M5YTA1NGIyZDRlYzBlNzNhYjIyMWZiYWNmNGM1OGM2ZmNhZmZhMzEzOWQ0NzlkY2ExMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI5NWQ3MjZmNzhkZTBkNTU4Y2FhN2ZmYzQ2NjVkN2EyMzEwZjg0MzEwMDgwODk4ZjdkYmM3MDhkY2FhNDMyMyJ9"
+        },
+        {
+          "resource": "repo://harness.config.json#L9-L48",
+          "version": "repo-lines-v1:sha256:f650e34e9dc7b088a4bc284943fdd5376d985bec5021008a7ecbfa50bd447439:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZTEzNTk1ZTIxNzBlNjAzZDJkZWVlZGU1ZjNiNTE3ZmYxMWQ2YzVkN2Q0NmQ1MTUzMTU3ODRkNzJjODE0N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYjIzMTkwOWExYzQ4NzhjOTBmZDE5Zjk0YTA1N2RiNTg5M2UxZjA4ZGY5YWY1YzlhMGRhMmI3MTliZWZhNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNTIyNmE1MzY1OWNiMDMxYTM2YmU4ODFiNjE2ZjZkZDRiMWM2NjM5YjRhZmNmNzFkMDFjNzc2NTIxYmI1OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmNDUxNzFjY2FhZTE1M2I0ZGNlNTI5NjA4MDllYmJlYmE0NjlhNmNmZDdlMzA3ZGJiZDdiYzk5NDAzNGJkMTMifQ"
+        },
+        {
+          "resource": "repo://init.sh#L1-L26",
+          "version": "repo-lines-v1:sha256:b4111b558a98fb6f7b7bc23dbcdf233ab9cc771b0e4e2ebd9e30faecfae58d5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NjlkMjM3Y2Q0MjBiOWQzOGI5ODFhMGE0ZjY3NzAxOTBhNGE4M2RjYTFmZTU2YzRmNWJhMWUyY2JjMGVmNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiM2NiOTU0YmFiNDA5NjU4ZGQ5ZDgzNzgyMmQ1ODg0Yjc3ZTk5Yzk2YzUxYzE0ODI3YjNhYTlkMzUyMjFkN2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1c286d225c147da9ce3a826f1802597",
+      "statement": "`progress/current.md` guarda el estado vivo mientras se trabaja y `progress/history.md` es la bitácora append-only de sesiones cerradas.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L14-L19",
+          "version": "repo-lines-v1:sha256:ca021ac2abbf626fe8ada9504f1237100e91bc47cf662bd3a2d3780de90aff9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ5MWUwMTRmNTUwM2ViNWIyZmNhODFkYjQyZjZmNzI3NjU5ODBiYTViNWU0OGVmMTM1YjZjZjY5ZDdmOTJjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZjMTVhYjkzM2Q3OWU2YzA4ZmQ3NzA2ODEyY2QyNjliYTVjZTBhZTRlZWZmNjQwMjJmOWYyYjM1ZDEwYWU1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGFkNGUzZDRkOTQ1OTA2NWMwZDBjODc0MGVmN2VmNWU3MGNkYmYzN2NiNjk3MWFlZjY5YWRkN2FmNWFhZGU0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGE0MTc5MjZiMDgzOTBmMzdkOGEyNTBkZjYzYzZiMmEwMjhjM2VkZDE4NGQwOThkYTIwODQyZjcwN2E3ODM3YSJ9"
+        },
+        {
+          "resource": "repo://AGENTS.md#L87-L92",
+          "version": "repo-lines-v1:sha256:21a33bb829896b62e0cd47522f32e0eac4e4188659d343952573b43ac969d245:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFjZjVkZjBlZjc3ODkwNWFhYTBjNDk5ZDg0ZGJkZTAzNjc2ODEyMzNhYTM3NTc0ZjFiOWNhODYwYjQ2MmVmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxMTY1OWVjNDkyZTAyMWRiMjA0ZWIxYjgwZWFjMmM1Zjg3MDI2YzA3YjNlMDY5MTgxYThkMGYwNTk0ZjRkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQ4MzAzYjdmOTg0NGFjNmU0MWRkMmIxNDNkNmQ5YzhiYjA2MTIwOGQwNmIzYjQxZDEwMmJkNWE2YjhmMjU3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDQyNGNlZWI2ZDZlMWRjMjU5NTU3Nzk4ZGFkMDE0NTgyMzM3NTRkNTNlMjA5MjVkYzFhNmNjYzQyOTNlODZmYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_357c035f47254cfe853229c7fac777c0",
+      "statement": "El cierre exige `./init.sh` verde, reviewer aprobado, OK explícito del usuario, commits atómicos, resumen movido a `history.md` y `current.md` vaciado; si el commit falla, no se cierra la sesión.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L88-L98",
+          "version": "repo-lines-v1:sha256:bbaaa94dbc278a07ecf9119e45514ec03d2198e2eee0206900f5c228c1fcd89f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYWFiZmI5OGZiNTk3MzI2OTBjMjJhOWM4NmIyZDhjNWI5Njc0OWU0ZGRkMTdjZjExNDA1YmQ4M2E1YTZjYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4YTFhMzI3Y2NlNzNmMzBhOTU2NGU3NDMyMGQ3MTE3Mjg4MjJlZTdmNzQxYzg4ZjBlNzkzZThlMzQwYzAyMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5YjQ4YzFjOTNhZjYzMmQwZDU0ZjM3NWYzNGJlNjNiZmUwODRkYTIxZGJmOThkODlmMmM1MTc0ZjRmNTY2ZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2168275237f34b9aba39dc62d9bdf856",
+      "statement": "Los cambios se quedan sin commitear hasta el OK del usuario; el commiteo es el paso final y nunca se pushea sin instrucción explícita.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L33-L38",
+          "version": "repo-lines-v1:sha256:51a2e2bc3f201e6323b1c0414e939ead220c3246a46d488c02283a2b176952c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UwYTI2ZjlhYmQzNGQ0NzAzYTk0NWE4MDM2NWEyNDBlNTA4ZjE0Y2FjZTNmNmQzOGM4Zjg4MjljOWY2YWYxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDQ0ODU2YTllNDczOWZkYzA0NGViYTNiZDMwNjkzN2ExN2U0NmQyN2I4OTZhMjI3Njc2NzA1NDNmZmUwNDIwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI5NWQ3MjZmNzhkZTBkNTU4Y2FhN2ZmYzQ2NjVkN2EyMzEwZjg0MzEwMDgwODk4ZjdkYmM3MDhkY2FhNDMyMyJ9"
+        },
+        {
+          "resource": "repo://AGENTS.md#L47-L53",
+          "version": "repo-lines-v1:sha256:d1a70b62afbdf9803459af12bd71ddb9fd8e26daefdf79f917e22bd5d7be1c3d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQyNjJhNzJmYTg1NzE4ZWRhNjdhMDlmZTQ5ZjE4YWMyZjFkMjkzN2E2M2E4YjI1M2Y4MmI3ZmFmYjRhYjUyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzMyOGI1NTI5YzhlNTExNjdjZTcxMWUwYTZkN2VkMmVkMWM5ZDBmZTlkOWM4NDM1M2Y2ODJkZjA5NjUyMTgxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUyZDI2MjQ4MTRiZjAwMDJlY2FiNDJmNGU5ZDBkYWVjYzUwMDZiNzdiYmU5NDg0NDIwMGY5OWQ5ZDEyYzQxMSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6226639452417b992bd155f7fb2b97841f4c40d394b4b6d42582b345ab0f29ac",
+  "claims": [
+    {
+      "id": "claim_9f2c56d15a124785ac832470fb9948ec",
+      "statement": "Votoscope tiene dos aplicaciones: un ingestador Python que escribe PostgreSQL con el pipeline bronce→plata→oro y una web Next.js que lee `gold` en servidor a través de un BFF.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/architecture.md#L12-L18",
+          "version": "repo-lines-v1:sha256:3906bcc706699162b45ffba9aec65bf2da4e941543797034e565176cb796131a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhmODYzNGNkMTdjZmU0MTNkY2Y5ZDhiMDVhZDcxMGNiZDcxMmNlMDFiMTJlNmU4NDJiMThjMDU3ZDlkMDcwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg4OGIwYzRhNTljZmNhNmI0NGQ3Y2I1YmE0ZDgzOGVlZWYyNmIzMTFhODRlYjA5ZmJkY2E1NjE1ZjAyMDhlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODUwZjgwNTVmZTJhY2ZhYWY2OTkwMzEwYTljYmFkMzc2N2YxZDllMWM4ODE1NmFiNzFhOWViNDJjMGVlNGI3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE3MDFmMTdiMzA4NzdkMzExNzU1ZWFiNDkwYzYzNGY1OWVmYjcyYWRhMGNmM2M5OGUwMjA0NzZmNjI2OGVkOSJ9"
+        },
+        {
+          "resource": "repo://README.md#L7-L11",
+          "version": "repo-lines-v1:sha256:3e4bd96c7c9a987cb18a0db28c53634b982964de821cec5c398d74ba2832357f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGU1ZGUyZmRlOTRjMTlkY2VmMTE0NTEyN2E0OTg0NmM4MzM2OTc2MWUyNWRiNzc4ZmRkMjA3NDlkNTNmZjk1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ1NDZkNjJiMTgxM2Y3NmEyMGJlY2ZhYzZmZGZkMGU0NWVkODg2OWFmNTRkM2ZjNTYwOTZhMDAyOTliYTdjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzk0OTA0OTU1NTRmOWVjODZhNzBmMmUxMTc0MmJjYzJiOThlNGJjM2I2ODJjNzc1OGMyOTZkZjIxMDBmYmU1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRlM2VkNTg3NTdiMWNlNTlhNmRiZmRiY2QzOTg3MDMxM2FjMjQ0MmExZmM4NzZiMjNlNGU5MjcwM2VlNDk0NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_318dde1f7fb24e9f9376ca5de8ff39d5",
+      "statement": "El arranque local es `docker compose up -d --wait`, `uv sync` y `alembic upgrade head` en `ingestor/`, y `pnpm install` más `pnpm dev` en `web/`.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L19-L42",
+          "version": "repo-lines-v1:sha256:11ec11b9138a55dd984ffe541b2efcce70b98f1c0b93d70287cdaaafa18ef68a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMTVhNzJkMWE2ZTZmNjU5Zjg4NjNmNmYzYmIwZmNiOWMzYWFjZDJlNzBiYTM0MmY4YTg5M2VmNmU5ZjVmYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNmUyZTc3M2Q2NTQ4YTVhNzVlYTc3NmQxM2M0MzFmODZmYzI4ZDExZGVkOWYxMDY5NWYxYmQyNmUyMmEzOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxZTRmZTUyNDQ2YTNjNzBhZGQ3MDhiMWZlY2U3MjgyOTQwOTM5ZTFkOWZmZmUyODA3MDVkNTIyMzAxMTE4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNzk2ZWI3MWFlYWQwZGUzOGQ1NDI4YzBmNDFjNGI4ZDhlNzllOWM5ZDAwZmFkNGI3NGE0MmRmN2ZmMzM2YTkifQ"
+        },
+        {
+          "resource": "repo://web/README.md#L11-L39",
+          "version": "repo-lines-v1:sha256:7fa9ac1b724f57e5210b193a3ea091b05f33628007a266f6590690594ef1c983:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlOGU5ZTM3NTU1ZTM3YmEzNjhiNzFlYTllODI1YzQ0NTdkYjQxZDc2ZmFhNmUxMDM5MjQyODNmNmI4NWQ3ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMTMwZDVjMzNiZTFiNTVhYmVhMjhhYWVhMDg4ZDc5ZDQ1MzM2ZTU5MDQ0YzNhNjEzZGZlMDdlNjJhOWIzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZDI0YmQ2M2M3MmQwODlhMTA2NjFjOWQzMmQzOTNhYmFjNTNkNDcyZmRkZjY5MTc1ZTc5MTg3OWIwZTFmMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkYTIyOTJhMjg4MjlhN2U0ZWFkMzQxMTdjYmU3N2MyMGM1YmQ1ZjY0Zjk3OTAzYmIxNjdiNTBjMTI5NmQzMjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b774ab29e9442e3a338cfe72dd45134",
+      "statement": "Antes de ingerir hacen falta el gazetteer INE en `refs/ine/` y los ficheros fuente en `data/raw/`, ambos gitignored; el orden es `load-geography`, `ingest` y, para sondeos, `fetch-polls` + `ingest-polls`.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L44-L57",
+          "version": "repo-lines-v1:sha256:f16000bdc1cf464adfb9bc9d10cf3fd4102afb2ede5af1c8d61297991ce29980:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NTgxYjg0YWNiNTE2Y2U5NzhjOWZhNjNhMTY2OTIzOWYzMzk4ZTBkYzg4YzRlMzIyMTdjMzdjZGRkNjU0MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MWE0ZjlmYTQ5ZjY4ODBiMWQyMTU0OTVlNTg1NzE1ODRlNjFkNjdmMTcxMjkyZDM2Y2Q1MzY2MjlmZDMwMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNmMyYTc4MzRlNjM5NmIzOTZhMmVkYjZkMWU2MmIyNGJhYTdmNWQxZjMwYTBhMzAxZDU4YTU5MzdmNWU3YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjZjFhMzRjNDliNTNiZTI0ZDE3YTBkYTIwMTIwYWVhNzE0NDVhNWRmZDZkMWY0YzgwNzE1ZThkNzc4ZmVhMTEifQ"
+        },
+        {
+          "resource": "repo://ingestor/AGENTS.md#L74-L87",
+          "version": "repo-lines-v1:sha256:8ecfd758fe9c1cf7ba3603ce15b83e6e7d5723f5ac39b510aed108241d2e78a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YTJlZWVhN2MxODBkYzUyZmM0N2RjN2E3OGE4MTA2OWU5YzhiYjFlZjg4ZDkxZTFhNDFmMGE4NDhjNjQyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyY2M3N2RjNTc5OTU3NzRkNzkzODExMDcxODVlYTJjNDJjMzc0ODA3ZGQ0NzFiOWI2ZWRjN2FiMjQ5MWI1ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0YTEzYjM4MGE3YWMyMDRmYTIzYWNlNzUyODMyMzNhOWJiM2Y1OTUzNTIwMWNkYjY2NGIzYzA0ZWY4OTFkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNzk2ZWI3MWFlYWQwZGUzOGQ1NDI4YzBmNDFjNGI4ZDhlNzllOWM5ZDAwZmFkNGI3NGE0MmRmN2ZmMzM2YTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7d96fe81a534698a281718c034d8e61",
+      "statement": "El ingestador expone `load-geography`, `ingest`, `fetch-polls`, `ingest-polls` y `refresh-gold`, además de pytest y ruff para pruebas y lint.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/AGENTS.md#L74-L87",
+          "version": "repo-lines-v1:sha256:8ecfd758fe9c1cf7ba3603ce15b83e6e7d5723f5ac39b510aed108241d2e78a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YTJlZWVhN2MxODBkYzUyZmM0N2RjN2E3OGE4MTA2OWU5YzhiYjFlZjg4ZDkxZTFhNDFmMGE4NDhjNjQyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyY2M3N2RjNTc5OTU3NzRkNzkzODExMDcxODVlYTJjNDJjMzc0ODA3ZGQ0NzFiOWI2ZWRjN2FiMjQ5MWI1ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0YTEzYjM4MGE3YWMyMDRmYTIzYWNlNzUyODMyMzNhOWJiM2Y1OTUzNTIwMWNkYjY2NGIzYzA0ZWY4OTFkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNzk2ZWI3MWFlYWQwZGUzOGQ1NDI4YzBmNDFjNGI4ZDhlNzllOWM5ZDAwZmFkNGI3NGE0MmRmN2ZmMzM2YTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_974ab9cfbc5c427388f15eff3b91a557",
+      "statement": "La web se opera con `pnpm dev`, `build`, `lint` y `test`; los datos se leen en servidor con el rol `votoscope_web` y el contrato está en `docs/db/gold.md`.",
+      "evidence": [
+        {
+          "resource": "repo://web/AGENTS.md#L27-L43",
+          "version": "repo-lines-v1:sha256:9fc114524a9bc82d9b3b473839d3fc6d2dea1ed808cd114ebb1187d42fad78e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YTJlZWVhN2MxODBkYzUyZmM0N2RjN2E3OGE4MTA2OWU5YzhiYjFlZjg4ZDkxZTFhNDFmMGE4NDhjNjQyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNTllOGRhYWQ3ZDUxNTAxMzhjOWIyYWNmOGJkODc0OWY3ZThlM2ZiZWE4ZjMwZDMzMWM2OGI2MWJmOGI4OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzMjAyOWQzOTMxMmU5YjAyNWY1ODk5YjBmM2ZlZTcxZjZkZTQ3ZDUyMTcwOTkwOWU2MTMzYTkwYTczODRiOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5ZWYxNTc3NTNjZTkyYjQ2NzBhZjY2NTA2MTA0YzJjMDE5M2IwODBiZGU5MjNjMzliYWNiMDJiMjY5ODU2MmYifQ"
+        },
+        {
+          "resource": "repo://web/README.md#L31-L39",
+          "version": "repo-lines-v1:sha256:fa4ccca95eb0de6a2ffc6ca55d90f59b86ec472eeac0b2dfcf6737d58d8d72b2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlhMmVlZWE3YzE4MGRjNTJmYzQ3ZGM3YTc4YTgxMDY5ZTljOGJiMWVmODhkOTFlMWE0MWYwYTg0OGM2NDJlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDExMzBkNWMzM2JlMWI1NWFiZWEyOGFhZWEwODhkNzlkNDUzMzZlNTkwNDRjM2E2MTNkZmUwN2U2MmE5YjM1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjI5ZjQ3ZTU0ZmY3OGU4YWZhODQzZmVmNzMyNDZkMWM4NzNjZGViZjVmY2Y2NjE4NWRiMmRlZmQ1MmEyMTU0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGRhMjI5MmEyODgyOWE3ZTRlYWQzNDExN2NiZTc3YzIwYzViZDVmNjRmOTc5MDNiYjE2N2I1MGMxMjk2ZDMyNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5fc4cc4124c449f3a7686b17069da230",
+      "statement": "`./init.sh` es el gate completo del repositorio y debe terminar en verde antes de cerrar una feature.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L29-L38",
+          "version": "repo-lines-v1:sha256:5e1aac45ce411113950bf6092e974efdf8ee963a70e08140bb6adb45016c173d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNjRlYWUyOGIwYTQ3YWQxOTAxMTI1OTJhNGZkYzhjOTlhMzVjYTc0YmFhZTg5Yzk4N2IxNzQ0NGJkYWRmMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMGEyNmY5YWJkMzRkNDcwM2E5NDVhODAzNjVhMjQwZTUwOGYxNGNhY2UzZjZkMzhjOGY4ODI5YzlmNmFmMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzMGY4ZWVmMDI0MGI4MGM5NjNjZmNhMzFkMTUyM2NlZmQxZmYxZDJkNzQ5NTA1MzEyNTU3ODk4YmYzODZhOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiOTVkNzI2Zjc4ZGUwZDU1OGNhYTdmZmM0NjY1ZDdhMjMxMGY4NDMxMDA4MDg5OGY3ZGJjNzA4ZGNhYTQzMjMifQ"
+        },
+        {
+          "resource": "repo://harness.config.json#L13-L47",
+          "version": "repo-lines-v1:sha256:9a719ff1403441785fdc176ee58b6f5d48f6129e109ffde2961e04bc1212b759:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNWY4NGEwZGY2YjUxMDQ2MWEzNDE4MjM5Mjk4ODJkZjdhMzg4M2RhZmVmZjcyMTE3YzIyZTJiOTQwMTg2ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MWFlZTk1ZWM3MDUyNzQ0NGEyYTJmNjRmNDg0YzliZWQwZWRmZjA3NjFlNjc0YzA3Mzg0OWMwN2UxZjc3MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MWExNjE2MWYwNmVjYTc3NDE2NGE1ZWZjMDJhYzY3ZWU4MjEyMzNhM2NiZjZjODZiYmIzYmM0ODc2Nzg3ZTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_83d375d1768a4cc6a3615cc9a92e9a39",
+      "statement": "El trabajo se organiza en una sola feature a la vez desde `feature_list.json`; las features `sdd: true` requieren spec aprobado antes de tocar código y ninguna se commitea sin el OK del usuario.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L29-L38",
+          "version": "repo-lines-v1:sha256:5e1aac45ce411113950bf6092e974efdf8ee963a70e08140bb6adb45016c173d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNjRlYWUyOGIwYTQ3YWQxOTAxMTI1OTJhNGZkYzhjOTlhMzVjYTc0YmFhZTg5Yzk4N2IxNzQ0NGJkYWRmMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMGEyNmY5YWJkMzRkNDcwM2E5NDVhODAzNjVhMjQwZTUwOGYxNGNhY2UzZjZkMzhjOGY4ODI5YzlmNmFmMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzMGY4ZWVmMDI0MGI4MGM5NjNjZmNhMzFkMTUyM2NlZmQxZmYxZDJkNzQ5NTA1MzEyNTU3ODk4YmYzODZhOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiOTVkNzI2Zjc4ZGUwZDU1OGNhYTdmZmM0NjY1ZDdhMjMxMGY4NDMxMDA4MDg5OGY3ZGJjNzA4ZGNhYTQzMjMifQ"
+        },
+        {
+          "resource": "repo://AGENTS.md#L40-L53",
+          "version": "repo-lines-v1:sha256:3773e4af36ae3f2422f26a413a47c3ab135324ab650bfa79337f9654e7e12ec4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NmRhOWVmODA5MzM1MjJiMjY5NTgwZGMxZjBmMjJjZjAwMzJmMWZmZjM2MGQ4YmIzZThmYzkzYjgwZWYxZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MjYyYTcyZmE4NTcxOGVkYTY3YTA5ZmU0OWYxOGFjMmYxZDI5MzdhNjNhOGIyNTNmODJiN2ZhZmI0YWI1MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwOGEwNDE0M2VhY2I5YmI2MzRmMWNmNzYxN2FiZThmNTM5NjI5MDIwYjBkNDBhNTg4NjBiMzg3ZTMyZWUzNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMmQyNjI0ODE0YmYwMDAyZWNhYjQyZjRlOWQwZGFlY2M1MDA2Yjc3YmJlOTQ4NDQyMDBmOTlkOWQxMmM0MTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef5db76ad0584af1ac8ddb0eee38310f",
+      "statement": "La web es de solo lectura y no agrega hechos: los totales y porcentajes vienen calculados de las relaciones `gold`, y el modelo se mantiene sincronizado entre ERD, modelos y migración.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-model.md#L12-L20",
+          "version": "repo-lines-v1:sha256:bf2110405be816f5b50351854f90343ca7aa9202328fd23b49d4108885dd1821:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDEzZTQ3NmI1YjFmMDg0OWFjNmIzNjBkYzZjMDcxNjkzMDMzZjY4OGIxZjExYjVmMmEyMDkzZTQ3MGUzM2RhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMwMTc1NjBmYjkyYmM4NTVkZTNmNTkyNzAzYzAyNGZlMGY2MWM3MTU0ZDhmNDg3MGY3N2ZiMDNiMTYzYjZmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU1N2UxZDFmOTk1YWUzYzE5ODcxNTU4M2EwODhiNjVlOWExZTRmOTlmZmM0ZmYyODIyZmZkNjVlMjkxZmFkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGJhYjM0YTAzYWNiZTJhOGJkMzNjMjgzOWFhOWU1YTVlYjdlNmRkNDM0ZTllNzFjMTBkODZhNWNmMDMwNjZlZSJ9"
+        },
+        {
+          "resource": "repo://docs/db/gold.md#L3-L9",
+          "version": "repo-lines-v1:sha256:505458d54765aaf3ce3e8371d37db54271d624701b3cde7e8081331064cf4ae6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThmYTAyMGNlMzc2M2M0ZWUyZTFlZTlmYTI5NzllYmU0NWRjZTY5MDYxOWQxYTE0NGU2N2EyMjBlNjAxMWUzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I4ZDhkYjI5NTNkMTYwYzVlYmUzYWY1ZTk4OTI5NTY1YTM1MGM1ZDQ1N2U3YmNlMjBiNmI3YTgyYjIxMGU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM4MTYyMWRkMzExNWE1NTg1OThlN2YwNGViYmMyOTZkMDJiODU4ZDFkNWFmNWE4MjUzNGU0ZGYyY2I5YWM4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDVjOTM3YjRkMmUyZTc2OTEyYmJjZmExZDYwZmJmYTA5ODExOTdkNzFhMjhmOWZiMzE5ZTMyOGI2NWE3NGU3ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_82b87b0e30534c19828a14c33872cb14",
+      "statement": "Los resultados proceden del portal infoelectoral y los sondeos de Wikipedia en inglés bajo CC BY-SA, con la revisión usada enlazada en la atribución.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L74-L83",
+          "version": "repo-lines-v1:sha256:e47b6983391f931da7af90561531c996ab3b1bc04e51d5c363f1334368ccfd02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZDU3MjQyZjE0MDBmMzQ4NGZiZDk1YTFlYzQwZGRjYmVmNGM2YjlkNTY1MmEwMGU4YzkxYmFmNDAwZjllYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMDliN2FkMDhjNDI2MzExMzM1YjE2YzAxNWU2OGU4YmM3NDNiZTYwNmY4YjQzZTc3MTY3YjQzM2Q0MmUxYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlYTU1NDE3YTRiODI3NDI2ZTA3YTg5Y2Q5YjI2NTMyMmU2Zjk1YzY2MTRkY2EzNzc1MjJjNjc3ZTQxZjg1MmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

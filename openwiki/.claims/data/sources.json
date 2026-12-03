@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1b51fca4afdf2bc1e2516a0265433fd8397904e31a301154af6e22ee6b8e530d",
+  "claims": [
+    {
+      "id": "claim_2e839e70622b45a9a81d228496752dde",
+      "statement": "El portal infoelectoral publica los resultados en ficheros de longitud fija empaquetados por nivel; el ZIP MESA es superconjunto de MUNI y TOTA y basta para el MVP.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L5-L23",
+          "version": "repo-lines-v1:sha256:0f192616c3c175360be7ffd92a0ed5d6143e50937a04bf160f7b2eeb8fd1dfa8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZDQ5ODY2NzZmMDMzNTJiZDE2NWI2NTIzMzhjMDIxZTRkZGU3ZjM1Mzg0MDIxNzVmNmYxY2UzMGI5NzA5OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMjE3NmRlMzFhY2RkMWNmNzE1ZjcyNjdhZGEwYWYyMDk3YjFkOTNlMzlhODBhMmUwN2RmNmNmNTAwOWRjNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwODE0NGJmMzA1ZDYyNzNjOGNlZDQ0ZDczNGQ5MGU5YWQwZDcyOTIzZGY0ODVkNGM3ZDU1MDZiMDc5OWE0MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYjVlZDBjZTkwZTdlMmMyYmFlMGY2NmM4NWM4N2JiZTJhYmY2ZDNmNWMzMjVjM2Q1MThkNWI2NWU4OTRmY2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa354c0af77446a582bcc9fecde1fa4a",
+      "statement": "Los `.DAT` se leen en latin-1 porque la codificación real es ANSI/Windows-1252, con numéricos a la derecha con ceros y alfanuméricos a la izquierda con espacios.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L48-L54",
+          "version": "repo-lines-v1:sha256:5549575f6c32411e4a44473868278e128f816ba31f3c85412220960d7c484618:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjc2MGJmOWUwZGM5NjdiMzhkZGY0MjZmNjI2OTFhM2M3NzUwNjMzNzg2NDdiMjk0ZjY4ZTAxNGI5MzU4NGE1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNlNWUwOTcwNjFkM2NjOTM4OWE3Y2RhZWFiNDFkZTBlMWI2ZjFiMzcyNWFiN2IxZGI5ZTg0OGE3MWM5MDFhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODU0ZWYwYzhhOTZlN2U3NTVjOTI4NDA0YTI2YzgzYjk5NDMwMmM2ZTA4MDI1ZmU2NGZlZmM4ZTdiZGE0MGNhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjA1ZTk0Y2NkNWYyYTc5N2NhZjdmMWM1YjY3YmRlYTA5YzIxNjAxMWJlZmU5OWE5MDg3ZjNhZWIwNGEyOTRhOSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/common.py#L10-L35",
+          "version": "repo-lines-v1:sha256:554558213b3e752f0146707cefa6389e5edb584170cf9f3e0ed8df37c5bdabdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2OTA3YmIyMzRjZGRiYTc2OGY1MmJjZDRjMmZjMTMxYWNlNmE4YTQxOGViMTJhMTFlMThlMDRkOWY5MzczMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhOGExMTNhZDlmMDFlMWJiN2FlOTgzZjRkNzMwODdiYjcxYjVhY2Y4NWRiZWFjZDc0MDk5ZTQ5MmQ5MWNjZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5MWJmM2Q5NmYxYjExOTY4OGRlZWE5YTAwNGIyYjNmZWJiMTgwYmI4ZmIyMzQ0NjI1NjE0YWRjODU5NTYzYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwY2UzZjI0YWI0N2MyZjVhOWQzMzdmMzc3ZWQ4NTczZmE1NjU4NDA3NjQwMmYxYWYwNTRhM2RlZDYxOTQ2MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_01413d97758d4b06840e5d0592d8a79c",
+      "statement": "El fichero 09 aporta censo, blancos, nulos y el total publicado de candidaturas por mesa, pero no votantes; el 10 aporta los votos por candidatura y mesa con la misma cabecera.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L56-L66",
+          "version": "repo-lines-v1:sha256:384a4ecefb3f338f5e428815d052e26c1946ef35179c2f8b2ddf241bf5ff3d0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYjhlYTM4NDkzOTAxMTAwNTVkOGVlOWIyMmRmOGMwYjUyNDM0M2I2OTU4Njg4NjdlMzRhNzI5OTQ2YThlMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NThlNTM3NWEzMWRjY2Y2MTYzOWM2NmY2YTYwNWVhNjdiMDJkOTQ3ZmY0MGM5NGY2ZDViOWQ0ZDQ2ZmMzZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYWY5ZDk0N2VhYmFmMmVjMWJlN2M3YmQ2N2QxNTE4OWQxM2EwMTM2YmIzNzkxNGQxZDIzYzNkODViNzE1NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MWUwNTFlY2M3YjViY2M5NGIzZmUyNzgwOTVmZjJkOWQ3NjVhNjNlNDhlYWM2MDQ2OGQ1NGZhZmQ3NDUyOTEifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/file09.py#L16-L32",
+          "version": "repo-lines-v1:sha256:7fb937c3d9c3f9c45213124396d5fd50d165ca8ef948b85e79ba985a35666b4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYTRjNjIwYTEzNjkzZWViMjExYjk2OTA4MzM3NTlkNmI0ODgyNGNhM2Q1ZjhkNGFkMmVjZWY5OGE1OGU3ZjYifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/file10.py#L17-L29",
+          "version": "repo-lines-v1:sha256:d58c2f7ab369fd12d34a8346c87b342a1332bbb2987749dd915cb1becb526d9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMmRjMjJmMGZiNjgwODY4N2Q1N2I0ZmI1ZTIxMDc4M2VhMmFmNzY1ZmY5NGJkMzZmNWYxNjdiNzY2MWY0NGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7017ff05139c46f79ddc96a7225fa9b1",
+      "statement": "Cada proceso trae 72 filas CERA, pero solo las 52 provinciales son hechos; las de provincia 99 son sumas que el adaptador descarta para no triplicar el voto exterior.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L228-L228",
+          "version": "repo-lines-v1:sha256:920f64505ca6aa16c2356a86753d6361bc1e7f5ee8d74dc6c6981131d425b5cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIwZjY0NTA1Y2E2YWExNmMyMzU2YTg2NzUzZDYzNjFiYzFlN2Y1ZWU4ZDc0ZGM2YzY5ODExMzFkNDI1YjVjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIwZjY0NTA1Y2E2YWExNmMyMzU2YTg2NzUzZDYzNjFiYzFlN2Y1ZWU4ZDc0ZGM2YzY5ODExMzFkNDI1YjVjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ZkODg4NjA4Y2YyNzMxYTE1ODUwNjE3NjlmNWFkMGVjMTg3YjI4NzkxM2M5ZmMwN2NjZGRlYzYwZTY0YTIyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQ4MGIzZjMwNGI5NzBjYzExYTA4ZGJlZmU3MGUwNGNiNmVmYmQ0NDlhYmVkODRlYWEwNWFmOTVhZjZmY2ZkOCJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/adapters/congreso.py#L56-L58",
+          "version": "repo-lines-v1:sha256:78e04415270a1cc5c4bdf8d0a61642487a37bd5562975d6b540c79624c3dacbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDc4NTRiZDMyMDllZTBjNWNiN2Q1ZTAwMDBiNjUxYzk2ODYxNWI3MWY4NzM1NzE0Mjg1YzQyNDA1NmNjNGEwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRkMDE0ZTlkOGRjY2VhMTA0NjcwMjMzZWY1YzA1Nzg2MmQ3MTViOTAwMTExYzczYjYxZWEwMGRiZGZiNTcwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGZmMGVkZGUyNjY2MDJiMjgzOGY2NzRmYzA4ODYxYWRlMDhmYmQxNzgxMzZlZGY0MzE5MjIwYzgwN2M4OTk5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2IwMmM4Y2NlZWM1MDExYTBiOGI2MmE0ZmE3NGFhNDAzNGVlYTVkMmY2MTc0NzUxNjJkNDM0MjBiYjRlYTRhYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_012778a03a1042b2b0d61e350d0fcf5d",
+      "statement": "La validación de que la suma de votos del 10 coincide con el total de candidaturas del 09 falla en los propios ficheros del ministerio en 1986, 1989, 1993, 1996, 2000, 2004 y 2015, por lo que solo avisa en esos años.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L233-L233",
+          "version": "repo-lines-v1:sha256:a86e99a7b6bb9d3b43d6d14d4d78e71afee649d40522cf5ab08c65373f3a09b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg2ZTk5YTdiNmJiOWQzYjQzZDZkMTRkNGQ3OGU3MWFmZWU2NDlkNDA1MjJjZjVhYjA4YzY1MzczZjNhMDliMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg2ZTk5YTdiNmJiOWQzYjQzZDZkMTRkNGQ3OGU3MWFmZWU2NDlkNDA1MjJjZjVhYjA4YzY1MzczZjNhMDliMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTE1YmZkMThkMDYyYjMwY2M5MTZmMjgyMzJhNmExOWFmYWYzOTJkMTIxNDMwMTAyYTg5YzhmMTI0OTAwZWMxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzk5OGViY2M3ODEzNDlhZTM2YjVlYmZiNzQ2ZTg2OGUwZDViNTEyNjBhZDViZjgzNTc2OGIyMGRiMWY4N2Y3YiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/adapters/congreso.py#L16-L20",
+          "version": "repo-lines-v1:sha256:45f266db338a178e95f952e936ba6147cc9e8d07864d1d839f65ee6de36a24c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkNDhjZGVkNTliNDI3ZWZkOWEwZmU1YmYyMTBiNjhmN2RiNTcyZDQyYWJhZjkwNDUwZTcxMTZmYWNlNDBjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQzNDQ3NDk5YTQ4MWJiNmU3NWVkMDFlZDlhZjdlNGJjN2M4YzJlZWVmYjQ5YWU5ZDZiNmY1NWZiYjc1YTY5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVjMWM0NjJlMmEzOWQ3NDc1OWY1ZTFiMTI2Zjc2ODNhMmI3MzAxMThlMThmNTEyMmIwOGNlZGVlYjY1MGUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNiYjVhZGMzYjFhMmRjOTYxMjFjZmE5NDFjYjA2ZTI3MjcxODk0NWVmZTYwMjhjMTIzN2RkZTRlYzZhMzMwZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_49685c37bbae419792af9f4bea4586e0",
+      "statement": "En 2015 el 10 publica los códigos CERA como `9xxxxx` mientras el 03 usa `0xxxxx`, y el adaptador reescribe el código solo cuando la versión con cero existe en el 03.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L234-L235",
+          "version": "repo-lines-v1:sha256:bfdf95daf109f42bb8d3d0b904e4caab451189efdd41732265d2340a4b13d8c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODYyMDEzYjdhZTcwZGMwNDUxNjFiMmRlODRkMzdkNWUxM2ZjNGY1YzY0OTNjYzk3OTEyODZiMTczZDAyMGQzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ1NWY2MmUzNzU4NzYwNDkzM2NhZGYyMGNmNzBjYzMxZDRlN2YyMzNiMWI0ZDllMDkyODZmOWNkMTJlZWI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzk1ODZmOTU3MGRjODg0NTg1NDRlZDkyYzZlODY2MzY2NTAxZDQxYTYyN2ExZmU2MmRlZjI1NzYwMWMwMmEyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjlmYjEwNDY4NjA4YzEyYjRjYzUyZGUzMjY4NDhjMDE5MDEwYmUyMGY2OTZkMTY1NDlhODNlYzZmOTE4YjAyNiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/adapters/congreso.py#L45-L54",
+          "version": "repo-lines-v1:sha256:66b65ff567ef5c5d66a34f1d0fc2db86f334af06620a557a7621e3ccd1a7f36b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MzlmZDEzYzE1Mjc4ZTNlZjYzM2QzMDFmYTRhZWI2NzljZWQ4N2IxMzI2ZmMwNzcyY2ZlNjgyZjljMDg3ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0Njg4YmRjNjJlY2RjNTQyMzQ1NmI3NWU4YmNhNWM5ZmQyMGZkYzBkOTQ0ZDViOTIyMWRmMGE1ZGFiZTQ2ZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MDU2ZWY2MmIwODVmZGViNzJmNTJlZTdiYzRkYjFlZmZhODJhNjI0OTA5MzA3YmQzOTFmNGUxYzMwN2IyMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1NDQzMjZjNDljODQxZjdkOWEzNTlmY2RhYmU1MjlhNWU5ZjUwOWQ0MmU2NmRkNzA2ZTc5YzhjMWY0MWVlY2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a12307e7740d4cd0b355dfd0556213b8",
+      "statement": "La sección de mesa se publica con cuatro dígitos hasta 1993 y con tres más espacio o letra desde 1996; silver la guarda sin ceros a la izquierda y la letra `U` significa mesa única, no CERA.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L231-L231",
+          "version": "repo-lines-v1:sha256:9990d34066f568cb947f2f0a70af2f073317f83e8eb3ba674d9fdeae58781b4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk5MGQzNDA2NmY1NjhjYjk0N2YyZjBhNzBhZjJmMDczMzE3ZjgzZThlYjNiYTY3NGQ5ZmRlYWU1ODc4MWI0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk5MGQzNDA2NmY1NjhjYjk0N2YyZjBhNzBhZjJmMDczMzE3ZjgzZThlYjNiYTY3NGQ5ZmRlYWU1ODc4MWI0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTE1YWFhOGZkNjZmMjBhNTg2MDI2Zjc0NjE2NGU4NTFjMjZmNzY4YTY5MGM2YWJjMzRmMzk2OGY0YTQ5ZGYzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGU1NWMyYzBiM2MwYzFjNWRkZjNhZmFkOTE5OGIwM2Q4MWU1OWJkMzA3OGFhNTdiNjZjYzgwNjY2MWJhMDk1YyJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/common.py#L65-L82",
+          "version": "repo-lines-v1:sha256:a6548e236727d74bfed7863134a7ca369a390a6453a1c32051e685c5d3cc21ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNGI3MmY1ODYzODNlMjBhNGJlOTBmMzIxNGQ3Yjk1ZmJlZTcwZDNkMDBjNDgyNmVkZmYyMzZkOTFmZDkxNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDI4ZDIyNTQwMDc3MTFhMjY2ZTZkNWQ5YWE5OTU3YjJlNGIzNmRjYmU3N2E3OWYyODcwYmY0NzJlMmQwYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZGYyYWNmMDZlOGMzZjAzYzcxMzVjNmU4YWM1YTljYTU0MzJhYmUwNmE3NGFjYTBmZGQ5YTUzYTAwOGY5ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1f6299c041243c18611ced1c98bd371",
+      "statement": "El gazetteer INE se convierte en tres CSV UTF-8 de 19 CCAA, 52 provincias y 8.132 municipios, y los municipios extintos que faltan se nombran desde el 05 de su elección.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L229-L229",
+          "version": "repo-lines-v1:sha256:cbcedf2399e4bb9d5871c17796da9a897db2b01072f68176ac76b2798d1483d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjZWRmMjM5OWU0YmI5ZDU4NzFjMTc3OTZkYTlhODk3ZGIyYjAxMDcyZjY4MTc2YWM3NmIyNzk4ZDE0ODNkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjZWRmMjM5OWU0YmI5ZDU4NzFjMTc3OTZkYTlhODk3ZGIyYjAxMDcyZjY4MTc2YWM3NmIyNzk4ZDE0ODNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBjMjU5YjU2ODY5MWQ3MmQ1MTA3OWIyZDRhNTA0OGMzOTdlZDE5ZTk0MTk3OWFlNTE3ZWRhMDMyNGQxNjMzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTE1YmZkMThkMDYyYjMwY2M5MTZmMjgyMzJhNmExOWFmYWYzOTJkMTIxNDMwMTAyYTg5YzhmMTI0OTAwZWMxYyJ9"
+        },
+        {
+          "resource": "repo://.agents/data-sources.md#L96-L110",
+          "version": "repo-lines-v1:sha256:45cb4fd10a3bbd47f62ccb1124ccde53cc444e79bcee02f2adacaf7df96306e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZjAzN2RiOWU4NGE5YTIwYzM0MDg1Y2RkOGUxYjIwYzkwYjgzYTFkZjdmM2I4MDQyODZjOTllYTA4ZDlhYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OGVkYTA0NjYyNzVkOGU5ZTNhNTc3NGRjOGViN2I1NWYyODdhMDA3ZTdiZWIwMDIzNTEwYWZhNjk3M2YyNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZTNlZTIyNDQwMzRiNDk3ZTJmMWUyNDIyMDExNTYzNjAxOTNlZTg3ZTYwNWNjYTlkM2QxNTRlNWQwYjk1N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2YTg3YTMwNWIzNzRiZjMzZDMzMDRmMTIwNGQ0YjA5NzZlOGE0MDQzZmVlOGYyY2Q2NTg5NjY3NDZhYzc2NDIifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L315-L323",
+          "version": "repo-lines-v1:sha256:2159fb800ab68d662b16e43ff7670e7e858cfc3d24d2d98a64a3697e5b118af2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODM2NDkwNjUwY2YxOWZjOTZlMWY5ZGQ5Y2E0NGU0ZmRmZjkwNDk2YWJjNjZkYmViZDY1ZWYzNGI1MDk3NzNiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzRkZTQ3ZjQxZmRmYWJmNzQ3NDQ5YmVmMWQyNWQ2NDkwYmUzYWI1ODA1YzdmNWY2ZTIzMTBhMzc4YjIyMjJlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c087c5aac9f4ec699a3558d79407862",
+      "statement": "Los sondeos se capturan como wikitexto de una revisión concreta de Wikipedia, con licencia CC BY-SA, y cada snapshot conserva el `revision_id` usado.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L112-L123",
+          "version": "repo-lines-v1:sha256:a1db055dbb03aaae22ca3a010cb5a2be3899cedbde288b39e15c8de75f047e7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYzBjNjQ5YmY1MGMxMTdlYmEzMzNkMTk4YzgwNDRkZjU1NjI5YWEyOWUyZjlkMWVmMjQ4YTA1OTllMmZlYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YzM1N2Q1NzhjNDJlNTJlNThhMGMyZGE3NzI1Yzk4ZDlmMmE5NDdlYTE2YWEwYWY2ZGQ3ZjUyYjI3MTU2ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZDNiOTk1ZmM1OTYzNTY0MGNjZWM1MTkyZTNjZjIwOTBkYzhjNGJhYmE3YmFhOTk1Y2JmYmI5ZDI1MTlkNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmZTU5MzUwMDAzNDFhOThhYjNkYjY5ZGYxNjJhMTkyYTAwMTg4ZWFlZTI5N2UzMTNmNjQxMjk0YzRkMTM3NmEifQ"
+        },
+        {
+          "resource": "repo://.agents/data-sources.md#L168-L170",
+          "version": "repo-lines-v1:sha256:13b151610733247ed0cc499351f9802ac7176d09f07583d11bce7412945e15ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkxOTEzZjk5NzYxYTA3ZjEzYjE5NGFmMjRiYTIyNTJmOWM0Y2FlZGM0ZDU0ZjMxYmZjY2M1ODIwZDQzMjc5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZmMjBjOWE2ODM1MjRmMzYwZDBlZDgwMzg5Y2ZlOTBhOWVmZGRlMjdhY2M4NWM2M2M5ZTEyYzFiY2M4ZTNkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmI0YWY0MjRlNmM0N2EzZWNhYTRhMzAzNjFiNDdmMjc5ZTYzNWYxNTE4ZDU2NzM0OWEyMTQ4Y2VlMDIxYTgyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRmZDZhZjU1N2ExYmY5NWUyMzczYjA0YWJkYWI1YWRhODlkYzVhZGE0ZDUzMzMwODBmZGQ3NDUxZjhiZjI4MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b249a36f42f4b67bbc483a58c86a581",
+      "statement": "La página de sondeos puede partir un año en varias tablas, usa cabecera de dos filas con `rowspan` y puede traer datos con `rowspan` del CIS y `colspan` en las columnas FA/FV; el lexer expande ambos spans.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L124-L150",
+          "version": "repo-lines-v1:sha256:74c14327a81a16bae1e01cdad8a2515b60afbbf3cefb54a14e2aeceec28f34ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MzA4OTZlNGVmNzk2ZjIwMjljMGNiY2I3NTQ4Y2MxZGExOWJhYjU0ZmM5OGQ1ZjliNjIzZGQxZmUzYmYwZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YjBjMmUwNGUxODQ1NTRlYjUxNTU1ZjZiYmZlMzUxNDliYTc5MjJkZDQ0YWVjYjY5YmJkYzBkNmI2MDdjOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMmUzODhmZjgwOWMwZWE1Y2Y5MzJkYTU5NDBhNGViN2E4Mzk2OGViOWRkZjU0YmYzM2U0NjZmMWI0ZTJlOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiYzkzOTMxYTUwOGMyMTc3ZTlmMWIzNWNiNmVhMGEyZWI5NjI4YzEyOWE3NDkzMjY2NmJmNjkyYjQ4MDEwODYifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/parsers/wikitext.py#L68-L118",
+          "version": "repo-lines-v1:sha256:83b228d19cf7321a127519dd72e242777bbbb6c3e2e5537cb5d62214270f741e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMGEyNTU0N2IwMWVjYTcxOThjODRiZmJmMDE1N2VmZWU5MTA3Mzc1N2NkYTEwYTE5ZjhhNWYwOTkyMmFlM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODEyMGVkOGNlYTMwZGI5OWU5YmIyZjRiOGM0NGI3YTY3Njg2ZmM4MjMwYmY0ODVjMmE1YTQyOWI1MTFkYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZDA4ZGJiZWUzZWM2ZjUyODMzN2IxM2UxYTJiMzBiODM1MjkxMDZiMjBhYmVmNWQwY2Y5OTkzNmE2YTgzMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNmJlNWE3M2QyYjJiNDI0ZGZmZjM1NmRiNWYzOTBiYjIwNDc1ZmVkYzcxZDY1OWRlMzhlNTNiZTU2ZTI3M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b27ead37423a489da8cbfb699cb4b4c7",
+      "statement": "En los sondeos, `?`, `–` y `<2.0` se guardan como porcentaje nulo, una participación no numérica deja `turnout` nulo con warning y las celdas que solo llevan nota no generan resultado.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L160-L167",
+          "version": "repo-lines-v1:sha256:6d089f710f04b2449a40a829d693627a26a6ab6c677385116b20737ea159d75e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNjI3M2U5MTIxODc4NWJhZmExYmZhNTQ5MzAxODg5Zjk0MTQ1ZDAyOWNiYTVhM2Y2MzFjYTA0NWNhOGZmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJiNGE5Nzk1YzI4ODQ0ZmU5NTI3MjRlN2VjZjRkMjBjYjAxMWQwZDUxOTE0Y2FmOWRlMzU5ZDAyZDYzNjM3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGIzMmVmNmFhMzU2MGM2MWYxOTYzNDJmMWUzNmZkODViNDBjNmQxODJhZGJkOGUwMjkxMGQ3MTc2MzYwNTkzNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTNiMTUxNjEwNzMzMjQ3ZWQwY2M0OTkzNTFmOTgwMmFjNzE3NmQwOWYwNzU4M2QxMWJjZTc0MTI5NDVlMTVhZSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L46-L47",
+          "version": "repo-lines-v1:sha256:a878686182251106f4d925bd2cec328e62d285bc3c99d63ecebdc0128095ee5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYxN2EzNDg2ZTI3ZmFkZTYyOTIzODQ4NzM2YWI1ZThlNTdkYTcxMTViMjNjMzNmNTU0ZDEzODM1OGZiNzE5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZjMTBkNjJhNGQ5MTQ0YzU5YWY3MTI0NTZlZTc4NTdiYzJhNjBiNDUwMWRlNmFkOGQyZmJkNDljYTFlY2I5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDBkNzY3YzBmY2Y1N2E2ODg2ZWEyNzQyYTQwYjJhMmM0OTUwOTcwYjgyOWU3ZGExZDZlMmRlZGVlOWNlZDA1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDhhYmM0MjRlNjFiODRmZjE3NmJiNjUyZDZmMDlhYzZiZmYzZmY5MWI1NGE3ZWMwZGQ3ODdmYWRkNWVmNmEwZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_84a9d4c0000943be973b5ca93d0db37a",
+      "statement": "El lexer de wikitables solo tokeniza celdas que empiezan al inicio de línea y no soporta la forma inline `||`/`!!` que la página actual no usa.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/data-sources.md#L190-L192",
+          "version": "repo-lines-v1:sha256:c8f8b5ecd4b2b11c720456e6f21e5c00bdbd7e8f9a4ca839fd983026c6596aad:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJjYWRlNmRhZTUwYzIzMjgwYjgwZmFmNjYwZmI3ZTlkNjgwZTA2M2VmZDRiOGY4ZTVlYTQ1NWI4MmU3NGU2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE0NDFmNzc2ZWVkOGU1YzJmNDY0YjZjMzk0MTY5NmUwNDBkMGFlMmMxZDYyNzE1OWI5NGVjM2I4Yzg3MGIwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjA4ZTBmODFhYTEzYWJlZDIyZDg5NzRhN2FlYjcxOTJmZDA1OTM3MmRiZTBjNGFjYmU3MjE2NmEwY2E1NzFmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWYwZDI3ZDE5ZTJjM2QxNzgwYjFiZDg3ZThkZGJmZDFkMGNlNWM0YjBmOWVjMDlmNDg1MjMzMGVkYjkzYjE3NCJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/parsers/wikitext.py#L100-L110",
+          "version": "repo-lines-v1:sha256:e0b90f1dd9991327e159f37781f9f244f6eecb4351a4f7baf19c6a2397039d8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YzViMGUwODBhZTc4YzlhNGFjMzJlMTNhZDZiMjJjNGRkYTZiYzc0YzY5YjAxOTg5ZTI2ZDg3NTg0ZDg2ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNGFmMGIxNTk1MzliZGRlYzE0MGJkYzczOGMxNmRmYWY5Nzk5NGMyYmRiZTZhNjE1YjJmZDA4MDRiM2I0ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0MmQxNmE5ZWRjZGIwZWQ0NTYzZTE2MTk5YzMzZjUzNzMyNmUzMzYyYmI1YWMwMWUyZTUwYTRmZDg5NDAxNGQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:445b3a59b9c0b2c0491c4a7c2143e000d05c7aefed8a98ca55fef0eac942c460",
+  "claims": [
+    {
+      "id": "claim_eaeff50399994b7d85ee4eba335a9e37",
+      "statement": "La identidad de partido se apoya en `normalize`, que pliega NFKD, quita diacríticos y deja alfanuméricos en mayúsculas, y en `slugify`, que genera un slug ASCII en minúsculas con guiones.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/parties.py#L28-L40",
+          "version": "repo-lines-v1:sha256:43f8260190a808cb9519094d0411e30a7d96477ea05db5472127c62742c8ccf7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZDAwNGI2ZTkzMDVkODIwZjRjYzhhMmM2YjFkZWUwZmIwNmY2ZmJiNGEzNjdjNmVkOTcyNDMwMzZlZDc5OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZTc4M2ZlNmU4YTljNTJmMjBhMjlkODI3NTA3M2RhY2M0NTBiMDI1ODBmYmM3OTQwNGE3N2I2NzE1NjBlZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NDNiMDQ1OTcxOGJiYmEzYzlkZGNjNGQ0ZTcxNmFlZmIzZTZhMjEwNjA3MDUwODVhMDY0ZWJmZjRlYWQyMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwY2UzZjI0YWI0N2MyZjVhOWQzMzdmMzc3ZWQ4NTczZmE1NjU4NDA3NjQwMmYxYWYwNTRhM2RlZDYxOTQ2MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_324590fb0d754330849e6aa4033b1c84",
+      "statement": "El catálogo TOML indexa cada ficha por las claves normalizadas de su nombre, su slug y sus alias, de modo que cualquiera de esas grafías resuelve a la misma marca.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/data/party_catalog.toml#L1-L27",
+          "version": "repo-lines-v1:sha256:01450262433abd060c5ef569de265a027474b32af5e81dde5432b01ac94bc44e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNzM4NDMzOTMxMmU1ZGE5MmQzMjMxZDcyM2JhZjJkZDRmNGYzN2UzN2ZmNTYzZmExZGNjNjE2MzQzM2M3YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhOTg3NWE3NDdhZjAzNGIzMzNmODUwNjQ5NWM5Mjg1YmQxNTZlN2Y4ZTU2YTQwMmQ1NDY5MTZjYjg5MjE2OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZDkxYjQ1OTMyZWMyNTZhNDZlNzEzMDc5MTJkMWI0Mjk4MTg2NjlkNzMwNmQ0ZjZlMjZmM2FjNWZhYjMzMjMifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/parties.py#L53-L68",
+          "version": "repo-lines-v1:sha256:016c2708af8ab672d00c6144d4f38275bd3500e6a675ea0664bc1f3171d702bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3M2MyZDdhNWJjZjFjM2JlMTE4YzFhMDMxYmUyZWU5ZjZlNzdjMmE0ZjFmNDRiYjNkOGRjMDE3YjhiZjI2NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmZDFmY2VkYzQwMjgzZGVjZWY0NmVhYTgzNjNlZDg2Yjk2NjI1MTExZDJkNGE0Mzk0ZTZkNzVmMDljZDY4MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODcyZmE4NTgxYTYzN2IxODQ3MWI1ZDFmMGE1MzE2ZjFhMDQ2YjEyMmEwNzZkYTZkM2M5NmUzMjA2ZDkzNDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1258dfb76d4140c98c7660bd4d3fce8a",
+      "statement": "La carga del catálogo falla si una ficha no declara nombre, si un alias queda vacío al normalizar, si dos fichas reclaman la misma clave o si un color no es un hex `#rrggbb` de seis dígitos.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/parties.py#L87-L127",
+          "version": "repo-lines-v1:sha256:f1bdc1eda26f28ee514e7f64025f64cb775a30f10731e8f9613e08ff7749e193:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGY2ODk5Y2M0NmQwMjIwYTAyMmMxN2YyNmMxYjhkZjY1NjAyMDBhYzQ4OGFhMGMyZTVjODc2YWYwYmFhYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNDkyODEwMzIxNWY3YWU2Mzg2NmIzNWRkMjEyMDUwZTYyYTcyOTgyZTQyMTk3NmE2MTQxYTczZWE0M2MyYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyZDY1NmEwMjNhOWIzZTBkY2E4OTIxZmQ1MGEyOTgxYzkyYzNkYmM5NzQwYTViYjAwZDljNDM0ODY2MzZmOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8aba5e57537e45d984dae0b7876bc4a4",
+      "statement": "El resolver prueba primero el catálogo, después una fila existente con el mismo nombre normalizado y, si no hay ninguna, crea una fila nueva con la etiqueta literal, warning y un slug libre.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/parties.py#L142-L168",
+          "version": "repo-lines-v1:sha256:c704af31022fda480f49551a2201fe0f8bc4c9a11aeced142babedd3fa9d1826:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxYjIxOTA3ODcwNzI5Yjg2OTk4NTBjNTM1N2ZiOWQxYzg2NTAwMmMzY2VhZDBhMTg4NzdlYmE3OGQ4MDY1NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNjFmODM4ZWIwMGVkNGYxMGY2ZjQ4MjNiNDljMzI4MWIzNTBiNmEzMjhhNTE4NDlkYTE2YWZhY2ZhMGE3ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZmZiYjM0NzIyZDFmZTk5YzVkMzVlYzMyYjVmMzcxMmEzZmIwN2RmYjlhY2U1MzExZTcxN2UwYjY0NWNjNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNGFlMGE3NTNiYzExNDYxYzEyYzliNmU5MTBjMmQ3OTdlNGY2ZDFlY2ViYjFlODJkMjM4NjhhN2YyYmQ3OGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3026e383ff584853812763ef7cc961c3",
+      "statement": "Cuando el catálogo declara color, el resolver lo aplica también a filas ya existentes; una ficha sin color deja la fila como esté.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/parties.py#L149-L157",
+          "version": "repo-lines-v1:sha256:7760e8c1ebd1e809272e0a71026e6cb4b1e34dd732cc5a3ec07cd946dd647182:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTBkZDExNjU0ZTdlNGZmNjAxYzk5NzViZWEwMGY0MjZjMDYxOGNhODdmNGU5ODZhYzFhYjc5OGM3NmQ2M2FkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ0Y2FjYjM2NGI2NGRhYmMwOTE3NzE0YWJkZWY3Y2FiMDcxNDYyMWIyOTVhNmIwOGIwYzM4MzBmNDJlYmU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZmOTczZWQzOTEyZGY0NDliZDNjNDBjNDI5Y2NmOTk0ZmMxODY3MzU1N2Q0ZTViNDJmMjY5YjU5MWExZGIxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmNlYjc1NmM5ZmZiYWQ4NzdlMTI4YjdiY2M1N2ZiZjE5MjU3ZDM0NzdiZmIyNjAxZDYyNmRkOGRlMGRiZTRiMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bd231236a7b640e7aaa2b089de357669",
+      "statement": "Ante varios partidos con el mismo nombre normalizado, el resolver prefiere el del slug canónico y, en su defecto, el de menor `id`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/parties.py#L174-L180",
+          "version": "repo-lines-v1:sha256:4dfe9cc053babf095f52857327376442e5fbefa97e984318889c77e84292384d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTYxODM4ZTY2MTUwZWNmZmI4YjRhYThkZDE5ZWI4OTVjYzVlZTRiZmM3M2FhNjJiNDgyOTQ4ZTJiNjM4Mzg4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGZiOGZmZWMwOGNjNWVhNzRlNjA1MDcyNDdiMjQ3ODU3N2U4NmMwYzhiOGFkY2JiODcxY2U2ODQ5MWRjMzYxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA3YTBjMTMxMDc4M2RlODdlYjUwNTgzY2FlYTY5ZGI5MGYyM2VlYmU4YjkxMDRkY2Y5NzlhZjhmMzY2YmVhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmI5ZDc4YzRlMGViMmM5MmE2NjI0YTRjOWI4NmU4ODAyNTgyMzRhNTE1ZGE3YTI5Mjk4OGFmYzY3OGYwMDE0YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_306924dfc51245cd9386fde2b346e788",
+      "statement": "La resolución del slug libre usa la base, luego `base-<code>` y después sufijos numéricos, recortando la base para respetar el límite de 60 caracteres de `silver.party.slug`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/models.py#L176-L180",
+          "version": "repo-lines-v1:sha256:cb7aad5c517d01441f526dda5b9d72e59b87e07bdced7903403aadea188686fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTVmOTdlOTgyNDEyMmYyYjgzNDI0MDBmOTZkMzYyMWYwNTRjMDVmYWM0NzVjODNmODc4NTgyNzk1NWJmZTQ0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQyMzk4MzYyZTQ1YzI1MmNhOTAxZjdiNzg2NTY3YzI4MDJmNTQ5MzYxNTRjZjA5ODM3ZGI3MjVjMjRiOTMxNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTM3MDI5OGNiOTVmZTlhOWFmNGYyZjY2MmYxOGIwZTg1NTc3OWNiOGM0YzA5YmZjMGY4MTkwMjAyZmZjZjc2YiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/parties.py#L182-L199",
+          "version": "repo-lines-v1:sha256:a637a4601ad8ea2b6a680501b319e6b85377be5502986733b1679f9aeb5203e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzN2VhZWUwMDFhZTdmMzVlNzkyMDY0Mjk1NDBkYTFjNmQ2NmRiNTgwNjc2M2EzY2FlYzk4ZDI5ODM5YTNjYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlY2RjMjAxYzE0NTQzN2RmMDkwODBiNTg1MDAxZjA0N2RjNGRhZTNjZTVhODI3NGUzYjgyNWUzNjM3MGUxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwYzUxNjljZmE2Y2FhNGViMDA1MDBmODYyMzhjMmRlMTQ1ZGM0NzM3ZWZlNWFkNGFhMTRjMDkyYmVkMzk1OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ccc606d0335a4c6cb1cd4b3cf0342677",
+      "statement": "La carga de elecciones agrupa las candidaturas del 03 por cabecera nacional y resuelve una sola fila de partido por cabecera, mientras que la de sondeos resuelve cada clave de resultado del adaptador.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L202-L223",
+          "version": "repo-lines-v1:sha256:aac99444c22d8a2e78c74c4087c555f460e2bb961d86533efc378813db8fe52c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYzhhNzhkZjM4ZTFlMjMxYzc2NjEyN2NlYzcyNjdjYzRlZDY4YzRmMDhkNDY2NWJkOWIxYTRiOTE2ZmYzZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNzgyMmQwZjdiZDJkMDQ2ZDljZjQ2NWMzODdjMTcwYTk0YTViNTE1Mzc0ZTdjYjI4ODMzYTI4M2NmYzYxMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMjYyOTE5YjRmNGNlNDY3MTliNGFkZmY5ZTdmOGU1MDQ0OTc2MDQ4YWU4OWJkNzFlMTdlNWE5ODQ4YzY3MzIifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/loaders/silver.py#L178-L186",
+          "version": "repo-lines-v1:sha256:6d7d6c5e58d345d99b3d7f58313b6d70651d73907850516cf506f796292bb368:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTVkMmEwZjVjMTJkODRiYWQzNWRmZTczM2Y5M2MwZmIyNjIxYjc2MjcyOGExMWM0MDFkNTc5NmY2MjVhODFhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2MzcyYzM5M2VkZGExZDY3NWFmYjc5Y2U2ZTY3NTVjMTE1ZWQ0YWUwMjU2Njc2YjFmOWU3ODhlNWM4ZDg5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjU4ZDM1OTJiODlkZDg2MjMxMTc3NDBjMGVhZjJmOWEwNjExMDU5OWYyZDA4NThjOWI1MDdlOWU0ZDk1OGE5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZkMjM0YzY2N2YyMTBjNjg5YmYzMzk3MmNjYzM2MjQ0ODgxMzgzYjVhZWFjOTlhYjBkODNhZDc3MTdiZGYyMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_49c9d3b59ffb497fbcae76b835ece1a6",
+      "statement": "El adaptador de sondeos mapea una columna de partido a su slug de catálogo cuando la etiqueta está curada y conserva la etiqueta literal cuando no lo está.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L211-L231",
+          "version": "repo-lines-v1:sha256:96344b485b00eeae6a3fad5b7f5d89585e829b633b2877859126152c8527ee0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MWVlNzljMGViZmVkYjJhZjFmODk2NDQ3NTg1ZTVlZmY2MTYwNjVmNTk4MTJmMWQyNWI4ZjZhYTk5ZjM4NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZDIzM2Y2MWRjYjYwNjQ4ZDBlNWY1NzJlNDlkZWE3YzM5MGQ2YmZjNDI0ZDc0M2FiNDM4YWRhNzUyZjRhYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwYWIxODAzZWQ3OWM3MjJiMDdlZWQxNTE5OWM4N2UxNTQ1MTBjOTgxZDhkOWYzYTc1Yjk4ZGJlM2M0YTI0MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNGEzMWQyYTZhMzA4N2Y4MDFmYjI0MmM5NzRmMjdiMGZmMWRhZjdjYzA3YjA3NTgwMTQ0NTUyZWVmYjE3YmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e87e06596e646388b5fe463a270735d",
+      "statement": "El color curado de `silver.party` llega a la web como `party_color` en las vistas gold, y la portada usa un gris por defecto cuando es nulo.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/gold.py#L156-L165",
+          "version": "repo-lines-v1:sha256:eb4323493c310a124a3a4797f3bfec35958bcbd0aef361552329a72aae4ae6ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNTgzMGZmNmEzMTNmYjllYTYyMTA1ZjM0OWMxMTczMTUwNWM4YzM5NWQ4N2E3YTA5NWI5OThkZDc1ODZjZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MzFiOWJiYjA1YjExMWNhODQwYmY3OTI1MmViMTU5OTAyMDMyZTA1NTUzNWRhNDgyNGNmZDY5MGZmOTQ4ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExZjU0MmQ4MWVkMzkyZWMxZTRlYWNmZjIyNTU5ZDM4ODhjNTQ2MWQ2MjU3ZjA3NzZlZGEwNDUxMTViZWNiM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZDNhNzRhYzc1YWQyMTRiODQ4MDY5ZWE1MDEyZjg1MjhmNmE3NmFhYjM1MmJlZDJiM2RlNTJmZjU1NzM2YmUifQ"
+        },
+        {
+          "resource": "repo://web/app/page.tsx#L17-L17",
+          "version": "repo-lines-v1:sha256:0a994c7161fead171fab4fe43c8efe902d9b40c46c7e64813c4d2f1e95cd744e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGE5OTRjNzE2MWZlYWQxNzFmYWI0ZmU0M2M4ZWZlOTAyZDliNDBjNDZjN2U2NDgxM2M0ZDJmMWU5NWNkNzQ0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGE5OTRjNzE2MWZlYWQxNzFmYWI0ZmU0M2M4ZWZlOTAyZDliNDBjNDZjN2U2NDgxM2M0ZDJmMWU5NWNkNzQ0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI0N2Q5Njk0M2E4MDQ1NzRmNTNhN2I5ZGI2YWM1NTU2NDFjZTlkNWNmYzA1ZGRlNTY5ZTRlZjM4MzEwYTRkZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWFmN2U1NWU0NzY3ZmY3MmEyYjJlMzgyNWQ5ZWQ3YTQ0OTI4ZTVkZDJlY2NhZjkwY2FkNGQ4ODM5NzQxNTVkZSJ9"
+        },
+        {
+          "resource": "repo://web/app/page.tsx#L94-L101",
+          "version": "repo-lines-v1:sha256:cab9349810c4a4d65c6d9caabae4c88c9a20b7f7684ab65db678f4dbe12e3626:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdkNDJkYWQxMzBhMzM2YjY2MTljYzE0ZmRjNWM2MGUyMzBhOGRhMzVlNmJiMjcyOTU1ZjVjNTI3NTBlNDA4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM1MmZmOTgzNjE2OTQ1ZTA5YWI1MmM2ZGM1YmMzODU2ZmIyYTY5N2JlNWJjMDI4ZWI3MWYyYjNlMmVmYzM4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTVmNmI3NGJjZjU4OWM2NGQ3MzljMmE4Mzg4MGRlMGU1M2Q2MWUxN2Y5MTdmOWRkNzlkN2IxYTRkZDQ3Mjk0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTEyZDA5ZjA0ZGUxODZiZGI2MDNjYjhlYWJhZWQyNjIxNDEzNzQ2M2NlNzVkMWUyMWE4NTYwNjY5NjM0ODg5NyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

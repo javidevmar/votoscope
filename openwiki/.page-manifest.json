@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture/election-ingestion.md": {
+      "pageVersion": "sha256:26a2b1ec2a9b9f55b276626805b943a0d179fe9c24850b4e1bc36c9ce050f919",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/architecture/overview.md": {
+      "pageVersion": "sha256:3ec824233c035e75e3bdfb953b5bc76f1cf97f66162d128bbee77ee429b84721",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/architecture/party-identity.md": {
+      "pageVersion": "sha256:445b3a59b9c0b2c0491c4a7c2143e000d05c7aefed8a98ca55fef0eac942c460",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/architecture/poll-ingestion.md": {
+      "pageVersion": "sha256:99245f0832125001d5e54f0f86b60aa0e50186ee40ba883ecd5565fbfa970a90",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/data/gold-contract.md": {
+      "pageVersion": "sha256:451e5e188d503972b4068a0820c0a0b3e46694dcb51a9958b37c02e0f9f7f574",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/data/model.md": {
+      "pageVersion": "sha256:e0dba2bafca6414f43f7640e84b17056242a13c1c4f68d48c67bc07b7fb2f491",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/data/sources.md": {
+      "pageVersion": "sha256:1b51fca4afdf2bc1e2516a0265433fd8397904e31a301154af6e22ee6b8e530d",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/development/sdd-harness.md": {
+      "pageVersion": "sha256:fabd21dcc457ebdf28f65a195729cc6637336f50fa3962564daabaf893683cf4",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/operations/environment.md": {
+      "pageVersion": "sha256:bb96f641dff21ce4a86c1d4bf938bf7e3c6bde28432b4eb58e4e19e2eb300364",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/operations/quality-gates.md": {
+      "pageVersion": "sha256:fbf2a84790b1dc04994ffce51a465d341561851464935d5023f3440fa6ccad5b",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:6226639452417b992bd155f7fb2b97841f4c40d394b4b6d42582b345ab0f29ac",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    },
+    "/openwiki/web/read-path.md": {
+      "pageVersion": "sha256:7422e9ea212025e9440a06870b242b9e012b25468cce6b37938cbbcac9ec285e",
+      "completedBy": "opencode",
+      "completedRunId": "501c29b1-3340-4850-9866-c880458ddd14",
+      "gitHead": "6692f182220fa7c6f91fc5a89e34b7a6cf94253e",
+      "sourceFingerprint": "sha256:c5b470d688775e04fba359507be0d04bf8100b120667912b6dd737571e297ba7"
+    }
+  }
+}

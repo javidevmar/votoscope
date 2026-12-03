@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:26a2b1ec2a9b9f55b276626805b943a0d179fe9c24850b4e1bc36c9ce050f919",
+  "claims": [
+    {
+      "id": "claim_5d205dd97c664156ae914612845c88a4",
+      "statement": "`ingestor ingest` acepta un directorio con ficheros `.DAT` o una raíz con varios, y elige el adaptador por el código de proceso de los dos primeros caracteres del primer registro del fichero `02*.DAT`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/adapters/__init__.py#L27-L34",
+          "version": "repo-lines-v1:sha256:08b8041bdb3faf7b71800cd2ca522460ada0037ad152551441d462705426cab6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUxZTVkZDAyZWM2ODFmZjU5YTBjOGU3ODFiNjdkN2M3ZTI3OTdhODhkYWFlOWEwYjA5MjI5MTZhNzhlNWE2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTEwYTFiOWZhZmU4MTlhNGY4NzY5YjNlYjUwMmJkM2Y5ZDY3OTg2NTkxNTVlNTRmNjExZjY1YmU4YzE4Zjc1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDM5MmU1ZjZlZDM1YzliODczZDg5Njg5NTJhOGY1MTU2ZDhkNTkyYzE1NjA4MTEyOGUzYTdkOTBhYTE0NDJjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQyYjcwMzdlMDQ5ZmZmOWRjMWFkZjhhOTJhYTEzZTM2ZjAwNGM4NDA1MDUyMzU2ZGUyZTE0OTA1YWIwZWEzOSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/election.py#L44-L67",
+          "version": "repo-lines-v1:sha256:3377bbb2a193c9281908b69d14253719d7e3830ee5ef9002a4a2efeb2cecf865:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YTMxZmNkZmU1ZjM5M2I3ZmVlMGE2NDM5Y2Q3ZjYyODg4MTA2NDk5NzZjN2MzZjk5NGM4NTRkN2RiYzIwZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYmI3NWY2MzMyMjczMDY3ZGUwMzgwZTkwMmUwYTI5NGYzYjBlY2JkYTQ3MjkzNWM0OWM4Y2M2N2QwY2VhNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMmE1NGVmZDUzZWNkMmJmZjM4ODIxODA2NzY5ZGY4MDZlZmUyZTBlMjgwM2NkNDA4ZDM5ZjY2YjE5YzM3YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ZDA2M2I1OWM5NmU1YjY5YWFmMzE2MzkyNTQxZTg0YjMyNTlkZDYwMmM4ODE5MDY0ZThiOWQzYmI3YjA1YTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1aa58c09bad9439ca1a116a34f43c509",
+      "statement": "Antes de registrar nada, la ingesta exige que existan los ficheros obligatorios 02, 03, 09 y 10 (05 es opcional) y que todos estén dentro de `RAW_DIR`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/adapters/congreso.py#L30-L43",
+          "version": "repo-lines-v1:sha256:ff4760983f39947a79d32edfb0ea956d27fc9df038e09ce94e4e743cb7db76aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2MDEyNzk2MzRmYWQ0YjEwNjljN2Y0M2EyOGUyY2Q5ODQ1MzJjOThjZWZiMGExMTQ1ODczZDE4M2U2NmI2OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YjE4ZjJlMDBlYmJlNWIxNmM4Y2I0M2QxMmEzYzAxYTIwYjJiMzZjMTNiYjUyYjBmYmJmNzUwYTgzNWI4NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlMzlhNDVjMTkwODM4ZDQ1NjNiNzllNzczOTQ3NDg1ODNjYTA2YzE2MTQ1OWJjZGE2ZGU0NTFkMDU1YTlhMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4NWE4NDQ5MDdlNjkyNjFiZjBjYzhlYWE2ODBjZWY3M2M4MDJjYjlmNjYwMzIwNjdjYjM2N2ZhYmRjY2NmYTMifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/election.py#L78-L85",
+          "version": "repo-lines-v1:sha256:9a8ba9e6d6431a0e48387142ac41fc8412bc8ea089a029892364135701c2b617:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRhNjE1MDU3MzBjNmRhZjAwMjllY2VlMTgxNWY2ZDMzNmY1NjYxNzM1NDc3YjMzMzZhN2I1NzIyZDViNTFiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjUwOWE0OWIyMGFkOTYxNWZjZWFmNjA2NjllOWUwZmZiYzViMzkwOGY2ZjBmYTM0MWFhMDVkNGMwNjFmOWIxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQ3MmMxY2M4NDg5Zjc4ODQxM2E1ODI2YWI1MDAwMjMwMDM3ODRlNTRkYzk5OGM3YmI3NjA4NTQ4NDg3MmRhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjM1N2U5NjNlYmQ3NzhlNmQ0ZjRkNTNkZDQ2MTlmMzljOTc4ZmRlMGM1ZTNmMzE3YjVhNjM0N2JlMWNlMDNhMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_22083d2eee1d4cc5a72d844df6c8c2c5",
+      "statement": "Cada fichero nuevo se registra en `bronze.ingestion` por sha256 con estado `registered`; si todos los ficheros de la elección ya están `processed`, el directorio se salta salvo `--force`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/bronze.py#L45-L70",
+          "version": "repo-lines-v1:sha256:703027a48f9c461b74ca46f7d031a1edaeace2b26a11ecaea188ff604e3d1fda:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiZWU2YmIyNDI5NTk5MzEyMDcxYjU2MmFkZWRlYTlmZmJmZjQ1ZjljZGY2OWE3ZjA1NjkwZWQzYTFkMDhmMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWViM2UwM2JlMGVlZDQ4ZDAzZTdmYTc3MjZkMjY1ODc0MDRjMGFlY2VmMGU4NTE3MDYzM2VkOTBkMTE0NDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYmQwMDkzMTRiYzI3MDg0MTY3MzRhMDJhZTVmZjM5YTFlNDhhMDUwYmU5MWY0M2IyZmFhOTIwMDJjNjJiZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/election.py#L99-L118",
+          "version": "repo-lines-v1:sha256:26a2da63b0ab1cd653046fef6c894369a612181a220e047dbf400f6c9d383904:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YWFmNDY1OTJkNmQwYmE2MDQ1NDg2YmMwOGY0MGQyNWI4MzExZDZiMjk5MmMzZTE0NzljNTIwZjVlOTAyZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0M2JkZTVkYTRjM2FkZTFlNDg0YmY4MDhhZGE2MjcyMzRlNWM3OGYxMGI1NjMzOWI5NDY4NDRlNzNiMmQ2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYmFmNjM1NzNmN2JhZmQ0YWQ1ZDU0ZWI4YjQ1ODBkZjQyZDk5YWI5MGE4ZTY1M2E3YTg5OGJmNGNlODdlNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1YzE5YTc3YTY4MWFlMmFmZDkyYzM4MzBlNGRmMzhlNDMwYjM0ZmQwZmFkMjdjNjJlODFiMWNjYzFiNzcxYTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51875131331649c7b5d7c117d31c6e4b",
+      "statement": "Una recarga borra los hechos (`vote`, `turnout`) y las candidaturas (`party_election`) de la elección y los vuelve a cargar en una sola transacción; si falla, los ficheros se marcan `failed`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/election.py#L120-L132",
+          "version": "repo-lines-v1:sha256:94559fd7f4b6ed71d2815b7f0d2b9d7f7ed212fe4c3d18b4232f94d6df69531f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTVjNjZlMTdiMTQ1Mzk3ODM0YjhjODU0ZGM0MTkzZTIxMjUxODBhODk5NmExNGMzMTg4MzMyNmIyZWZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYjUzYjBhMTIyYmQ1YmRmNWI2ZDk5MGRhYWYwZWFmMzAxZTJjMmY4ZDQyZTBhM2VlNzIyYzM0YjYwMGE5MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwZDA1MzZkM2RlMTkyZmQwYmE5NzM1ZGU4ZDc2NzYwNDcxNGZjMmIxMTdiN2VjOTE5MDcxZTBiNjFjZTYyZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4OGI1N2QzM2JkNTc5ZWYzMmI2ZjZlNGFjMTJjZWVkNTRkYzUxMDYwMWY3ZDBlMzU3NTU4YWQwNDEzNGUwMTAifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L191-L199",
+          "version": "repo-lines-v1:sha256:3411e8bffc244b64a335504d5cabbea97fd07212532142398e64dc88a90669d9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmIyZjc1MGE0MTIyYmI3M2Q1OGViODhhYWI2MTA2MGU4NGUzNThlMGQ3Y2QzZmY4NmFiY2EwOTg3MmE4ZDhkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ5N2ViMzk1ODk3ZDY2NTVkODExNjg5OTc3MzBjYTk2ZGJhNGEzNTczZGVmOTE5ODRhYzQyYTZjZDgzNWMyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzUxN2EzYTVkZTA3NDAzNmQyZDllZTAwMzQ2YjllMmEyMTE4MjAyYWY2M2FlNTZiNmFkNTJlYmMxNGJjZDM0YSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L50-L70",
+          "version": "repo-lines-v1:sha256:48231c4745c2703e33bfc3cb7bfd16ca4482511d75aaaaa63fd59de494457dad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3Njk2OWMwOTQ3ZjI1ZjAzZTUzNGJlODM4NTFjMjRjNWVjZGFkZmMzZTA4MTAzZTk2YTU2MWE3YmEzMTRkMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMWJjNTY0Zjg2NGVjYjUyYjYzMGQwNjhkOTQ5MTViNzdiMDM3NDY3OGE4ODM1NmY3ZjBkNmU0NTBhZmFjN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2ZWQzNzM5ZTIzMWQ0N2M2NWNiMzUwODY0ZWVhMzVlYzU2OThiN2JmNGM2NWQ5Zjk0NTFjNzE0NzQ5NzQ3NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4OTA3Mzg2NTc0MjE0ZDZhMzNlNzBiYjZlYjM2OWFjODBiNzhkYzk4YmE2ODQ0YmFjN2I5NjUwYTFhYjY0M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8014453844a8463d8b0817152a501c6d",
+      "statement": "Los parsers leen registros de longitud fija en latin-1 y reparten el trabajo por fichero: 02 identificación, 03 candidaturas con cabecera nacional, 09 participación por mesa y 10 votos por candidatura y mesa.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/common.py#L10-L18",
+          "version": "repo-lines-v1:sha256:e936acc9b78d4e95d5a5924c5db45e25883183573612ca63c129d2a119869beb:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY5MDdiYjIzNGNkZGJhNzY4ZjUyYmNkNGMyZmMxMzFhY2U2YThhNDE4ZWIxMmExMWUxOGUwNGQ5ZjkzNzMyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcyMzY1MzU1NGFmNzFkOTM4ZTdmNDJhYzQ5NTZhMzE1NGI2ODRmYjNmYWE4MTc5YzI3OTMwYmIwNmJkMmRhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTkxYmYzZDk2ZjFiMTE5Njg4ZGVlYTlhMDA0YjJiM2ZlYmIxODBiYjhmYjIzNDQ2MjU2MTRhZGM4NTk1NjNhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTMxMGQ2NDczMzMyMWViNjYyNDg4ZWEyZjI2MDdiMGEyZDU2MDQ4MDUwYmZkNjU2MmMzMjNkYWM3YzkzM2FlNiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/file03.py#L24-L35",
+          "version": "repo-lines-v1:sha256:6440ccbc776f66d8760ba608f53b7463a77da7ea993c794a9956e227fc4452e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNTQzODU5Y2IwN2ZkYjc5NDkwMTY3MGI1YWIzNDQ2YjQwODc2MGQyNDI2ODVmZDZhMzEyN2ZhZWY5YWYxNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmZTdkN2ZhZDE1OGRmOGM1YzI5NGUzNWRhMzY4NmJlMzMwMzM1YzRkMmVjYmQ2ODc2ODdhOGYwNWJkNzEzYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhOGVkMjUwMzkxYmQ2MjU3OGNkODVmZjE3MDc1ODhjYTE1OTc1MDdkZjNjNmY3MjhhZTM0NTZhYzk2OTBiYjcifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/file09.py#L24-L32",
+          "version": "repo-lines-v1:sha256:550ce6c44f8b3829b7ea9b27dae4c60da062efc4cc1841dcde6c205d94f6e2e5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZhNmUyYWNmZTE2MmE1NTVhMzkwMmU5MTUxMzkzOTE0M2NiYzg5MDY0MDhlN2M4MjM2ODY1ZmU0ZmRiZjM3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJhZWYxNmJjY2I3ODMwY2ZhYTdkNWI3YmQ3Y2UyN2FhZjA2YjA2YTU5MTRkYmQwODQyMjFlNGU5ZmZiOWFkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2VhNGM2MjBhMTM2OTNlZWIyMTFiOTY5MDgzMzc1OWQ2YjQ4ODI0Y2EzZDVmOGQ0YWQyZWNlZjk4YTU4ZTdmNiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/parsers/file10.py#L23-L29",
+          "version": "repo-lines-v1:sha256:9b18c1f4e70d67b73005f1b08584390b906060268cb5fff4f33d856789c5c15d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY2Nzc3ZTZkNTVjNTliOTNhN2JkNzdlYTIzYzRhODkzZmNiNWQ1YTQ2ODI4NGMzMTI3ODdkZjZlZmE5OWFhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk2ZWFjODFjNWIzYWExMmQwOWQ4ODhiYmE3ZjEyODBjMzdmMGZmYjJjOWMxZjIyMjc0ZGZkYmQxZjU5ZDQwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmYyZGMyMmYwZmI2ODA4Njg3ZDU3YjRmYjVlMjEwNzgzZWEyYWY3NjVmZjk0YmQzNmY1ZjE2N2I3NjYxZjQ0YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_527cb6d627b24f6cacfba83d36e8124a",
+      "statement": "La carga falla si el 10 usa candidaturas ausentes del 03 o mesas ausentes del 09, y si la suma de votos del 10 no coincide con los votos a candidaturas del 09 por mesa; en los años de `RELAXED_STATION_TOTALS` esa última discrepancia solo genera un warning.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/adapters/congreso.py#L16-L20",
+          "version": "repo-lines-v1:sha256:45f266db338a178e95f952e936ba6147cc9e8d07864d1d839f65ee6de36a24c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkNDhjZGVkNTliNDI3ZWZkOWEwZmU1YmYyMTBiNjhmN2RiNTcyZDQyYWJhZjkwNDUwZTcxMTZmYWNlNDBjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQzNDQ3NDk5YTQ4MWJiNmU3NWVkMDFlZDlhZjdlNGJjN2M4YzJlZWVmYjQ5YWU5ZDZiNmY1NWZiYjc1YTY5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVjMWM0NjJlMmEzOWQ3NDc1OWY1ZTFiMTI2Zjc2ODNhMmI3MzAxMThlMThmNTEyMmIwOGNlZGVlYjY1MGUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNiYjVhZGMzYjFhMmRjOTYxMjFjZmE5NDFjYjA2ZTI3MjcxODk0NWVmZTYwMjhjMTIzN2RkZTRlYzZhMzMwZSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L140-L168",
+          "version": "repo-lines-v1:sha256:a1134c1df43ef75beef825b26cb388d75f17140622ef28943ed5c21a56cb4aa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YmI0YTI3YWJmODRlNTg2NDcxZjIxMmRkMDJiNWRmNDQ0MmNmNTk3NDk3NzVhYzIxNzE2YTE3OGUzMjRmMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYzZhZmI2NTkyYjgxNjFjOTFhZGVkOGM4NDMyMjc1MjJmNDVjMGMzZTkxYWQ4MDdjMWVjNDU0ZjdjMGI3MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlODQ1NGE0YzQ1YmNkM2VkYjQ0ZmFhNGZhZjZlNTBlYTVjYTUyNTYxODBkZDExYTc2NzNkODJlYjJhMzUwNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhMDVhY2M2MjExNzYwY2IxMTliMTlkYTVjN2M3MmRlZTA3MWZlMjZlN2VjMjhmZGE5MGFiOTQyOWY4N2NlOWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee8ca868d0cc488fa5e70d4983795852",
+      "statement": "Los municipios que faltan en el gazetteer se crean durante la ingesta con el nombre del fichero 05 de la elección o sin nombre, y los códigos de municipio 999 se crean como pseudo-municipio CERA.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L226-L263",
+          "version": "repo-lines-v1:sha256:7b45a4964d372b3b55b69a35b3182495ec899d658b0a48dfddd9f53723573035:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkM2ZiYzFkMjE0ZDQ1NjE2NzU2ODI4MzRkZTQ1MWRiZmI2NTI4ZTZiNmJlODNmYzM5NTY2OGU2ZmJjNTM1NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMDljODAxNTI4Mjc5MTU2NDExNzZmNGU4OTdiN2Y0OWM3NTc2MzNmYTE2ODMyNjhkYTE1Y2MxZDdkMzAzZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNWExYWRkMTY5YzMxZDBlZDU1ZTY4MzlmNzgxZjFlYzhiOGRjOTI2Yzk4MmRjMWY0MmEzZmIxZGE2MmY1YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzMTNlNTU2MWU1ZTI4MjliZDc3YTYyM2I3YzEzZGM1MGFiMGI4ZWJlMjhlNDQ0ZDdhMDA5M2QyNWU1NWY0ZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2a2cb59454d45bda4460d026f68e5c7",
+      "statement": "Las mesas se reutilizan entre elecciones mediante la clave natural `(municipio, distrito, sección, código)`; los votos se insertan en lotes de 20 000 filas y las filas con cero votos no generan hecho.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L126-L139",
+          "version": "repo-lines-v1:sha256:eaaab4df8ff9cbf91c7f3945f30627fb1c24101da38f2940b23883c8cf431f54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMjhlN2MyODU5NDIxMGQyZDhlNWFkNDc5ZGNjZmQ4YmM5MDAyZWE0ODdiMmM4NDQ4ZjczNzUxNTBlZWUxMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5YzNjYmQ1ZGFiZDBlMjkwOTQ5MWU2MGI5ZmFhOWRiMGU3MzIyMmMwMzBjOTBkMzcxNmVkMzgxZGIzNjAxZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkOTU0OTJmNmJlMDc3MmIwZDhlYTg3NmUwODU0OTA4ZDlhNTU4NzdkZWRjYjYwYjc5ZDM0ZDIxODU4NGFiNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MmQ5NzM3MWE2NmE3MzBlNzljOTk0N2NmNTFkNTJlY2NhZGNmZjRiMTY2ZDNmYjU1OWZlYTJlNmY1NDJiMDkifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L276-L312",
+          "version": "repo-lines-v1:sha256:1a0bccae338dc06fec932b8e63e77d13c619a21a2545f7e6dacccc86283dca4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMmYxNDUyMzlkMzM2YWQ1NDI5Yjk4YTZkNWRlYmQ3ZmRkMGNmMTBkMjU4ZDYzY2ZjMzhhMjkwNmVhMzBmZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZjA4NzYxZmZhNmVkNGFjNTA0NzRjOWNmZWEzNDliOTExYWIxNWFkMDU3Y2IzMTA4N2RkYWZiZDIyNjlkMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MTNmOWZkMWMzZWY3YjQzYWE4ZWMxNzAxNWRhZmY3MWEzODUxZTMyZTUyOGI4YWEyMDlmNjY0ZTUwMjdlNzQifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/loaders/silver.py#L41-L41",
+          "version": "repo-lines-v1:sha256:3b97ffeb44dd4e0d18fd94dce4f7e1c039f761580be9aac56bf53d39d6f0b188:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I5N2ZmZWI0NGRkNGUwZDE4ZmQ5NGRjZTRmN2UxYzAzOWY3NjE1ODBiZTlhYWM1NmJmNTNkMzlkNmYwYjE4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I5N2ZmZWI0NGRkNGUwZDE4ZmQ5NGRjZTRmN2UxYzAzOWY3NjE1ODBiZTlhYWM1NmJmNTNkMzlkNmYwYjE4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVjMWM0NjJlMmEzOWQ3NDc1OWY1ZTFiMTI2Zjc2ODNhMmI3MzAxMThlMThmNTEyMmIwOGNlZGVlYjY1MGUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Q5ZmYwNDM5ZTM1YjkxNmVlOGY4NDhkYzY0ZjI4NThkZTI0YTY3MmQ4NTA0N2YxYTdmZjgyYWRjYzY0ZTZkNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8758b6de51c4129baf5664b87290dc6",
+      "statement": "El comando `ingest` refresca las vistas materializadas de gold una sola vez al final, y solo si al menos una elección quedó `processed`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/commands/elections.py#L42-L48",
+          "version": "repo-lines-v1:sha256:600ee7625f4a377e20b987da204e24d01f093b6e5935c08d826c8b3ae80dec1f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY2OWU1NWQzOWMxYzM2ODM2NzdiODE0Nzc1MDc0NDFjZWI3YTFmYzViYWNkZGFkZjdkYzM5Y2E4ZjZkZWFiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjgxNjE2NmU0M2MxODY4MmQ1Y2NlNWRhOGY5MDllMzkyZGE2ZGNlY2RiNzBmNTcwZjY5YzkyY2UxZjBhMjcxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGUwZDIxNTc1ZjhjMTU5ZjQyY2NlZWE2YzQ2YWEwZmI1YTQ5MGFmOWFhOTRhY2Y0ODJjZjQ5ODExNTFjYmM3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGZiN2NhMTRlYjFiODZlMGMyNjhkY2UwZWU4YzhlYjlmMmZhOGZiMTVlNTI4NmM4OGUyZDU5YzFjYjM3YjhjNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5370ad4a2a784f799192655546d7ee4a",
+      "statement": "El adaptador de Congreso normaliza los códigos `9xxxxx` del 10 de 2015 a `0xxxxx` cuando existen en el 03, y descarta las filas agregadas de provincia 99 porque son totales CERA, no hechos de mesa.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/elections/adapters/congreso.py#L45-L58",
+          "version": "repo-lines-v1:sha256:d0f548abe28c0fc6c211509df8010328819b8dd1a460344470a612d8bbb96aaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MzlmZDEzYzE1Mjc4ZTNlZjYzM2QzMDFmYTRhZWI2NzljZWQ4N2IxMzI2ZmMwNzcyY2ZlNjgyZjljMDg3ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZDAxNGU5ZDhkY2NlYTEwNDY3MDIzM2VmNWMwNTc4NjJkNzE1YjkwMDExMWM3M2I2MWVhMDBkYmRmYjU3MGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MDU2ZWY2MmIwODVmZGViNzJmNTJlZTdiYzRkYjFlZmZhODJhNjI0OTA5MzA3YmQzOTFmNGUxYzMwN2IyMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiMDJjOGNjZWVjNTAxMWEwYjhiNjJhNGZhNzRhYTQwMzRlZWE1ZDJmNjE3NDc1MTYyZDQzNDIwYmI0ZWE0YWIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

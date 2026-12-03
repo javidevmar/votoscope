@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:fbf2a84790b1dc04994ffce51a465d341561851464935d5023f3440fa6ccad5b",
+  "claims": [
+    {
+      "id": "claim_58395edd646c4f94825f2e824f93cdb4",
+      "statement": "Los tests del ingestador usan PostgreSQL real mediante `schema_translate_map`, que redirige `bronze`, `silver` y `gold` a esquemas de test desechables; si no hay base accesible, se saltan.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/tests/conftest.py#L1-L8",
+          "version": "repo-lines-v1:sha256:ea721b50866fad0a3a427d2e7213652ea0a62ddcec4d5988081bc2cb02085ce6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgwODczZTIxZGM3ZDcyMGM3MzNiODZiYmY1MjBmMzI4ZDE4ODMwNzQ1OWUzZmI4NTFmMzEwMmIxZmUxNWRmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        },
+        {
+          "resource": "repo://ingestor/tests/conftest.py#L21-L34",
+          "version": "repo-lines-v1:sha256:1e68b851175db55bbcc6f1e4a24e45a144c1a4b9be26ed5e531d87b75c0faa67:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZDgyYjc0ZWFmZWM4OTljNGNjNGFiMjg1MWZkNWEzYjllN2Q3NWFkZDNlYWY4MzZhMzFhZDQ4ZDFlNjRiZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2OTJiNTU2ZTQzNzc2YjgxNDI1MDVhODViZmNjMmZmZDFhZGIyYTBhOTMwNjZmZThmZWZkMzlmNzQ5ZmM4MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMWJkMWZmYjdjZGI1YWU1YjhiMTYyNGI5OTI3MGFmOGNiMDk0MWUwM2ZkMjA4NjMxZjc3NmM1ZmY3YWIxNmIifQ"
+        },
+        {
+          "resource": "repo://ingestor/tests/conftest.py#L42-L58",
+          "version": "repo-lines-v1:sha256:66baf78f2765e4f761180128db6cd86ff290667ada1a784d120e3a17b283b480:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMDM2NWQxNGM3ZGFiM2Q2NWIyMGVlYjNhZmU3ZTVkNGUzMGU4Zjc5OGU3OWFkMDZlNTk0MjI4Nzc0YTc0ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNWI1NjBiZWU3Mzk4NjY3Nzc2YWQ5MzhkNzkyMWY0MDRhYmUwYjljOWUzMzczMTdiZWQ5NTJiODk1MmFiOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3OWNmOGJhMDZiZjdhMmZkOGUyMWNhNzY3OWMwYWZlZTMwY2M3NDZhNGNkMWY0YjJmZGY5ZTdhMzc3Nzk5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlZjA0YjY5MWUwOWUxMGNmZmU1NzAwNDk3OTU3MWUwNjhmYzg0ZjY0MjhiZTg5Y2U5YmI5ZmE3NTBiNWIyZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85352c6f61434fcfb2b3d4f6fe66f083",
+      "statement": "El fixture crea las tablas base con `create_all` pero las relaciones `gold` se crean ejecutando el mismo `matview_ddl`, `index_ddl` y `view_ddl` que la migración, y los esquemas de test se borran al terminar.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/tests/conftest.py#L59-L74",
+          "version": "repo-lines-v1:sha256:fdcb7b43d5e575a97a51ae6d84c442c966107e60ef302f2544134bbc1ee895de:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OThlN2Y4NzZjNzA0ODVkMTRmY2U5NGUzMGIzMDUzYTE4NmNiNzlkYzIwMGI5MTcxMWUyN2M5MjE0MDk2ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NmEzNDhhOTcxYjdmY2QzNjgzYjc2NGM4ZDc3ZmYyZjk4MTEyZjlmYTIyMmU2MTI4MDgzMDI5YjgzYTgzMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MDYwZjdkNzdhYTcwZmE1N2FmNDljNWFmY2Y2ODI0YTY3ZjU1NWNlMjc1Njc4ZTQ4YzA1NjA0MmNjYmI2ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzYmY2ODkxZWQxODZjN2ExOTk5MWM0NzlmYWFmZjgzNDNkNmRiNmM4MzcxNmE2MGY0YzZhOTY0YmJlYmI5MDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_706e216d9a90491fbb7bdb5f11acf296",
+      "statement": "`test_gold.py` comprueba tipos y columnas contra `models.py`, grano y niveles, derivación de votantes, índices, refresco normal y concurrente, el rendimiento del contrato y el DDL que ejecuta la migración.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/tests/test_gold.py#L1180-L1200",
+          "version": "repo-lines-v1:sha256:885aa8939727ee15321e21144adb1a41c5753c1ae961643a5c470f5758359e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MTgwNWU4YjdhNzhkNmRkMDdlYTM0MjQ2ZTlmOTU2Mzk3M2M3MTZiY2RmNzE2NWY3NWUwMjY0Y2ZiOGVjM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNDE0NDMxY2UzMDQwOWExMDczZmU5MjVlNDZjZDJlMWY1N2FlMTAyNGU2ODU5YjAyMzNiZmQ3NWE1NGI3OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhMjQwZDc1NzUwNWIyNzUyYTBkMjE1ZWQ2NmY1NjAyNjUzMmU0NzJjNTQ3YTBiYmI3ZmIzMGJmMDlkMGQ5MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwZjY4YTAwYmJiM2QxN2FkYjQyYTQ1YzcwNmEzODg3Y2Q2MWJlNTcyZjE3MDY3NzY3ODI4NmE3YzVjOTIzNjkifQ"
+        },
+        {
+          "resource": "repo://ingestor/tests/test_gold.py#L1546-L1560",
+          "version": "repo-lines-v1:sha256:443784f5865a8b2881f7eaed31f42f8cae8f742aaa9caa1d7db99e0839063f06:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NjNhODgyYzA3MjVmZDkyZmNlYTcxZmY3NTE5NGEyM2JmYjE4YzIyNTU1MTNhNjZlMjIzYTRkM2JlMzViMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMWNmOGNkMTlmMjQ0NmIxZDQ0ZjZiZTk5MDQ0MmQ3OGQzNWRhODdmYmFhODZlNTA4NWZhOTk2N2I1MWU1MmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YjY5OGIzMDQ0Yjk2OTdiN2YyYzc5ZDhiYjExYzc3YjExZTVkYWVhZDI4MGNkNzEzNjhjOWZhZWUxMzNmNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliYjg2ZjNjM2RkYTFhM2RlODM4Y2NjMzE4ZGQ5MjMzMDhiMzFmZTA4YjQ4Njg0MmUwYTY4MzQwNGZmNWFkMTAifQ"
+        },
+        {
+          "resource": "repo://ingestor/tests/test_gold.py#L679-L700",
+          "version": "repo-lines-v1:sha256:e8acc32ccb814e5407d04b9ba735dd39f04e8efd300145c1031e5b6aac04ee66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZDZlOGJjMzBmM2Q4MWJlNzMyZWJiYjFhNTE1Njc5M2FhNWE4NDQ4Nzk1NzZkMTVhN2FlMzU0NDYyZmUxNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4OTczYWI1ZjliMzYxZjQ1ZmYzOTg0ZjI4YmU2YjQwZWUxYjk1Nzg0M2FlZDgxNzVjNTQyMTBiZmVhZGFlZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMzM4ZGM2MDdmMTJhZTQ5YmEyMTJhMDUwZGZmODZjMzUwOTk1MmViOTFiOGE0ODBjNjMyYTI3ZmI1YWI4ZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c636fc323974b9fa6cd1c3718ff2e24",
+      "statement": "La suite trata la documentación como contrato: hay tests que leen `docs/db/gold.md`, el ERD y los documentos de entorno y fallan si falta una vista, una pantalla o una sección esperada.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/tests/test_close_minor.py#L1-L30",
+          "version": "repo-lines-v1:sha256:a8f1c3f2891278a4054b03a856db107fbfee6ce6112b304b079400643f37b5b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYjZlNjRlZTc1YjI1N2RhNGYyNjhhZTJiMTVmNjJhM2NhMjE4ZDFmZGZhMTdlZTQwMWI1MzUwN2U2MDI4ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMjM2MmY3ZTNlMzc0MDg0MjdmYTBiYzQ1MmQ5NDIyY2QwNGI3Yjk3MWRjYzk2YzY4Y2Q3OWE5MzY1NTE0ODEifQ"
+        },
+        {
+          "resource": "repo://ingestor/tests/test_gold.py#L1899-L1930",
+          "version": "repo-lines-v1:sha256:9b32faa8cd739174e9ea68e11c23ecd7a0f9ce72188222f8f137a87490cc200c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MjA4MjE4MzQzOGQ5OTYxY2NlNmFkNzhjNDU3NDY3NzdhYmQxNGY0NDEzNWM4Y2EwOTVlNDNhZTA3ZjY1YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZjY5YTgzMmFhOWQyOGUzMjJlNWM0YTBmMDNhNTIyMmU5NGJkNmY4ODMxMjAwN2JjNTRlMzg5MmQ3YjVlNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2OGRhNzE5ZjkxZGY2MjUyMmQ4ZWI0N2NlZGY4ZjE4MWFhYWQ5NDM4ZGU0YWI5ZGM2YzRmNDY0OGY0ZDk4YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkMDhkM2I4ZDUxNzE3YjAxMThlNTI3ODRmOTI4ODA0MWJlMDlkMzFiMzJmNTJhOWViYjJhZWMyYTQ3NDBhM2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6372107401c4d99bc01313891b27b6d",
+      "statement": "`test_web_role.py` verifica que la migración no contiene credenciales, que el rol es `LOGIN` sin atributos de administración y que no puede leer `silver`/`bronze` ni escribir o crear en `gold`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/tests/test_web_role.py#L1-L20",
+          "version": "repo-lines-v1:sha256:7857e78d3218360c13082e84d7d634ad86fbf167db20940a0577c64b8125bff8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmOTQzZWI2ZTQyYThmMGEwMjY3NWU0NTAzZDMwMDQ2YzExOWQwODA5NWE1ZTJlYzdiYzAyZjUyZTY3MjJhNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNzdlNDQ5ZWIyOGI4Yjc0YjIzZDNkODhlMzc2ODAzZmEwN2I3Zjk5NWRkMDlmMmYxMzk5YWMwNjE0ODZkMjgifQ"
+        },
+        {
+          "resource": "repo://ingestor/tests/test_web_role.py#L153-L180",
+          "version": "repo-lines-v1:sha256:65949ce9ecc057c4980bcc83404767278ddc901f7fe9c4c3004986a201e170c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3Y2Y2MDU0ODU3OGZmM2Q1NDQ2OGEwMDRlYTcwMzA3ZWExZmU4MTVhZDM1OTY5YjIyYTM0YmQ5NTU5ZGI1ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzEwZGRlNDI0NTIyODhjNDcwNGI4ZmY4NWI2NzQ2MjZkZGJjNmUyMmU1ZDgzNWY0NTgzOTRlOWQ5NDQzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3Yzk5NjlkN2M3MzlmYTBiNWU2NmU2N2Y0NTA4NGVlMGM2NTNjOThkMDNhMzgxOWU4YzA1ZGYyMjUzYjM4OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllNTczY2ViM2E3OTgwOTk1NjYyNjVhNTVmOTdmNjBhZTU1NDhhOWUzNTViNjBhYjJiOTMwYWQ4YjRlYzY1ZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d8ba60ec58c49dca41d5d58948404a4",
+      "statement": "La captura de sondeos se prueba con un `opener` inyectable y hay tests que garantizan que no se llama al `urlopen` real y que el módulo solo usa la biblioteca estándar.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/tests/test_polls_fetch.py#L262-L280",
+          "version": "repo-lines-v1:sha256:4fc14eba12d1796695a27934caa509bf7c3e4292d7d11ca3b0bb9be657629d1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYTNlZDYzOGE2ODMxNjI5OGUwNjVlYmVjZmVjZDQwNTY3YWEyMDhiZTUwYTBkYWY3ZGE0OGM5NTUwNWU5OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhY2E0ZTFmOWI4ZjM0MzQzMmFjZWEzY2RiOTNmMGYyNDVkYzk0NjkxMzk3ZmM4ZjBlODU2MTQ2YzM1MmEzMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZjdlMDBkMmYzMTk1NTkzMmYwMWI3MzI0NDY0NDZhODc4MjQ5NzAwMjA4NzM5MTMzMjJiYjYwYzg5N2JlMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwYzFjMzQ1YTU3YWZiZGZkYjYxZWI0NTUzODEzYzg5ODAwMzQ1MmQ0ZWNmMmZjMWUxOTVmYThmMTAwNzcxYmMifQ"
+        },
+        {
+          "resource": "repo://ingestor/tests/test_polls_fetch.py#L272-L285",
+          "version": "repo-lines-v1:sha256:5c2551e958cb61cd247d1179c699a1691ec3203f8ffe1bce98152268ecb3f02b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZGQ3NTE1MmI3MzAzYWQ0NzQwMTRmNzM5NDExOTJjMzQ2ZWUyYTJmNDQ2ZWEyODkxNWEyYzcyNDk0M2Q5ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1ZTllNzZiZDcwOWIwYzQzMTFlODY0MmIzZWUyNGFmMzNlYzk1MGVhMzU1ZGYyZGI1YmI1MjliZWFlN2I5MjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2YTEwZDEyYTJjMTM2OWE4ZjE4OTMxYmM0ZDcwOTdkYzUyNTBjYzIzNDY5YWUwZGMwNTc1NmE1ZmRiOWQ1NGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d99277d854e42248a09bb7758d214f0",
+      "statement": "Los tests de la web son herméticos para estructura, BFF, contrato SQL y logging, y hay un test live de `gold` que se salta sin `DATABASE_URL` o si Postgres no responde.",
+      "evidence": [
+        {
+          "resource": "repo://web/tests/gold_live.test.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:802f83fdf096e0afb94a9ecf7afdfa3e3c9b47fd0c94a11196ef48a26b2bd4f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YzdjY2UwYTcwYjM0ZWZhM2FlMzgwZWExMjA2ZTRmZjAwMzNmZjJmNzZlN2M2ZGZlNGNlM2Y3ZGNkMDg2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNWUzYmZhMjNkNDdkODExOTVjMTIxMGIyZDFhNDBmNGEyMmU0MDY2NTc5YTczZmYwYzNmMmZhYTZjMjExZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzNWY3YTdiMGE5N2M4ZjQ3MmNmZWEwMzkwNjczMzcwYmNhYTFlZDU3OTM4NzVjYmFlN2NiZWQ3NWM0MjQ2NWMifQ"
+        },
+        {
+          "resource": "repo://web/tests/structure.test.ts#L102-L122",
+          "version": "repo-lines-v1:sha256:0041009761c5feebbc8b6dc6b5600142093fbd3c46d7e03a586466dcb26b17a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZWJlYThkOWEzODU5NmQyODUxN2ZjODI1YzZlYzU5OGQwZTY2N2EwNDkzOGRmMzU2NTYyZjNmODI0YzZlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxOTcwMGZjNmU4ZjZlNTgzNzM5ZTY0NGVlYzk3NTQ4NTgwZDUwNDU4YWExMTZiZjYwYmM1NTFmNTliMjEwMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NGVjNjc1YzJhYjg1NWFiYjk2N2U1MTUwMGEwNjM1ZTM4NzFmZmYyYjQxNTBiY2FhZjkyNjEwYmQ4MGE3YTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af5596114d45465c9370711fce37c5b7",
+      "statement": "El contrato SQL de la web se valida de forma estática: cada entrada de `GOLD_SQL` debe ser un único `SELECT` de lectura sobre relaciones del documento de contrato y no puede tocar `silver` o `bronze`.",
+      "evidence": [
+        {
+          "resource": "repo://web/tests/gold_contract.test.ts#L26-L58",
+          "version": "repo-lines-v1:sha256:5118a1550ccc19a99143d47579bba52ad339fb0d84c416cc3b0ab6c0ea50dd5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MTU5NjJiYTVmMTExZmZlNTE4ZWY5OTJiOGU3MTc3ZWYxMjI4NWYwYTBiMGQ3ODBlZTA1OTExNTYzMjQ2NTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMTMyNzM3NTZlMDdlZWY1MzJmNzUxZmQzMzk3MmQ2OTgzY2JiMTRiNzc5OGI3N2M3YjVjZGQyNWJhYzFlZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ZTA1ZWNiMjA0MGU1YTUyMzM0YjVlNzI2Y2Q5NWE4OWE3YmVlZmJmYmMzOWUxNGQzOWYzN2NiMjkyYjBiNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcb81803894f40a38f38343e356485fe",
+      "statement": "`alembic check` es la comprobación de drift y se ejecuta tras `alembic upgrade head`; junto con ruff y pytest forma el gate obligatorio de `init.sh` y del CI del ingestador.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ingestor.yml#L28-L43",
+          "version": "repo-lines-v1:sha256:18b1880488aa35d548cadd0f079f027cf13831463a97acfcf007d4b7cf0bbca7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZjJhYmI3ZTI1MjE1MThmZGJmZTY3OGMxZmQ1YWE3NzY3MjQ2YmE3NTc3YjlhOWVkNTRlNGUyMmVkODcyZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNDQ0YjY5YzllYzhhN2NlYzQ1NjFkZWNkNDBmYjZkY2M4MWUxYjkxMjYwM2QwMzNlZjZmNjJlYzAyODFiZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhYmEyMmQ0Mzk3YTAzM2Y2MGVmYjlmMTRjZDgxODk3YmM1MTk2Mjg2N2Y5YjczODI5YWZjNzNkZmQ5ZmIzODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://harness.config.json#L16-L47",
+          "version": "repo-lines-v1:sha256:9cc80abcc5aeac378f4f4abf29a44aec009ddb869b799ee4e68a0cff8cc528e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMzQzODc5MmRkNDk1NDJhMmIxNDE1MmQwNjNiNDQzMTY5YWYxNTk3ZTExYmM2NTdjOWNmNDAyNjIwODMzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MDNlMmQwZDgzODJlMWNhM2ZlNDRjZDVmY2Q0OGQ5NGQ1MzVhMmJhMGEyYjE1YTc0MDA5YjJjNGRhYjA5NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MWExNjE2MWYwNmVjYTc3NDE2NGE1ZWZjMDJhYzY3ZWU4MjEyMzNhM2NiZjZjODZiYmIzYmM0ODc2Nzg3ZTIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

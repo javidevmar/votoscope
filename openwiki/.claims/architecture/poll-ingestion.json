@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:99245f0832125001d5e54f0f86b60aa0e50186ee40ba883ecd5565fbfa970a90",
+  "claims": [
+    {
+      "id": "claim_f198dcf845124ed2aa4a8cd1bb56387d",
+      "statement": "`fetch-polls` resuelve la revisión actual por la API y descarga el wikitexto canónico de ese `oldid` usando solo la biblioteca estándar (`urllib`), sin base de datos.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/fetch.py#L1-L6",
+          "version": "repo-lines-v1:sha256:cd7cd16066a70f96a5613830b9a1548189d154cf563a69fcc9b9fb1f10cfb634:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTBlY2Q4OGZiNjYzZDRkMDkxNTdiN2U1OGI4MDQ1YzRmNTEwYmNmYWZjN2QzNjVhMWNlN2U4ODQ1YTViOTc5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/fetch.py#L108-L117",
+          "version": "repo-lines-v1:sha256:606f3e46abce67f4793919ff84fe8ef8950ee78cb1e4e359bf816095ab2253f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZDg4ZGY0ZjE3ZmZhMzI1ZTE4NDExZmQyYzI2ZTZlM2NjMTFhYWRlNjI2NTBjMzNiOGZlYTBhOWViMjkxYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0OWFmMWM2ZWJiOThjZmU4NmY5ZDIwZTg3NGY3MTkxZmVlODRkNDI1YzMwYTI0OWEzMWE3NzIwNWZkYzJiYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllODY3MTIzYzFmZGZiOTE1YzQ3ZGI4MjVjNDBmMDZkMzQ1NTI0NTc5YmIyOTliYzUyNDg2ZGM5NDdiNDY3NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmZWUwMDU4NmI5MjMyY2E5MTY5MzBhOTk5NjllNGIxNTM5MGQ3MDg0ODM3ZjE4OWE3ODIxYjJmNDNkMzc4NDkifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/fetch.py#L71-L88",
+          "version": "repo-lines-v1:sha256:0731c464e29c3145a69172b19c20c41d94c69eb1310bc6bd0f0c95bc0174a28f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZTMyMGM1OTkzNDMwODM2MjFmMjFjNDI0ZDNiOWEyYjU2MzU2MjUyYmM5MTgxN2JiZmY2YWEzYTgyYWZjOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzMmQ0N2QxOWQ0ZWI4MjhkNzM5NDM4MTg5MTk1NTk0MTM1MzAwZTY0N2MzZDQ3ZDFjYTUwZmZmNTZlYWNiOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5M2M0MTU3ODU1ZGFlMzBmNzRmMzg1MzQ3MzU5NjRkNzE3ZDhiNTllZGMyYmMzNjJiOTIzZDBkZWMxYzg4YmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c8696dff46445cfb537d592170ec902",
+      "statement": "El snapshot se guarda en `data/raw/polls/<fuente>/<directorio>/{revid}.wikitext` con escritura atómica y no se vuelve a descargar si el fichero ya existe.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/fetch.py#L120-L153",
+          "version": "repo-lines-v1:sha256:2f2c2f9c8ec9702e4094bba123f672aa2037e4e9321fe95c110b5bc7a82630a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjVlM2E5N2NjNzg1ZTQ5OWQ1OThhODgzNDRjZTQ4YWRmODMyOGJkZjFhMTY0MTY4Zjg4YjllZmVlYTAzMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNzE1YjI3ZTBkZjFhNTU2YzBhZDliNjVhNGI5ZGQ4Y2E3YWMyNWI0NTY2Zjg4NmE0YTk4OTRlMjk0NTIxNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MzM3MzA0MjJkZmU5MzU5NjU2ODZlMWZjODYzODU2ZDE3MGE2OTg3OTk5ZDQ3ZGMzNjQ5OTM3ZTZjMDQ3NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/fetch.py#L59-L68",
+          "version": "repo-lines-v1:sha256:3a9f30d773400e736f364afecfea5536f633f6643785d2cea0112eb70becfe4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0Mjc0ZDVkNWU1MTFhZGRlOTQyNmVkMTFiYTI5NzZlMWQ5OWQ4NzVlZmM0OWNlODJkMzc1OGYxYjUwZjk3MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNTM2OWY5MmVhOTAwZTRkZmY5MGQ4N2YwYmFmZmUzZWI2ZDY2MzEwZTJjNjhkOTM4NGFlZmE2YzBlMTRiNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YjY3Y2ZlNGMyNTNmZjI4YjdlMzdiODU2YWJiMWUzZWUwNWUzYjBiMDcyZGI2NmFkYTJjMmJjNGJmNjFjM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2OTA1N2U1ZThiOWEyYWU5NGY0MzUyOGY0OTk2ZjI0NTM0NzQxMWUzMWQ3N2IyZWYyNzFkMTE3ZWIxZjI4YjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c11718318ae9401dbd202183729fa3ed",
+      "statement": "`ingest-polls` registra el snapshot en bronce, salta los ya procesados, ignora revisiones más antiguas que `max(poll.revision_id)` salvo `--force` y procesa los ficheros de revisión más antigua a más nueva.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/loaders/polls.py#L112-L130",
+          "version": "repo-lines-v1:sha256:05eec38dd1bb4bc070e9a0bccedb653f0054bea1503b2ee20743bb7c72d71ce3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ODFjMDk3OGVjNWZlYmYxMzAwOGE5OGU0MjM5ZjE5ZDgyYmYyOTlkYmU4ZmU3ODZhMTUyMDEzZGIzZDM1ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMmQwM2YzNTkwYjdiM2RkYmQ0ZWVkNjI4YTRiY2YyMWNlYTc0NzljZTliMmU3MWM0ZDAzMGM5YzBlNjk4MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1MjZmN2Y5YTBjNGI3MDVmZWIyYzM0YTA4YTQxZDgyNTM1OGNmOTMwZWUwNDg0MDg2MWY3ZWU0ZTBhNGJmOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/loaders/polls.py#L65-L109",
+          "version": "repo-lines-v1:sha256:ce2262a3e1fe20618f8ff0995937411fdaac2d34345b5de85960cd9885af825c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMmEzMWE4MDY4M2ZjYjM1MDVkM2MwMzQ0ZDNiMmYzMTZlYmRkNzU4ZDU1NDY1ZTUwNDE1N2MzZWZmY2RiYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYzE2NmU0MWMxN2M3YmViMGI5YmNlNmEwNzdmOTk5OTA4OGY5ODFhN2UwYjBkYmUyODRlYjAxM2ViYTI3YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkOTFlMDM2YWNmMmQ3YTRkNjI0ZDRlMmU5MTk1MTAzYmRhNWIyNmVhNmRhMWQ5ZTRlZGI1OWI5NDE1YThhZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkYTk3NTgyNGRjOTEyY2Q5MGZjNGE0MjU1OGJiMWM4ZjIxMGNjNjE5Y2EyZmIyYjc0NWQ5ZWFkOWM3MGE3NGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3c571db74fc4620a3414b584980d298",
+      "statement": "El lexer de wikitexto es genérico: tokeniza tablas, filas y celdas, limpia referencias y plantillas, y expande `colspan` y `rowspan` para mantener alineadas las columnas.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/parsers/wikitext.py#L200-L267",
+          "version": "repo-lines-v1:sha256:be458af0c6775c19fe470e436ea6073c8d8289163a53299c8d21cdda6e00e9b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MDYyNDc1NGFhNGE0ODM5MWViZWI5OGM5NGQzNTU3NjYxZGNlNmMwY2RmZTE5MjdkNzMyZWJlMGYxNzkxYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMTk5ZGFhNjRlZDMxOWY3MjY4YzI3YzIzM2IxYjE2Yzk4ZTQyMjdmM2E2OWM2ZjM0MDM2NzY1MTM5MTQwMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MDE0OWUwNjlhZDY3ZWNjZjQ3MzY0NmZmMWM3NTAwNTBkMzI5ZDExMDAxOGRjNTc2Njg3OGVhZmExZDYwN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MTAzZjk5N2ExZTU1MTNlNmFiZGExNjA1MmM2NGZiYzhmMmZkYzdhMjA4YzcwNjVmNGUyNzMzOGU1ZDQ1ZDAifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/parsers/wikitext.py#L3-L8",
+          "version": "repo-lines-v1:sha256:8b29abc3e863961db1b110f765d85dac3113da2addfd6fc316d30af5a073ad27:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDZiYTEwYWE0NjE1YWI2NjIwMDExZDA5YWM1YmE5MWMxZWE2YjU2OTJiMWI4MzA4ODEwMzczOWZjYjMxOWNiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ0MTlkYzYxNDM3OGU1MTYxYTZkODM1MDBiZDNlMWM2YmMyYzE4Nzk2NzczMGUzYzM1Y2NlMjNhMzU1NWViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ4NWZkNTMxZGQxZTczODg1MGU2OTZjOTUxNWJmMmQxMTEwZWQwZWZmNjBhMjMyZWI3ZDU3MTlkYzEyZGY2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/parsers/wikitext.py#L68-L118",
+          "version": "repo-lines-v1:sha256:83b228d19cf7321a127519dd72e242777bbbb6c3e2e5537cb5d62214270f741e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMGEyNTU0N2IwMWVjYTcxOThjODRiZmJmMDE1N2VmZWU5MTA3Mzc1N2NkYTEwYTE5ZjhhNWYwOTkyMmFlM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODEyMGVkOGNlYTMwZGI5OWU5YmIyZjRiOGM0NGI3YTY3Njg2ZmM4MjMwYmY0ODVjMmE1YTQyOWI1MTFkYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZDA4ZGJiZWUzZWM2ZjUyODMzN2IxM2UxYTJiMzBiODM1MjkxMDZiMjBhYmVmNWQwY2Y5OTkzNmE2YTgzMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNmJlNWE3M2QyYjJiNDI0ZGZmZjM1NmRiNWYzOTBiYjIwNDc1ZmVkYzcxZDY1OWRlMzhlNTNiZTU2ZTI3M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_878f49d7408f4076be3d61a8a8509909",
+      "statement": "El adaptador de sondeos localiza la sección `Voting intention estimates`, usa sus subsecciones de año y exige las cuatro columnas fijas de encuestadora, fechas, muestra y participación para reconocer una tabla.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L131-L151",
+          "version": "repo-lines-v1:sha256:c8352f853562120bbe4cd565794d6433def7230ef60e02b31fd3f339001f7c69:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMmEzODllNzFlOWRkYThhYThmOTk3ZGM1NWVhOTE5NzRiODY0NzJkYWRkNTBiODNhMWM0YmVmZjZiNDUwNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODEyMGVkOGNlYTMwZGI5OWU5YmIyZjRiOGM0NGI3YTY3Njg2ZmM4MjMwYmY0ODVjMmE1YTQyOWI1MTFkYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjOTFkNDdkOTQ0YTJiMmI4ZTM2NmFhMDI5YTViODQ5Yjk0NjQ3YjIxNWY1YjI0MGJjNmM4NGQzMDZmODc2OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMDAxMTUwMTlkM2FhZmExZTc4N2I5YmU4OTI4NDhkY2NlMjlkMzE0NmM5YWRjZWI3YzM3ZGViNmE3OTc5NDEifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L211-L231",
+          "version": "repo-lines-v1:sha256:96344b485b00eeae6a3fad5b7f5d89585e829b633b2877859126152c8527ee0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MWVlNzljMGViZmVkYjJhZjFmODk2NDQ3NTg1ZTVlZmY2MTYwNjVmNTk4MTJmMWQyNWI4ZjZhYTk5ZjM4NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZDIzM2Y2MWRjYjYwNjQ4ZDBlNWY1NzJlNDlkZWE3YzM5MGQ2YmZjNDI0ZDc0M2FiNDM4YWRhNzUyZjRhYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwYWIxODAzZWQ3OWM3MjJiMDdlZWQxNTE5OWM4N2UxNTQ1MTBjOTgxZDhkOWYzYTc1Yjk4ZGJlM2M0YTI0MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNGEzMWQyYTZhMzA4N2Y4MDFmYjI0MmM5NzRmMjdiMGZmMWRhZjdjYzA3YjA3NTgwMTQ0NTUyZWVmYjE3YmQifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L29-L38",
+          "version": "repo-lines-v1:sha256:d829f79f0ecec039e7a20a03d4c56e2dbded9ac69a651a976ba66d9296ea9488:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMmE0ZGU3ZTMxOTg3YmQxY2JjODk1ZDk3NDU3MDcyOTNjZDAyNGJmNWI1YzZjZjczMTYxOGZhOTI4ZGE5MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ZGViNTNkZGM1OWQ1M2JkOTkzZWQ3OGRjMzNjMWZjNWUwMDljYzNmMzY3ODFmNzUwYzljZWE3NGY2ZGYxN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMmNjZGE5Zjg3YWE5N2ZkNzA2YjEzYjgyOTBmMmVkNDE3MzMzYmU5YTM1ZmE4MGI4YTI0OTJmZmEwMmQ0ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhODQzZjIzMjllNzE4ZWFhNmI0M2QxZWM4MzBjOGUzNzM1NWNjMTA1MGU4MGFlOGMyOTNlOWY5YTM2OTg2MTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7995910135c04221942e147fbc9f14aa",
+      "statement": "El adaptador descarta filas de cabecera, separadores con `colspan`, filas con el estilo de resultado y filas cuyo número de celdas no coincide con la cabecera, emitiendo un warning en este último caso.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L234-L269",
+          "version": "repo-lines-v1:sha256:1e5eae037ed2c211bc2d42789c2df3ea4fceefe0f8202c27e7a47f965507a433:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMDE0MzkyN2YxMzFmMjVlNTk2ZWM3YTBlMzJkMGJhY2MxZWEwMjI4NGY3ODE5MzY1NTA0MGFhZmE4NTNlZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyN2UyMjdhMjg2NTIyOTU0Mjk1MDFkNmEwMDhiNDAxYTM1NjUyZDRjMzFjNmRkYWFmOTk1N2M3ZGUwMzU1ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxMTZhY2FjY2MzOTEyZGNmODY2MmE0NjZlNTY2NmU4ZWY0OWExNTMwYmNhMGQxMTViMjczNjkzMDQyMmE5MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiM2M3NTdhMDBhYmZkNjVlZGMxMGQ2OGY2YjZjMTE2OTEyMzA2ZTcxY2YzNmM0MDlhNzAzZjVmYzFhNTY5MDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e6b9cf8c9194116a5a0e8828c77ec45",
+      "statement": "La firma literal se descompone en encuestadora, medio y reestimador: el paréntesis final es el reestimador y el primer `/` del resto separa la encuestadora del medio o comisionante.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L295-L318",
+          "version": "repo-lines-v1:sha256:532f717fd69679cefd64e4591014e70c59a9be90130e9a9f8797bc41d128ad8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MmFiODUxM2QyNDAzZWM4N2Y3YjE0NGRiMTRjZmY0ZjZlYWQ1ZmZhYmVlNTc0Y2IyZmM0N2FlODhjZjBhYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ZTkzNTRiMTgxYzFjYjNlYWFhOTllYzdiODk2MWExOTY1MjY0YTJhYmFjNjQyYjE0MzcwMzgxM2ZmMzk3ZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_97eeabbf14f44ba09e7069dd1c883528",
+      "statement": "Un valor no parseable de fecha, porcentaje, escaños, muestra o participación degrada a `NULL` con warning en lugar de lanzar una excepción, para tolerar la deriva de la fuente.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L164-L198",
+          "version": "repo-lines-v1:sha256:ccf440aa7d0e90c251f4a9e596a110db2c9c22659d9940d5b4163aece8c4dda1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMDAyYzkzNzhiOGJlYjVhN2ZlMTc3MzRkMTBkMWFmYWQxOTY0MzNlNDk3MjlhNTgwNzljY2U0MWIwMjM5NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZGNlYmVjMGNiNTU0OTRiNGRlZDk4NWQ0OTg0OGEzNGQ5MjJmYzQ0NTc5Y2VmMDVjOTYzYzc4MGE5NGE4ZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhODJlYmU5ZWQ0MDdjM2E2YmE0YjAwMzQyOTJiYWE1MmMxMWNlNWFlMjg2MTA3NDAyZGU0NzkyZWVlY2FjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMGJlYjViMTI1NWU0ZDFkNGJmMDc0YjJjNjFiNjVjZTI0NDg1MTY3OTcxZmY3N2ViNjk4MDM1ZWMxODRiNmMifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/adapters/wikipedia_polls.py#L331-L376",
+          "version": "repo-lines-v1:sha256:98129826f87ef69bb0e48db1dab9f8745da8b1fe86f4de37a9cb269969deb1ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiYjUzN2U1MzA1NTQ2MmVlNGNmYmFlYWM5N2NiNjc4ZjVlODBjY2U3NTgwZjgwODk2YTNkYjUwODJiYmM4NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlN2M5NTdiY2I0NGZiNjczYzk4YjAwNTBhNzVkMzgwODJkYjgxZDkxOGRlMzEzYTNmMDdjMTIzNTMwNmQ3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OTAzZDZhODI3YzgwMGU1Mjg0Mjg3ODM2YmE4NzdiNGZhMDU1M2EyOTNmMGE5NjJiZWFkMWZiNjRiZjY3NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36bb4b5a454f4128a0d412a658b86b98",
+      "statement": "La carga en silver valida firma, al menos dos partidos, rangos de porcentaje y participación, y escaños entre 0 y 350 con mínimo no mayor que máximo antes de escribir.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/loaders/silver.py#L129-L157",
+          "version": "repo-lines-v1:sha256:f3b7ee5e26658336a37ac8b0702a6f4123ed6091a5d5e0de6f579b57f8988282:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNDI0ZWNiOTVlNWY3NmZmMzRhZTA0M2RiNGYxZGJmMWNmY2MyNjQ1OTIwNmQ3NzJlZTlkM2U2NjIxMzI2YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMDM0ODFjNTdkMGYwZGMwZjc2Y2QyY2M4YjM2MDRjNGU4Mjk2ZGE0MTIyYWRkMTllODE3NDVkYzdlMzMxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZmIxNGJmMjI1ZDRkYjZmYTk1ZTNkZDRhNjI1YWUwY2IyOWQxMTljNmQxMDRiNjlkNjQzODk4MmRmZTMxNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzMTMxYjgyNWI4NGYxYWMxMGRiMjdjN2Q3MTNjZWM5ZDBmNWM2MzdjOWIzNmRiOGY1ZWQxOTUyYzg2MTFlZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4143f2ef156d48dc9bb73603b9eb821b",
+      "statement": "Cada carga de sondeos reemplaza por completo `poll_result` y `poll` en una transacción, de modo que silver refleja solo el último snapshot; un error marca el fichero `failed`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/loaders/polls.py#L94-L107",
+          "version": "repo-lines-v1:sha256:0c59262069c852642ac6387231103addb65ffcdde2b4cafec224505315eb0cf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YTcxYmRhODgxNzI3MTgwZWYwODZhOGJhZTcwNmNjNWEzMWRjYjMxZTA2ZjI3YzMyMWQ0NzYwMGJmNGRhMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYjUzYjBhMTIyYmQ1YmRmNWI2ZDk5MGRhYWYwZWFmMzAxZTJjMmY4ZDQyZTBhM2VlNzIyYzM0YjYwMGE5MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4ODgxYzYwNDc1ZDljZjQxYjRhNzA0ZDc5ZDBlMmZlNThjY2FhMmU0NGVhODg2YjQ5NWQwNjBiOWQzZTNlNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0OTIxMGU4MmNjODUyYzg2ZjhiMmZlMmU2MmE5MGY2NmI0YmY0OTA0YzNlYzZhZDhlMDE2NzIwMTVlZTg0YWIifQ"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/loaders/silver.py#L36-L80",
+          "version": "repo-lines-v1:sha256:551c5819a453181ed560ff29aa9aa825f2453e943a01a9d78f7cd7bbfac24122:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlZjNiYmRlZTYyZWZhNTY0NjIwOGUzNzE3YTY0YWEzNDMwYjBkYmI3Yjg1YmUzMzU1ZmQ3Y2NhOTZjYzlmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlYTI3NTE5OTk2YmEwMjlmNzNjOTQxOTZhNDgwNzhkZjQwZjkxYTk5ZjBlNzllZWJkOTY4NmRjOTAzNDRlZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZGI0YjMzZWEyNWEyODVkYTM5MzQwNzdjYTkyN2E2NDkxNGY2ZTBiM2M2ODdmZDhkY2MzMzdmZGFjMjBmY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4OGI2Mzk1YmFmYjBkODQ2YjRhOTgzMTU0ZTRhNTAxM2NiOWRhM2VjMjRmYjhkMGU5ZjgwNWE3NGFhNzQ1ZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ffcf61b2657434e960927c0ef29e56e",
+      "statement": "`resolve_poll_elections` enlaza cada sondeo sin elección con la primera elección nacional del mismo tipo posterior al final de su trabajo de campo, y deja `election_id` nulo si no hay candidata o falta `fieldwork_end`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/src/ingestor/polls/loaders/silver.py#L83-L126",
+          "version": "repo-lines-v1:sha256:78becd59ee4e92474d56b63f06bcca2e4c1e255118d51277299543f316d5cc79:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZTUyYzMzNDUxYTliOWUwODk2MWZlZWI5Yzc5M2M1ZDgyMWQxYWU0OGYzODBkNzQzYTMyYjMyZTAzZjcwYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZDI1NGU5MWE4M2ZmMGRlNzEyZmRlZjBlMGMxYjE4OGFkNDEzZDVkZDFiZDM4MGY2ZDJlYzBjMGJlODQyMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1MTEzMTY4ZmMxNGZkODc1YjU1OGEyNTUxYzg0NGIzMjBmY2IxN2RjM2M2YTQ1YmYxYTUzYTc5NWJiZTFhOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MDE1NmZjOTE3Njc2M2FjZmUzM2ZmMmEyZGRjZjY5MjBiNTVjYTFiYzgxOWJkN2YyNDA5Mjc3OGQ3MGU1YTgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}

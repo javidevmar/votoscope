@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bb96f641dff21ce4a86c1d4bf938bf7e3c6bde28432b4eb58e4e19e2eb300364",
+  "claims": [
+    {
+      "id": "claim_3445ac66a52449aa89ae932e3a59fb56",
+      "statement": "El Postgres local es Postgres 18 en Docker, escucha en el puerto host 5434, usa `votoscope` como usuario, clave y base, y guarda el volumen en `/var/lib/postgresql`.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/environment.md#L5-L11",
+          "version": "repo-lines-v1:sha256:18a5bde1bb22165f4821a7872ac438b8aee7d00d194d1311ab1ec794127bb018:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU4OTc5ZGNjN2YyZGI4ZGE0NzYyY2ZlNDFlMGNiOWFiODA0ODJjZDAxNGE3OTIxY2MxNzRjZmRkYjAxMjRhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjdhNDU3Y2MxMmQyNmRhZjRjNGU4ZDI3ZjlmOWQ2MzgyODI2YzJhNTQ4OGUwZWIyNjNhNDllZTNhZDc0NTAwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTA4MTQ0YmYzMDVkNjI3M2M4Y2VkNDRkNzM0ZDkwZTlhZDBkNzI5MjNkZjQ4NWQ0YzdkNTUwNmIwNzk5YTQwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDkzZmMwYzM1MmU3NjExZWFmZWMzYTQ4NDAzOTIzZjg5NTI4YTRjYzA0MDljNjY4YTNmZWI0NDAyZTYxNzIzNyJ9"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L1-L21",
+          "version": "repo-lines-v1:sha256:9442726e2da5330e7d6e8fca06c771ab85b4e7e05e8a96a74d1cae6d5bf6de26:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNzNmY2NkYzk5ZWE4MzU5NjdjN2RlZTdlZmJlZDFmM2NhODcyNjBkOTI5MzE4NTBmZGQ2NmRhOGNiMTJmMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZThiOWY4MDZmNTcxOTJmNzZkOWEwYmRhMThmZGY5OGIxYzlhMmNhZTlkZDBjYmQ3MzZhODkzZDQyMDIxNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e893768e1704e6ebc0900ee65b676fd",
+      "statement": "El orden de puesta en marcha es migraciones, `load-geography` y después `ingest`; `init.sh` se ejecuta desde la raíz y valida las comprobaciones configuradas.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L19-L54",
+          "version": "repo-lines-v1:sha256:e8b0711bac77f104636f7fb647e09e3639fd50d4ed85580f48d06bcfd10b88a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMTVhNzJkMWE2ZTZmNjU5Zjg4NjNmNmYzYmIwZmNiOWMzYWFjZDJlNzBiYTM0MmY4YTg5M2VmNmU5ZjVmYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMDA3MGUwNWZkYTkxNDNjYTdmZjE1MTA5YTJmMzVjZjQ2Mjg2NGJkNDMxMzRhYWViY2Y3NWZkNmQxYzNhMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxZTRmZTUyNDQ2YTNjNzBhZGQ3MDhiMWZlY2U3MjgyOTQwOTM5ZTFkOWZmZmUyODA3MDVkNTIyMzAxMTE4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2MTk3NTgxZmExYmRmMzRmNGNlNjAyYzY4NTQ3ZjhjODdiYjFhODZjNDA3MWQ3OTMxZGYxYjYyM2M1ODQ0ZTIifQ"
+        },
+        {
+          "resource": "repo://init.sh#L1-L26",
+          "version": "repo-lines-v1:sha256:b4111b558a98fb6f7b7bc23dbcdf233ab9cc771b0e4e2ebd9e30faecfae58d5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NjlkMjM3Y2Q0MjBiOWQzOGI5ODFhMGE0ZjY3NzAxOTBhNGE4M2RjYTFmZTU2YzRmNWJhMWUyY2JjMGVmNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiM2NiOTU0YmFiNDA5NjU4ZGQ5ZDgzNzgyMmQ1ODg0Yjc3ZTk5Yzk2YzUxYzE0ODI3YjNhYTlkMzUyMjFkN2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b055bec93ca24ae6b2f4a824df463d4f",
+      "statement": "El ingestador lee `DATABASE_URL`, `RAW_DIR` e `INE_DIR` de entorno o de `ingestor/.env`, con valores por defecto para el Docker local y `data/raw` y `refs/ine`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/.env.example#L1-L2",
+          "version": "repo-lines-v1:sha256:108ba3a1576d132778d2380c04749236a83849e9f203fbf21225ec26a500ad12:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM5NWU2MDRlYzBkMjRmMDE0ZjNhYjk4NmFjOTAzNWE1ZDg1MTY2OTI5MDE4M2ZlMjdmOTE1YzM1MTZjN2ZjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJjZDdmMWZiYmQ3MGY5ZDFmMWZiN2Q5NzA2YzFjNjVmYWVjZTBhYmYxZTI4OTRjZjljZjI0NzM1ZDY4NWQ4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://ingestor/src/ingestor/settings.py#L10-L25",
+          "version": "repo-lines-v1:sha256:4f273516bf87c95c5eaf373b5cb73ee8b8ac8bce0c2b3d6ad7e6cccd2a8db0cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjODYzMzFjOTBiNzhjZGI5MTdmZDViZDY5ZmMwNzE0ZDVhNWZlODQ2MGQ4NzYyNzllMTVmZjQyZmZjNzIzNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZjRiZjE4NzYxNjAyZDNiNTkwYjM3ZDM5OGZhOTk3Nzk3MzBhNzdiNjgxMzhmZGQxNDA3MzQ5MmUzNzY2ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYjhmOThiMDM5NTg5ZDFlZTY1YjRmMjUwMmMxNWI5ZDcwY2JkMjkwZmQyZmMwZjgzZTFkZWU1OGUzMWNhN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c7b2a9b9097041cd998a824bc6211b79",
+      "statement": "La migración crea `votoscope_web` como rol `LOGIN` sin atributos de administración, con `USAGE` y `SELECT` solo en `gold`, y no fija contraseña; en local se asigna con `ALTER ROLE`.",
+      "evidence": [
+        {
+          "resource": "repo://ingestor/alembic/versions/9f3c2a1b7d40_web_readonly_role.py#L20-L28",
+          "version": "repo-lines-v1:sha256:12a467f532a0b227874349d2b3b19961cd1328bd23da99fb7d4a6f8fc5147829:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY4NzY2NDk4MzgzYWZiMDc2MjBjODdjMDM2NWNiNjAzMTMyOWM4ZWMxZWEwZjJhMzBjM2VlOTVjNGZiOGI4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWI2OGNkZjExM2E1M2JmODQ1Y2VmNTRjMTgxNzI1ZGVjZmJiMTFmZWZkMDllYzk5MjE0Njg3Y2EzYzJhOWUzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNmMDYxYjAwN2NkYmU5ZGIyOTI5MDQ5NjYzYzg5MGVhMmNiZjliNDY4MjMwYmFkYjkyNDlhODQwYjZjZmIxMCJ9"
+        },
+        {
+          "resource": "repo://web/AGENTS.md#L45-L55",
+          "version": "repo-lines-v1:sha256:1904676a9bb6b4ad6348c6ec807f5c1664bb44e8da3c45ae1cc19f554e91f347:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmY2I0OWRkNDE2ZWQxZGJjZTliNjgyNDQyZmJjMWFmNGI5Yzk2NmI1NWU5YjZjZDcxNDg1NmUwZDM1ZjA5ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZTc3YjYxYmY1ZTIyNDRiMzlkY2Y1YjRjZTM4M2E0NTI0MzJlNzIzY2QyMjBkMDVlNGEyZmI5ODE5MThlMGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExNjY5NzI3YmU3ZTZmYWQ0ZGU0Yzk0Yjg5NjliNDk4M2E5Y2UzOGViYTM3NDA0ZjNkNzk3YzkxNTIyYzcxZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMDQ1MGI2OTRiZTgyMTA0MTM1MmVlYzZmOTUzZDliOWQ2M2ZiZmVkNjlmNjg3ZWVjM2EzNTczOTNmZjVmMmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3381856620a43b49314b1aa7bd2ed72",
+      "statement": "La web se configura con `web/.env.local` y un `DATABASE_URL` del rol de solo lectura; nunca usa `NEXT_PUBLIC_DATABASE_URL` ni expone credenciales al cliente.",
+      "evidence": [
+        {
+          "resource": "repo://web/.env.example#L1-L3",
+          "version": "repo-lines-v1:sha256:9432b26136887914a1f6682fb5d4762cd6153db9b06426199880368765d83e45:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODVjZDdlNzgxMTFmNmUyNDg2NDllYWM4MWM2ZjEyYTlkNWFhODQzM2VlMjM5MzEyZmM3NDE1YmUzMzBkODA5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc5ODk4ODc3NWFmYzY5ZDZjNzlhYzdmNjhlYmQ5MmI2YTFmMTVhOTEwZWNlZDE1MTU5MjRhM2E5NjMxY2FhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODdmZjhjNjBiMmFlZWJhMjQwM2Y3ODQ2NmY0NDYxNWMxNDNjNTVmYTYxNmFmYWMxOThiZTcxM2IzMjE2NGZkMCJ9"
+        },
+        {
+          "resource": "repo://web/AGENTS.md#L39-L43",
+          "version": "repo-lines-v1:sha256:090adc0c8f66184779c02ef0b07c05e26a93906bf186a42415f683d219f20ab9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMyN2VmY2I1MmEyZWY5OWEyZjlhZjQ0N2M1YjUyMTI5ODdiNWFiMzY1MzdlMDVjNjczYThjODIzZWM0YzgwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzM1OWU4ZGFhZDdkNTE1MDEzOGM5YjJhY2Y4YmQ4NzQ5ZjdlOGUzZmJlYThmMzBkMzMxYzY4YjYxYmY4Yjg4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdhMDg1ZDEyYTg5ZWFmNjkzODQ5NzAwYjcyNjlkZjhjZmU1MWRjZWY5NGY0Mzc1MjE4OGFmZjM2ZmIwMWRiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDllZjE1Nzc1M2NlOTJiNDY3MGFmNjY1MDYxMDRjMmMwMTkzYjA4MGJkZTkyM2MzOWJhY2IwMmIyNjk4NTYyZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e8a3c88ad8848ceb9c2181a422c1a5a",
+      "statement": "La sincronización local de sondeos es una entrada de crontab cada 12 horas que encadena `fetch-polls` e `ingest-polls` con rutas absolutas y registra en `data/polls-sync.log`; el workflow `polls-sync.yml` sigue en placeholder.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/environment.md#L19-L33",
+          "version": "repo-lines-v1:sha256:728388a3b734cc820a99dc96f426e3bf32354655bc5ff48bbe39f8ccc6961378:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzOGE3M2JhNDMzNjMxYzY2YTA0NTJkMTYwMzU4MTkyYTNiZWY4OWMxMWVjYjk1ODMxNmVhZTE5MzliZDY2MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyY2FjYjQwZDExN2VmMDljYWViMmI5MjVhMjMzYjdkYmQyZjM2YzBlNDllODEzYTkyZWE2ZjAyM2FhMmE4OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiMWZiNzE5MjMyNGVlNzk3ODZlN2VlM2QyMDFjNmU0Y2I5YzZkZWIyNTg1ZDQxODc3YmNjNTAyOGJhODkzYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YWExMGNiM2Y2N2NjNjNkYjdjNjhmN2RmOThiMzk4ZTE3OTIxYWE5ZjI5ODQ3NzlhMTkzNWZlNTViYWQxYTYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/polls-sync.yml#L1-L25",
+          "version": "repo-lines-v1:sha256:e2fd3047167bb41a307195b9af3f6771850237be0d009f9bd88e57a97caf08f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmYWIwMDc3ZmQ3OGUxNjVhMDk1ODE4NzQzYThhOTEyMDZmNDg4YWQwNzkzZDRjYjc4MTc5N2IwMGFlZmQzNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDQ2OGI0MTZiODYyMzg1MWNhOWQ2MDg4NjczZTQwMWNjMTc0MzU0MWMyMzYzMDQ5NmNhMmIxYzRjMTI0NjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0d5a1e3d919b400cabe1abf1aa841cf8",
+      "statement": "El CI del ingestador levanta un Postgres 18 de servicio en el puerto 5432 y ejecuta `uv sync --frozen`, ruff, pytest, `alembic upgrade head` y `alembic check`.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ingestor.yml#L1-L43",
+          "version": "repo-lines-v1:sha256:6f87b9bd095dce323092a1747373bef48aada4b67588c1e079f2349ae8320b49:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZTJjN2E4MGRjN2YyYTNlNWY4YTIyMDBjNDJlMjUyYzEzYmQ5ZTM1NDRiOWVhM2FhZmM1ZTllZjc4M2JmYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNDQ0YjY5YzllYzhhN2NlYzQ1NjFkZWNkNDBmYjZkY2M4MWUxYjkxMjYwM2QwMzNlZjZmNjJlYzAyODFiZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_352ba032454049ac9b18ef4fdd785da5",
+      "statement": "El workflow `openwiki-update.yml` regenera la wiki a diario o a mano con `openwiki code --update` y abre un PR desde `openwiki/update`, usando secretos del proveedor de modelos.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L1-L63",
+          "version": "repo-lines-v1:sha256:9d5b3fde0328c7c6c053fbf57f14d9dec192bb101128a8622d363c83bfa6cab1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiODI2ZjhlNjkxZDAwZWM4ZmEyNjViYzgwZjU1YjhmNTM4ZjM2ODg1YTIwYTZkNDMyN2JmYjBjYzUwNzgzNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d34b5a1c3c884edeacbd9c239ce93c9f",
+      "statement": "La topología prevé dos entornos sin staging: local con Docker, uv y `next dev`, y producción con Postgres gestionado, ingestas desde GitHub Actions, migraciones antes de ingerir y web en Vercel.",
+      "evidence": [
+        {
+          "resource": "repo://.agents/environment.md#L41-L54",
+          "version": "repo-lines-v1:sha256:b89a56f17488682b30eb30497522b6f9406e6e35d722e33902bab36fda4196cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MDBiNGQzZTRlNWY3MDlhMjg0NWUyOTMxMTU4MGFiOGY3YWYxNTAwNmNmZjAwNjhhNDgzNWNmZDM1YmU5MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlMjhiM2M1NmQ3N2U2MDViYzQ5OWJhYjk5YWM4N2ZhNDBjOTQ4OTYwNWRjZWU4MGE2NzJhMGI1ZTU1OGQyNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4OTkzZDcxZThlYjczNTNhMWMxY2IzYmUxZmU3ZGE3YmVlNGVkNmI1YzM1ZDk2MjU0MTExOWVlZmFlYWI1NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa9691b7178948ef9152ffe725e21daa",
+      "statement": "`init.sh` ejecuta las comprobaciones de `harness.config.json`: ruff, formato, pytest y alembic son obligatorias, mientras que tests y lint de la web figuran como no obligatorias.",
+      "evidence": [
+        {
+          "resource": "repo://harness.config.json#L13-L47",
+          "version": "repo-lines-v1:sha256:9a719ff1403441785fdc176ee58b6f5d48f6129e109ffde2961e04bc1212b759:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNWY4NGEwZGY2YjUxMDQ2MWEzNDE4MjM5Mjk4ODJkZjdhMzg4M2RhZmVmZjcyMTE3YzIyZTJiOTQwMTg2ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MWFlZTk1ZWM3MDUyNzQ0NGEyYTJmNjRmNDg0YzliZWQwZWRmZjA3NjFlNjc0YzA3Mzg0OWMwN2UxZjc3MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MWExNjE2MWYwNmVjYTc3NDE2NGE1ZWZjMDJhYzY3ZWU4MjEyMzNhM2NiZjZjODZiYmIzYmM0ODc2Nzg3ZTIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-24T22:17:08.477Z"
+  }
+}
