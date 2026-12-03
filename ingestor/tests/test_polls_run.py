@@ -17,7 +17,7 @@ from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from ingestor.models import Ingestion, Party, Poll, PollResult
+from ingestor.models import Party, Poll, PollResult
 from ingestor.polls.adapters.wikipedia_polls import (
     RESULT_ROW_STYLE,
     parse_polls,
@@ -66,19 +66,35 @@ def _results(session: Session, poll_id: int) -> dict[str, PollResult]:
 # --- Snapshot and bronze (T1: R1, R2) ---------------------------------------
 
 
-def test_snapshot_present_and_registered_processed():  # R1, R2
+def test_snapshot_present_and_registered_processed():  # R1, R2, R13, R19
+    from ingestor.models import PollSnapshot
+
     revision_id, path = _newest_snapshot()
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    wikitext = path.read_text(encoding="utf-8")
 
     with _real_session() as session:
-        ingestion = session.scalar(select(Ingestion).where(Ingestion.sha256 == digest))
-        assert ingestion is not None
+        snapshot = session.get(PollSnapshot, revision_id)
+        assert snapshot is not None
+        assert snapshot.sha256 == digest
+        assert snapshot.wikitext == wikitext
+
+        loaded = session.scalar(
+            select(func.count())
+            .select_from(Poll)
+            .where(Poll.revision_id == revision_id)
+        )
+        linked = session.scalar(
+            select(func.count())
+            .select_from(Poll)
+            .join(PollSnapshot, PollSnapshot.revision_id == Poll.revision_id)
+            .where(Poll.revision_id == revision_id)
+        )
 
     assert revision_id > 0
-    assert ingestion.status == "processed"
-    assert ingestion.source == "wikipedia-en"
-    assert ingestion.file_path == str(RAW_SUBDIR / f"{revision_id}.wikitext")
-    assert ingestion.file_path == str(path.relative_to(settings.raw_dir))
+    assert snapshot.status == "processed"
+    assert loaded > 0
+    assert linked == loaded
 
 
 # --- Silver mirrors the snapshot (T1: R3, R4) -------------------------------
@@ -245,6 +261,7 @@ def test_docs_data_sources():  # R12, R15
         "wikitext",
         "{revid}.wikitext",
         "data/raw/polls/wikipedia-en/2026-general/",
+        "bronze.poll_snapshot",
         "fetch-polls",
         "ingest-polls",
         "polls-run.md",

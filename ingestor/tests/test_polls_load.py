@@ -119,6 +119,52 @@ def _ingest(
     )
 
 
+def _add_snapshot(
+    session: Session,
+    revision_id: int,
+    wikitext: str,
+    page: str | None = None,
+    status: str = "registered",
+):
+    """Add one bronze snapshot row on an open session (imported here for RED)."""
+    from ingestor.models import PollSnapshot
+
+    snapshot = session.get(PollSnapshot, revision_id)
+    if snapshot is None:
+        snapshot = PollSnapshot(
+            revision_id=revision_id,
+            page=page,
+            wikitext=wikitext,
+            sha256=hashlib.sha256(wikitext.encode("utf-8")).hexdigest(),
+            status=status,
+        )
+        session.add(snapshot)
+        session.flush()
+    return snapshot
+
+
+def _seed_bronze(
+    db,
+    revision_id: int,
+    fixture: str = "load_small.wikitext",
+    page: str | None = None,
+    status: str = "registered",
+) -> str:
+    """Seed a bronze snapshot from a fixture (silver tests: no local file)."""
+    wikitext = (FIXTURES / fixture).read_text(encoding="utf-8")
+    with db() as session:
+        _add_snapshot(session, revision_id, wikitext, page=page, status=status)
+        session.commit()
+    return wikitext
+
+
+def _ingest_bronze(db, force: bool = False):
+    """``ingest_polls_bronze`` (imported inside the test helper, not at import)."""
+    from ingestor.polls.loaders.polls import ingest_polls_bronze
+
+    return ingest_polls_bronze(db, force=force)
+
+
 # --- Happy path: CLI registers and loads (T3: R1, R3-R8, R23, R25) ----------
 
 
@@ -129,12 +175,15 @@ def test_cli_registers_and_loads(db, tmp_path, monkeypatch):  # R1, R3-R8, R23, 
     assert cli.main(["ingest-polls", str(snapshot)]) == 0
 
     with db() as session:
-        (ingestion,) = session.scalars(select(Ingestion))
-        assert ingestion.file_path == str(RAW_SUBDIR / "200.wikitext")
-        assert ingestion.sha256 == hashlib.sha256(snapshot.read_bytes()).hexdigest()
-        assert ingestion.size_bytes == snapshot.stat().st_size
-        assert ingestion.source == "wikipedia-en"
-        assert ingestion.status == "processed"
+        from ingestor.models import PollSnapshot
+
+        (bronze,) = session.scalars(select(PollSnapshot))
+        assert bronze.revision_id == 200
+        assert bronze.page is None  # the local path does not invent the title
+        assert bronze.wikitext == snapshot.read_text(encoding="utf-8")
+        assert bronze.sha256 == hashlib.sha256(snapshot.read_bytes()).hexdigest()
+        assert bronze.status == "processed"
+        assert list(session.scalars(select(Ingestion))) == []
 
         pollsters = {row.slug: row for row in session.scalars(select(Pollster))}
         assert set(pollsters) == {"alpha", "cis"}
@@ -322,6 +371,204 @@ def test_reload_roles_is_idempotent(db, tmp_path):  # R14
     assert after == before
 
 
+# --- Bronze reads: --from-bronze and the local path (T1, T9: R12-R19, R23) ---
+
+
+def test_from_bronze_processes_pending_in_ascending_order(db):  # R12
+    from ingestor.models import PollSnapshot
+
+    # Insertion order is the reverse of the revision order: a descending run
+    # would process 300 first and then skip 200 as "older than" the loaded max.
+    _seed_bronze(db, 300, "load_other.wikitext")
+    _seed_bronze(db, 200)
+
+    outcomes = _ingest_bronze(db)
+
+    assert [(outcome.revision_id, outcome.status) for outcome in outcomes] == [
+        (200, "processed"),
+        (300, "processed"),
+    ]
+    with db() as session:
+        assert [
+            snapshot.revision_id
+            for snapshot in session.scalars(
+                select(PollSnapshot).order_by(PollSnapshot.revision_id)
+            )
+        ] == [200, 300]
+        assert {
+            snapshot.status for snapshot in session.scalars(select(PollSnapshot))
+        } == {"processed"}
+        assert [poll.revision_id for poll in session.scalars(select(Poll))] == [300]
+        assert [poll.source for poll in session.scalars(select(Poll))] == ["Beta/Medio"]
+
+
+def test_ingest_from_bronze_loads_silver(db):  # R12, R18
+    _seed_bronze(db, 200, page="Opinion polling")
+
+    (outcome,) = _ingest_bronze(db)
+
+    assert (outcome.revision_id, outcome.status, outcome.file) == (
+        200,
+        "processed",
+        None,
+    )
+    with db() as session:
+        polls = list(session.scalars(select(Poll).order_by(Poll.id)))
+        assert [poll.revision_id for poll in polls] == [200, 200]
+        assert [poll.source for poll in polls] == ["Alpha/Medio", "CIS (Target Point)"]
+        assert {pollster.slug for pollster in session.scalars(select(Pollster))} == {
+            "alpha",
+            "cis",
+        }
+
+
+def test_ingest_marks_snapshot_processed(db):  # R13
+    from ingestor.models import PollSnapshot
+
+    _seed_bronze(db, 200)
+
+    _ingest_bronze(db)
+
+    with db() as session:
+        assert session.get(PollSnapshot, 200).status == "processed"
+
+
+def test_cli_from_bronze_flag(db, tmp_path, monkeypatch):  # R12, R23
+    _seed_bronze(db, 200)
+    _use_cli(db, tmp_path, monkeypatch)
+
+    assert cli.main(["ingest-polls", "--from-bronze"]) == 0
+
+    with db() as session:
+        assert [poll.revision_id for poll in session.scalars(select(Poll))] == [
+            200,
+            200,
+        ]
+
+
+def test_lineage_join_returns_page_and_wikitext(db):  # R19
+    wikitext = _seed_bronze(
+        db, 200, page="Opinion polling for the 2026 Spanish general election"
+    )
+    _ingest_bronze(db)
+
+    with db() as session:
+        from ingestor.models import PollSnapshot
+
+        rows = session.execute(
+            select(
+                Poll.source,
+                PollSnapshot.page,
+                PollSnapshot.wikitext,
+                PollSnapshot.sha256,
+            )
+            .join(PollSnapshot, PollSnapshot.revision_id == Poll.revision_id)
+            .where(Poll.revision_id == 200)
+        ).all()
+
+    assert len(rows) == 2
+    assert {row.page for row in rows} == {
+        "Opinion polling for the 2026 Spanish general election"
+    }
+    assert {row.wikitext for row in rows} == {wikitext}
+    assert {row.sha256 for row in rows} == {
+        hashlib.sha256(wikitext.encode("utf-8")).hexdigest()
+    }
+
+
+def test_ingest_file_path_still_loads(db, tmp_path):  # R15
+    (outcome,) = _ingest(db, tmp_path, 200)
+
+    assert (outcome.revision_id, outcome.status) == (200, "processed")
+    with db() as session:
+        assert [poll.revision_id for poll in session.scalars(select(Poll))] == [
+            200,
+            200,
+        ]
+
+
+def test_file_ingest_creates_bronze_snapshot_page_null(db, tmp_path):  # R16
+    from ingestor.models import PollSnapshot
+
+    snapshot = _snapshot(tmp_path, 200)
+
+    _ingest(db, tmp_path, 200)
+
+    with db() as session:
+        bronze = session.get(PollSnapshot, 200)
+        assert bronze.page is None
+        assert bronze.wikitext == snapshot.read_text(encoding="utf-8")
+        assert bronze.sha256 == hashlib.sha256(snapshot.read_bytes()).hexdigest()
+        assert bronze.status == "processed"
+
+
+def test_file_ingest_reuses_snapshot_by_sha(db, tmp_path, caplog):  # R16
+    from ingestor.models import PollSnapshot
+
+    _snapshot(tmp_path, 200)
+    _ingest(db, tmp_path, 200)
+    # A copied file under another revision id: same sha256, no second bronze row.
+    _snapshot(tmp_path, 201)
+
+    with caplog.at_level(logging.WARNING):
+        (outcome,) = _ingest(db, tmp_path, 201)
+
+    assert outcome.revision_id == 200
+    assert any(record.levelno == logging.WARNING for record in caplog.records)
+    with db() as session:
+        assert len(list(session.scalars(select(PollSnapshot)))) == 1
+
+
+def test_file_ingest_uses_bronze_content_not_file(db, tmp_path):  # R17
+    from ingestor.models import PollSnapshot
+
+    snapshot = _snapshot(tmp_path, 200)
+    original = snapshot.read_text(encoding="utf-8")
+    _ingest(db, tmp_path, 200)
+    with db() as session:
+        stored = session.get(PollSnapshot, 200)
+        before = (stored.wikitext, stored.sha256, stored.page)
+
+    # A modified file must not overwrite the snapshot: the reload parses bronze.
+    snapshot.write_text(
+        _table(("Beta/Other", "1 Oct", "1,000", "67.6", "30.0", "20.0")),
+        encoding="utf-8",
+    )
+    (outcome,) = _ingest(db, tmp_path, 200, force=True)
+
+    assert (outcome.revision_id, outcome.status) == (200, "processed")
+    with db() as session:
+        stored = session.get(PollSnapshot, 200)
+        assert (stored.wikitext, stored.sha256, stored.page) == before
+        assert stored.wikitext == original
+        polls = list(session.scalars(select(Poll)))
+        assert {poll.source for poll in polls} == {"Alpha/Medio", "CIS (Target Point)"}
+
+
+def test_poll_ingest_does_not_touch_bronze_ingestion(db, tmp_path):  # R24
+    with db() as session:
+        session.add(
+            Ingestion(
+                file_path="congreso/x.DAT",
+                sha256="0" * 64,
+                size_bytes=1,
+                source="congreso",
+                status="processed",
+            )
+        )
+        session.commit()
+        ingestion_id = session.scalar(select(Ingestion.id))
+
+    _ingest(db, tmp_path, 200)
+    _seed_bronze(db, 300, "load_other.wikitext")
+    _ingest_bronze(db)
+
+    with db() as session:
+        (ingestion,) = session.scalars(select(Ingestion))
+        assert ingestion.id == ingestion_id
+        assert ingestion.file_path == "congreso/x.DAT"
+
+
 # --- Revision guard (T7: R9, R10, R11) --------------------------------------
 
 
@@ -335,15 +582,19 @@ def test_skip_processed(db, tmp_path, monkeypatch, caplog):  # R9, R25
         assert (
             cli.main(["ingest-polls", str(tmp_path / RAW_SUBDIR / "200.wikitext")]) == 0
         )
-    assert "already processed" in caplog.text
+    assert "skipped" in caplog.text
 
     with db() as session:
+        from ingestor.models import PollSnapshot
+
         after = [poll.id for poll in session.scalars(select(Poll).order_by(Poll.id))]
         assert after == before
-        assert len(list(session.scalars(select(Ingestion)))) == 1
+        assert len(list(session.scalars(select(PollSnapshot)))) == 1
 
 
-def test_guard_ignores_older_revision(db, tmp_path, monkeypatch, caplog):  # R10, R25
+def test_guard_ignores_older_revision(db, tmp_path, monkeypatch, caplog):  # R20, R25
+    from ingestor.models import PollSnapshot
+
     _ingest(db, tmp_path, 200)
     old = _snapshot(tmp_path, 100, "load_other.wikitext")
 
@@ -356,7 +607,10 @@ def test_guard_ignores_older_revision(db, tmp_path, monkeypatch, caplog):  # R10
         polls = list(session.scalars(select(Poll)))
         assert [poll.revision_id for poll in polls] == [200, 200]
         assert [poll.source for poll in polls] == ["Alpha/Medio", "CIS (Target Point)"]
-        assert len(list(session.scalars(select(Ingestion)))) == 1
+        # The guard runs before bronze: an ignored local file leaves no row.
+        assert [
+            snapshot.revision_id for snapshot in session.scalars(select(PollSnapshot))
+        ] == [200]
 
 
 def test_force_reloads_processed_and_older(db, tmp_path):  # R11
@@ -370,6 +624,53 @@ def test_force_reloads_processed_and_older(db, tmp_path):  # R11
         polls = list(session.scalars(select(Poll)))
         assert [poll.revision_id for poll in polls] == [100]
         assert [poll.source for poll in polls] == ["Beta/Medio"]
+
+
+def test_guard_ignores_older_bronze_revision(db, tmp_path, monkeypatch, caplog):  # R20
+    _ingest(db, tmp_path, 200)
+    _seed_bronze(db, 100, "load_other.wikitext")
+    _use_cli(db, tmp_path, monkeypatch)
+
+    with caplog.at_level(logging.WARNING):
+        assert cli.main(["ingest-polls", "--from-bronze"]) == 0
+
+    assert "older than" in caplog.text
+    with db() as session:
+        assert [poll.revision_id for poll in session.scalars(select(Poll))] == [
+            200,
+            200,
+        ]
+
+
+def test_reprocess_same_revision_no_duplicates(db, tmp_path, monkeypatch):  # R21
+    from ingestor.models import PollSnapshot
+
+    _seed_bronze(db, 200)
+    _use_cli(db, tmp_path, monkeypatch)
+    assert cli.main(["ingest-polls", "--from-bronze"]) == 0
+    with db() as session:
+        before = (
+            len(list(session.scalars(select(PollSnapshot)))),
+            len(list(session.scalars(select(Poll)))),
+            len(list(session.scalars(select(PollResult)))),
+        )
+        stored = session.get(PollSnapshot, 200)
+        content = (stored.wikitext, stored.sha256)
+
+    assert cli.main(["ingest-polls", "--from-bronze", "--force"]) == 0
+
+    with db() as session:
+        after = (
+            len(list(session.scalars(select(PollSnapshot)))),
+            len(list(session.scalars(select(Poll)))),
+            len(list(session.scalars(select(PollResult)))),
+        )
+        stored = session.get(PollSnapshot, 200)
+        assert (stored.wikitext, stored.sha256, stored.status) == (
+            *content,
+            "processed",
+        )
+    assert after == before
 
 
 # --- Election resolution (T9: R12-R16, R24) ---------------------------------
@@ -396,6 +697,8 @@ def _seed_geography(db) -> None:
 def _add_poll(
     session: Session, fieldwork_end: date | None, election_type: str = "congress"
 ) -> Poll:
+    # The FK requires the bronze snapshot of every directly seeded poll.
+    _add_snapshot(session, 1, "manual poll snapshot", status="processed")
     pollster = session.scalar(select(Pollster).where(Pollster.slug == "manual"))
     if pollster is None:
         pollster = Pollster(name="Manual", slug="manual")
@@ -485,6 +788,23 @@ def test_resolution_runs_without_pending_snapshots(
         assert session.get(Poll, poll_id).election_id is not None
 
 
+def test_from_bronze_without_pending_still_resolves_elections(
+    db, tmp_path, monkeypatch
+):  # R22
+    _seed_geography(db)
+    with db() as session:
+        session.add(Election(type="congress", date=date(2027, 5, 1)))
+        poll = _add_poll(session, date(2026, 10, 11))
+        session.commit()
+        poll_id = poll.id
+
+    _use_cli(db, tmp_path, monkeypatch)
+    assert cli.main(["ingest-polls", "--from-bronze"]) == 0
+
+    with db() as session:
+        assert session.get(Poll, poll_id).election_id is not None
+
+
 def test_resolution_is_idempotent(db):  # R16
     _seed_geography(db)
     with db() as session:
@@ -525,18 +845,17 @@ def _table(*rows: tuple[str, ...], parties: tuple[str, ...] = ("PP", "PSOE")) ->
 
 def _assert_failed(db, tmp_path, revid, wikitext, caplog, message) -> None:
     """Load a bad snapshot: failed outcome, message and failed bronze state."""
+    from ingestor.models import PollSnapshot
+
     bad = _write_snapshot(tmp_path, revid, wikitext)
     with caplog.at_level(logging.ERROR):
         (outcome,) = ingest_polls_path(db, bad, tmp_path)
     assert outcome.status == "failed"
     assert message in caplog.text
     with db() as session:
-        statuses = [
-            row.status
-            for row in session.scalars(select(Ingestion))
-            if row.file_path.endswith(f"{revid}.wikitext")
-        ]
-        assert statuses == ["failed"]
+        snapshot = session.get(PollSnapshot, outcome.revision_id)
+        assert snapshot is not None
+        assert snapshot.status == "failed"
 
 
 def _assert_silver_intact(db) -> None:
@@ -662,6 +981,33 @@ def test_empty_snapshot_fails_and_keeps_silver(db, tmp_path, caplog):  # R21, R2
     _assert_silver_intact(db)
 
 
+def test_ingest_failure_marks_failed_and_keeps_silver(
+    db, tmp_path, monkeypatch, caplog
+):  # R14
+    from ingestor.models import PollSnapshot
+
+    _ingest(db, tmp_path, 200)
+    with db() as session:
+        _add_snapshot(
+            session,
+            300,
+            _table(("", "1 Oct", "1,000", "67.6", "30.0", "28.0")),
+        )
+        session.commit()
+    _use_cli(db, tmp_path, monkeypatch)
+
+    with caplog.at_level(logging.ERROR):
+        assert cli.main(["ingest-polls", "--from-bronze"]) == 1
+
+    assert "no signature" in caplog.text
+    with db() as session:
+        assert session.get(PollSnapshot, 300).status == "failed"
+        assert session.get(PollSnapshot, 200).status == "processed"
+        polls = list(session.scalars(select(Poll)))
+        assert [poll.revision_id for poll in polls] == [200, 200]
+        assert [poll.source for poll in polls] == ["Alpha/Medio", "CIS (Target Point)"]
+
+
 # --- Paths and exit codes (T13: R25-R28) ------------------------------------
 
 
@@ -774,12 +1120,16 @@ def test_docs_ingesta():  # R29
         "reestimator",
         "idempotente",
         "--force",
+        "poll_snapshot",
+        "--from-bronze",
     ):
         assert needle in docs
 
 
-def test_docs_ingestor_agents():  # R30
+def test_docs_ingestor_agents():  # R30, R28
     docs = (REPO_ROOT / "ingestor" / "AGENTS.md").read_text(encoding="utf-8")
     assert "ingest-polls" in docs
     assert "polls.py" in docs
     assert "reestimador" in docs
+    assert "poll_snapshot" in docs
+    assert "--from-bronze" in docs

@@ -9,6 +9,7 @@ so the tests exercise the deployed SQL.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -189,6 +190,13 @@ SILVER_TABLES: dict[str, list[str]] = {
         "source",
         "status",
         "created_at",
+    ],
+    "bronze.poll_snapshot": [
+        "revision_id",
+        "page",
+        "wikitext",
+        "sha256",
+        "status",
     ],
     "silver.autonomous_community": ["ine_code", "name"],
     "silver.province": ["ine_code", "autonomous_community_ine_code", "name"],
@@ -980,7 +988,21 @@ def test_station_turnout_derived_voters(db):  # R8, R11
 
 
 def _seed_polls(db, ids: dict[str, int]) -> dict[str, int]:
+    from ingestor.models import PollSnapshot
+
     with db() as session:
+        # The FK requires the bronze snapshot of every directly seeded poll.
+        for revision_id in (10, 11, 12):
+            wikitext = f"snapshot {revision_id}"
+            session.add(
+                PollSnapshot(
+                    revision_id=revision_id,
+                    page=None,
+                    wikitext=wikitext,
+                    sha256=hashlib.sha256(wikitext.encode("utf-8")).hexdigest(),
+                    status="processed",
+                )
+            )
         pollster = Pollster(name="ElectoPanel", slug="electo-panel")
         session.add(pollster)
         session.flush()

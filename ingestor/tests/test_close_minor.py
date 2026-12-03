@@ -70,7 +70,7 @@ def test_readme_setup():  # R3
     )
 
 
-def test_readme_data():  # R4
+def test_readme_data():  # R4, R28
     text = _read("README.md")
     for needle in (
         "data/raw/congreso",
@@ -79,6 +79,7 @@ def test_readme_data():  # R4
         "uv run ingestor ingest",
         "uv run ingestor fetch-polls",
         "uv run ingestor ingest-polls",
+        "uv run ingestor ingest-polls --from-bronze",
     ):
         assert needle in text
 
@@ -124,10 +125,10 @@ def test_readme_relative_links_resolve():  # R9
 # --- Final status and coherence pass (T3: R10-R12) --------------------------
 
 
-def test_status_document_current():  # R10
+def test_status_document_current():  # R10, R28
     text = _read(".agents", "status.md")
     assert re.search(r"Actualizado: \d{4}-\d{2}-\d{2}", text)
-    for needle in ("README", "gold", "source_norm"):
+    for needle in ("README", "gold", "source_norm", "poll_snapshot"):
         assert needle in text
     assert "listos para aprobar" not in text
     assert "pendiente en la web" not in text
