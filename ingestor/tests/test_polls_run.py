@@ -1,15 +1,16 @@
-"""Real load of the polls page: snapshot, silver state and run documents.
+"""Bronze lineage and run documents for the polls real load.
 
-The state tests are read-only (SELECT): they check the local bronze snapshot
-and the real ``silver``/``bronze`` schemas. They skip without a snapshot or a
-reachable Postgres (CI has neither ``data/raw/`` nor the service); the real
-load is the implementer's CLI run, documented in ``docs/ingestor/polls-run.md``.
+``test_snapshot_present_and_registered_processed`` is read-only (SELECT): it
+checks the local bronze snapshot and its ``silver.poll`` lineage, and skips
+without a snapshot in ``data/raw/`` or a reachable Postgres (CI has neither);
+the real load is the implementer's CLI run, documented in
+``docs/ingestor/polls-run.md``. The document tests pin the versioned run report
+and source section, so they always run.
 """
 
 from __future__ import annotations
 
 import hashlib
-from datetime import date
 from pathlib import Path
 
 import pytest
@@ -17,12 +18,7 @@ from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from ingestor.models import Party, Poll, PollResult
-from ingestor.polls.adapters.wikipedia_polls import (
-    RESULT_ROW_STYLE,
-    parse_polls,
-    poll_tables,
-)
+from ingestor.models import Poll, PollSnapshot
 from ingestor.settings import settings
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -51,24 +47,10 @@ def _real_session() -> Session:
     return Session(engine)
 
 
-def _results(session: Session, poll_id: int) -> dict[str, PollResult]:
-    """Results of one poll, keyed by party slug."""
-    return {
-        party.slug: result
-        for result, party in session.execute(
-            select(PollResult, Party)
-            .join(Party, PollResult.party_id == Party.id)
-            .where(PollResult.poll_id == poll_id)
-        )
-    }
-
-
 # --- Snapshot and bronze (T1: R1, R2) ---------------------------------------
 
 
 def test_snapshot_present_and_registered_processed():  # R1, R2, R13, R19
-    from ingestor.models import PollSnapshot
-
     revision_id, path = _newest_snapshot()
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     wikitext = path.read_text(encoding="utf-8")
@@ -95,108 +77,6 @@ def test_snapshot_present_and_registered_processed():  # R1, R2, R13, R19
     assert snapshot.status == "processed"
     assert loaded > 0
     assert linked == loaded
-
-
-# --- Silver mirrors the snapshot (T1: R3, R4) -------------------------------
-
-
-def test_silver_matches_snapshot_parse():  # R3, R4
-    revision_id, path = _newest_snapshot()
-    rows = parse_polls(path.read_text(encoding="utf-8"))
-
-    with _real_session() as session:
-        polls = list(
-            session.scalars(
-                select(Poll).where(Poll.revision_id == revision_id).order_by(Poll.id)
-            )
-        )
-        assert len(polls) == len(rows)
-
-        results_count = session.scalar(
-            select(func.count())
-            .select_from(PollResult)
-            .join(Poll, PollResult.poll_id == Poll.id)
-            .where(Poll.revision_id == revision_id)
-        )
-        assert results_count == sum(len(row.results) for row in rows)
-
-        for poll, row in zip((polls[0], polls[-1]), (rows[0], rows[-1]), strict=True):
-            assert poll.source == row.source
-            assert poll.fieldwork_start == row.fieldwork_start
-            assert poll.fieldwork_end == row.fieldwork_end
-            assert poll.sample_size == row.sample_size
-            assert poll.turnout == row.turnout
-
-        slug = next(iter(rows[0].results))
-        expected = rows[0].results[slug]
-        result = _results(session, polls[0].id)[slug]
-        assert result.pct == expected.pct
-        assert (result.seats_min, result.seats_max) == (
-            expected.seats_min,
-            expected.seats_max,
-        )
-
-
-# --- Every year table and the campaign start (T1: R5, R6) -------------------
-
-
-def test_silver_covers_year_tables_and_range():  # R5, R6
-    revision_id, path = _newest_snapshot()
-    table_years = {year for year, _ in poll_tables(path.read_text(encoding="utf-8"))}
-    assert {2023, 2024, 2025, 2026} <= table_years
-
-    with _real_session() as session:
-        end_years = set(
-            session.scalars(
-                select(func.extract("year", Poll.fieldwork_end)).where(
-                    Poll.revision_id == revision_id, Poll.fieldwork_end.is_not(None)
-                )
-            )
-        )
-        earliest = session.scalar(
-            select(func.min(Poll.fieldwork_start)).where(
-                Poll.revision_id == revision_id
-            )
-        )
-
-    assert {2023, 2024, 2025, 2026} <= {int(year) for year in end_years}
-    assert date(2023, 7, 23) <= earliest <= date(2023, 8, 31)
-
-
-# --- Completeness arithmetic (T1: R7) ---------------------------------------
-
-
-def test_completeness_arithmetic_no_lost_rows():  # R3, R4, R5
-    from ingestor.polls.adapters.wikipedia_polls import is_separator_row
-
-    revision_id, path = _newest_snapshot()
-    tables = poll_tables(path.read_text(encoding="utf-8"))
-    rows = parse_polls(path.read_text(encoding="utf-8"))
-
-    declared = sum(len(table.rows) for _, table in tables)
-    skipped = 0
-    for _, table in tables:
-        for row in table.rows:
-            if any(cell.header for cell in row.cells):
-                skipped += 1  # two header rows per table
-            elif RESULT_ROW_STYLE in row.attrs.get("style", ""):
-                skipped += 1  # election result row
-            elif is_separator_row(row):
-                skipped += 1  # empty or colspan separator row
-    assert declared == len(rows) + skipped
-
-    if revision_id == 1383194971:
-        assert declared == 603
-        assert len(rows) == 588
-        assert skipped == 15
-
-    with _real_session() as session:
-        loaded = session.scalar(
-            select(func.count())
-            .select_from(Poll)
-            .where(Poll.revision_id == revision_id)
-        )
-    assert loaded == len(rows)
 
 
 # --- Run report (T3: R7-R11) -----------------------------------------------

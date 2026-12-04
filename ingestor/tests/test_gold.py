@@ -601,7 +601,7 @@ def _rows(db, view: str, *where) -> list[dict]:
 
 def test_test_schema_has_gold_matviews(polls_engine):  # R21, R22
     schema = TEST_SCHEMAS["gold"]
-    assert schema != "gold"
+    assert polls_engine.url.database.startswith("votoscope_test_")
     inspector = inspect(polls_engine)
     with polls_engine.connect() as connection:
         kinds = dict(
@@ -1169,7 +1169,7 @@ def test_poll_trend_ordered_by_fieldwork(db):  # R10
 
     with db() as session:
         definition = session.scalar(
-            text("SELECT pg_get_viewdef('polls_test_gold.poll_trend'::regclass)")
+            text("SELECT pg_get_viewdef('gold.poll_trend'::regclass)")
         )
     # The whole ordering is contractual, not just the presence of ORDER BY.
     normalized = " ".join(definition.lower().split()).rstrip(";")

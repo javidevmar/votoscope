@@ -5,6 +5,20 @@
 - Spec: `specs/011_polls_run/` (T1–T7, requirements R1–R15).
 - Sin cambios de modelo, sin código de producción nuevo, sin dependencias nuevas.
 
+## Cambio de criterio (2026-10-19)
+
+- Aprobado por el usuario: se retiran los tests de estado
+  (`test_silver_matches_snapshot_parse`, `test_silver_covers_year_tables_and_range`,
+  `test_completeness_arithmetic_no_lost_rows`). Motivo: leían el `silver` y el
+  `data/raw/` locales; el estado real pasa a **evidencia operativa** (informe y
+  este documento). Al rebasar sobre `main` (2026-12-03) se conserva
+  `test_snapshot_present_and_registered_processed`, el test live de linaje que
+  añadió la feature 21, junto con `_newest_snapshot` / `_real_session`.
+- La infraestructura de tests (`ingestor/tests/conftest.py`) deja de usar
+  esquemas dentro de la BD configurada: crea una **base de datos temporal por
+  sesión** (`votoscope_test_<pid>`) desde la BD de mantenimiento `postgres` y la
+  borra al terminar. El suite ya no depende de que exista la BD de la aplicación.
+
 ## Evidencia de la ejecución real (T2)
 
 Página: «Opinion polling for the 2026 Spanish general election».
@@ -65,19 +79,28 @@ el comportamiento previsto ante deriva/novedades de la fuente. No aplica
   fuera de alcance, avisos y cotejo de 6 sondeos.
 - `.agents/data-sources.md` — sección «Sondeos (Wikipedia)» (formato, rarezas
   estructurales y de valores, licencia CC BY-SA y enlace `oldid`).
-- `ingestor/tests/test_polls_run.py` — tests de estado (solo lectura) y de
-  documentos.
+- `ingestor/tests/test_polls_run.py` — tests de documentos (informe y sección
+  de la fuente) y el test live de linaje de la feature 21.
 
 ## Verificación
 
-- `cd ingestor && uv run pytest -q` → **138 passed**.
-- `uv run pytest tests/test_polls_run.py -q` → **8 passed**.
+- `cd ingestor && uv run pytest -q` → **136 passed**.
+- `uv run pytest tests/test_polls_run.py -q` → **5 passed** (1 live de linaje de la 21 + 4 de documentos).
+- `DATABASE_URL=postgresql+psycopg://votoscope:votoscope@localhost:5434/does_not_exist uv run pytest -q` → **136 passed** en el estado original de la rama: el fixture crea su BD temporal y no necesita que exista la BD configurada.
+- `docker compose exec -T db psql -U votoscope -d votoscope -c "\l"` → sin bases `votoscope_test_*` tras el suite (el teardown las borra).
 - `uv run ruff check .` → limpio.
 - `uv run ruff format --check .` → limpio.
 - `uv run alembic check` (dentro de `./init.sh`) → sin drift.
 - `./init.sh` → **exit 0** (puerta verde): tras cerrar la #10 solo queda la #11
-  en `in_progress`; pasos 4–5 verdes (ruff, **138 passed**, `alembic check` sin
+  en `in_progress`; pasos 4–5 verdes (ruff, **136 passed**, `alembic check` sin
   drift). T7 cerrada con esta evidencia.
+
+### Rebase sobre main (2026-12-03)
+
+- Rama rebasada sobre la feature 21 (#25), conservando el test live de linaje.
+- `cd ingestor && uv run pytest -q` → **331 passed**.
+- `./init.sh` → **exit 0** (ruff, 331 tests, web, `alembic check`).
+- Sin bases `votoscope_test_*` tras el suite (teardown correcto).
 
 ### Cambios del review aplicados
 
@@ -90,16 +113,25 @@ el comportamiento previsto ante deriva/novedades de la fuente. No aplica
 
 ## Trazabilidad R ↔ test
 
-| Requirement | Test |
+R1–R7 se verifican con **evidencia operativa** (comandos y SQL reproducible en
+`docs/ingestor/polls-run.md` y en este documento), no con tests de estado
+(decisión aprobada el 2026-10-19).
+
+Contrato actual (feature 21): `fetch-polls` escribe en `bronze.poll_snapshot` y la
+carga normal es `ingest-polls --from-bronze`. La evidencia de esta tabla es la
+revisión `1383194971` (588 polls, 6.285 resultados); la ejecución original de la
+feature 11 usó `1380859635` (575/6.125) y queda como histórico.
+
+| Requirement | Evidencia / test |
 | --- | --- |
-| R1 | `test_snapshot_present_and_registered_processed` — el `{revid}.wikitext` más reciente existe y es el de bronce |
-| R2 | `test_snapshot_present_and_registered_processed` — fila de `bronze.ingestion` por sha256: `processed`, `source=wikipedia-en`, `file_path` relativo a `RAW_DIR` |
-| R3 | `test_silver_matches_snapshot_parse` — `count(poll where revision_id=revid)` = filas de `parse_polls`; primera/última fila cotejadas (firma, fechas, muestra, turnout) |
-| R4 | `test_silver_matches_snapshot_parse` — `count(poll_result)` = resultados del parseo; un resultado cotejado por slug de `party` (pct y escaños) |
-| R5 | `test_silver_covers_year_tables_and_range` — `poll_tables` cubre 2023–2026 y hay ≥1 `poll` con `fieldwork_end` en cada año |
-| R6 | `test_silver_covers_year_tables_and_range` — `min(fieldwork_start)` entre 2023-07-23 y 2023-08-31 |
-| R7 | `test_completeness_arithmetic_no_lost_rows` (declaradas = cargadas + cabeceras + separadoras + resultados; cargadas de `silver` = parseadas) y `test_docs_polls_run_completeness` (`Completitud`, `584`, `cabecera`, `separadora`, `resultado`) |
-| R8 | `test_docs_polls_run_completeness` (`fetch-polls`, `ingest-polls`, `select count(*)`, `silver.poll`, `silver.poll_result`, `bronze.ingestion`, `revision_id`, `oldid=`) |
+| R1 | Evidencia operativa — `fetch-polls` guarda la revisión `1383194971` en `bronze.poll_snapshot` (`page`, `wikitext`, sha256 `75870f5b…`, estado `processed`); SQL y comandos en el informe y en [`progress/impl_bronze_poll_snapshots.md`](impl_bronze_poll_snapshots.md) |
+| R2 | Evidencia operativa — `ingest-polls --from-bronze` marca el snapshot `processed` y carga silver; `bronze.ingestion` no recibe filas de sondeos (R24 de la 21) |
+| R3 | Evidencia operativa — 588 `silver.poll` con `revision_id=1383194971`, igual a las filas parseadas del snapshot |
+| R4 | Evidencia operativa — 6.285 `silver.poll_result` del snapshot |
+| R5 | Evidencia operativa — anualidades del trabajo de campo: 2023=71, 2024=168, 2025=178, 2026=171 |
+| R6 | Evidencia operativa — `min(fieldwork_start)=2023-07-24` (dentro de 23-jul / 31-ago-2023); `max(fieldwork_end)=2026-10-30` |
+| R7 | Evidencia operativa — tabla de completitud 603 = 588 + 15 y método SQL en el informe; `test_docs_polls_run_completeness` fija las subcadenas (`Completitud`, `584`, `cabecera`, `separadora`, `resultado`) |
+| R8 | `test_docs_polls_run_completeness` (`fetch-polls`, `ingest-polls`, `select count(*)`, `silver.poll`, `silver.poll_result`, `bronze.poll_snapshot`, `bronze.ingestion`, `revision_id`, `oldid=`) |
 | R9 | `test_docs_polls_run_completeness` (`Lead`, `Fuera de alcance`, `FA`) |
 | R10 | `test_docs_polls_run_completeness` (`FA`, `66–67`; el informe añade `FV`) |
 | R11 | `test_docs_polls_run_cotejo` — ≥5 filas de tabla tras `## Cotejo`, cada una con `%` y `escañ` (el informe trae 6) |
