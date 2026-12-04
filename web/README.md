@@ -54,7 +54,7 @@ lib/                        # format.ts, hemicycle.ts, logging.ts y utils.ts
 tests/                      # *.test.ts con node --test
 ```
 
-- **Rutas**: `/` (portada), `/elecciones` (todas las elecciones por fecha descendente) y `/elecciones/[id]` (resumen, participación/abstención, hemiciclo, barras y tabla; `404` si el id es inválido o no existe).
+- **Rutas**: `/` (portada), `/elecciones` (todas las elecciones por fecha descendente) y `/elecciones/[id]` (resumen, participación/abstención, hemiciclo y tabla; `404` si el id es inválido o no existe).
 - **BFF**: toda consulta a PostgreSQL o a servicios externos vive en `app/api/`; las páginas y componentes no importan `pg` ni contienen SQL. Las páginas (Server Components `force-dynamic`) importan los servicios de `app/api/_lib/gold.ts` y los ejecutan en servidor; el navegador solo puede llamar a `/api/*`. Endpoints `GET` con `Cache-Control: no-store`: `/api/gold/latest-election`, `/api/gold/national-results`, `/api/gold/elections`, `/api/gold/elections/[id]` y `/api/gold/elections/[id]/series` (detalle y series validan `id` y `method`).
 - **Rol `votoscope_web`**: solo lectura sobre `gold` (sin acceso a `silver`/`bronze`), creado por la migración del ingestador.
 - **UI**: Tailwind CSS 4 + shadcn/ui (`components.json`, tokens de Stitch en `app/globals.css`, tipografía `Inter`) y gráficos con `recharts`/`react-is`. Para añadir componentes: `pnpm dlx shadcn@latest add <componente>`.

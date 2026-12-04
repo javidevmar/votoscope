@@ -21,7 +21,7 @@ Next.js 16 (App Router, TypeScript), pnpm 10.28, Tailwind CSS 4 y shadcn/ui. Lay
   - `app/api/_lib/params.ts` — validación de query params (`parseElectionId`, `parseSeatMethod`).
   - `app/api/_lib/elections.ts` — DTOs y handlers inyectables `handleListElections`, `handleGetElectionDetail` y `handleGetElectionSeries` (`Cache-Control: no-store`; `400`/`404`/`500` enmascarados y logueados).
   - `app/api/gold/latest-election/route.ts`, `app/api/gold/national-results/route.ts`, `app/api/gold/elections/route.ts`, `app/api/gold/elections/[id]/route.ts` y `app/api/gold/elections/[id]/series/route.ts` — Route Handlers `GET` `force-dynamic` con `no-store`.
-- `components/` — `app-shell.tsx` (sidebar de escritorio, cabecera móvil, único `<main>` y pie de atribución de Stitch), `site-nav.tsx` (Client Component con `Sheet`), `seat-hemicycle.tsx`, `national-results-chart.tsx` y `national-results-table.tsx`; `components/ui/` con los componentes shadcn/ui (`badge`, `button`, `card`, `chart`, `separator`, `sheet`, `table`).
+- `components/` — `app-shell.tsx` (sidebar de escritorio, cabecera móvil, único `<main>` y pie de atribución de Stitch), `site-nav.tsx` (Client Component con `Sheet`), `seat-hemicycle.tsx` y `national-results-table.tsx`; `components/ui/` con los componentes shadcn/ui (`badge`, `button`, `card`, `chart`, `separator`, `sheet`, `table`).
 - `lib/` — `lib/format.ts` (formato `es-ES` y fechas sin deriva horaria), `lib/hemicycle.ts` (geometría del hemiciclo, umbral de mayoría, fusión de escaños y métricas de participación), `logging.ts` y `utils.ts` (`cn`).
 - `tests/` — tests con `node --test` (ver abajo).
 

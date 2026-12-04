@@ -8,14 +8,13 @@ import {
   getNationalSeats,
 } from "@/app/api/_lib/gold.ts";
 import { parseElectionId } from "@/app/api/_lib/params.ts";
-import { NationalResultsBarChart } from "@/components/national-results-chart";
 import { NationalResultsTable } from "@/components/national-results-table";
 import { SeatHemicycle } from "@/components/seat-hemicycle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardDescription,
+  CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -61,7 +60,7 @@ export default async function ElectionDetailPage({
   const turnout = computeTurnoutBreakdown(election);
   const totalSeats = standings.reduce((total, party) => total + party.seats, 0);
 
-  const metrics = [
+  const metrics: { label: string; value: string; detail?: string }[] = [
     {
       label: "Censo",
       value: formatInteger(turnout.census),
@@ -70,7 +69,6 @@ export default async function ElectionDetailPage({
     {
       label: "Votantes",
       value: formatInteger(turnout.voters),
-      detail: "participación",
     },
     {
       label: "Participación",
@@ -136,23 +134,37 @@ export default async function ElectionDetailPage({
         </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <Card key={metric.label}>
+      <section className="grid gap-4 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
+          <SeatHemicycle standings={standings} />
+        </div>
+        <div className="min-w-0 h-full lg:col-span-4">
+          <Card className="h-full">
             <CardHeader>
-              <CardDescription>{metric.label}</CardDescription>
-              <CardTitle className="text-2xl tabular-nums">
-                {metric.value}
-              </CardTitle>
-              <CardDescription>{metric.detail}</CardDescription>
+              <CardTitle>Resumen</CardTitle>
             </CardHeader>
+            <CardContent className="flex-1">
+              <dl className="grid h-full grid-cols-2 content-between gap-x-4">
+                {metrics.map((metric) => (
+                  <div key={metric.label}>
+                    <dt className="text-sm text-muted-foreground">
+                      {metric.label}
+                    </dt>
+                    <dd className="font-medium tabular-nums">
+                      {metric.value}
+                      {metric.detail ? (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {metric.detail}
+                        </span>
+                      ) : null}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </CardContent>
           </Card>
-        ))}
+        </div>
       </section>
-
-      <SeatHemicycle standings={standings} />
-
-      <NationalResultsBarChart standings={standings} />
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold tracking-tight">

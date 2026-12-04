@@ -3,7 +3,6 @@ import {
   computeMajorityThreshold,
   computeTurnoutBreakdown,
   mergeNationalResultsWithSeats,
-  selectNationalBarParties,
   selectSeatChartMode,
 } from "../../../lib/hemicycle.ts";
 import type {
@@ -185,7 +184,6 @@ export async function handleGetElectionSeries(
       majorityThreshold: computeMajorityThreshold(totalSeats),
       seatChartMode: selectSeatChartMode(totalSeats),
       seats: merged.filter((entry) => entry.seats > 0),
-      voteBars: selectNationalBarParties(merged),
       turnout: computeTurnoutBreakdown(election),
     },
     { headers: NO_STORE_HEADERS },

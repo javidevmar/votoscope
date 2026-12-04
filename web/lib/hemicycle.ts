@@ -186,24 +186,6 @@ export function mergeNationalResultsWithSeats(
 }
 
 /**
- * Bar-chart candidatures: only those strictly above `minPct` of the national
- * vote (null `pct` excluded), regardless of seats, ordered by votes descending.
- */
-export function selectNationalBarParties(
-  standings: readonly NationalPartyStandingDto[],
-  minPct = 3,
-): NationalPartyStandingDto[] {
-  return standings
-    .filter((entry) => entry.pct !== null && entry.pct > minPct)
-    .sort(
-      (a, b) =>
-        b.votes - a.votes ||
-        a.partyName.localeCompare(b.partyName) ||
-        a.partyId - b.partyId,
-    );
-}
-
-/**
  * Splits merged standings into the seat-holding candidatures (always visible)
  * and the rest (grouped behind an accessible disclosure), preserving order.
  */

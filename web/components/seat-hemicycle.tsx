@@ -105,7 +105,7 @@ export function SeatHemicycle({ standings }: SeatHemicycleProps) {
               viewBox={`0 0 ${HEMICYCLE_VIEWBOX.width} ${HEMICYCLE_VIEWBOX.height}`}
               role="img"
               aria-label={`Hemiciclo con ${layout.totalSeats} escaños`}
-              className="mx-auto w-full max-w-[520px]"
+              className="mx-auto h-auto w-full max-w-[520px]"
             >
               {layout.dots.map((dot, index) => (
                 <circle
