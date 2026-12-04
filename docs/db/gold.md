@@ -79,6 +79,8 @@ refrescos; es el precio de responder en milisegundos).
 | --- | --- | --- |
 | Elecciones — índice (`/elecciones`) | `election_summary` | todas las elecciones, `order by election_date desc, election_id desc` |
 | Elecciones — ficha (`/elecciones/[id]`) | `election_summary` + `result_by_area` + `election_seat` | `election_id = …`; resultados `level = 'national'`; escaños `method = 'dhondt'` con `sum(seats)` agrupado por `party_id` |
+| Elecciones — desglose por CCAA (`/elecciones/[id]` y `/elecciones/[id]/ccaa/[code]`) | `result_by_area` + `election_seat` + `station_turnout` | `election_id = $1 and level = 'community'` (`order by community_ine_code asc, votes desc, party_id asc`); escaños por CCAA sumando `election_seat.seats` (`election_id = $1 and method = $2`, `'dhondt'` por defecto) vía `join gold.result_by_area` (`level = 'province'`, `province_ine_code`, `party_id`) agrupado por `(community_ine_code, party_id)`; resumen de participación y votos sumando `station_turnout` (`election_id = $1 and community_ine_code = $2 group by community_ine_code`) (BFF `GET /api/gold/elections/[id]/territory?level=community`) |
+| Elecciones — desglose provincial (`/elecciones/[id]/ccaa/[code]` y `/elecciones/[id]/provincia/[code]`) | `result_by_area` + `election_seat` + `station_turnout` | `election_id = $1 and level = 'province' and community_ine_code = $2` (provincias de una CCAA) o `election_id = $1 and level = 'province' and province_ine_code = $2` (ficha provincial); escaños desde `election_seat` (`election_id = $1 and method = $2`) filtrado por `community_ine_code` vía `join gold.result_by_area` (`level = 'province'`) o directo por `province_ine_code`; resumen de participación y votos sumando `station_turnout` (`election_id = $1 and province_ine_code = $2 group by province_ine_code`) (BFF `GET /api/gold/elections/[id]/territory?level=province&community=…\|province=…`) |
 | Resultados — portada (última general) | `election_summary` | `order by election_date desc limit 1` |
 | Resultados — nacional | `result_by_area` | `election_id = … and level = 'national'` |
 | Resultados — mapa de CCAA | `result_by_area` | `election_id = … and level = 'community'` |
@@ -103,7 +105,10 @@ refrescos; es el precio de responder en milisegundos).
   votos válidos del área o mesa × 100, redondeado a 2 decimales; `NULL` si el
   denominador es 0.
 - **`turnout_pct`** = votantes / censo × 100, redondeado a 2 decimales; `NULL`
-  si el censo es 0.
+  si el censo es 0. El turnout de una comunidad autónoma o provincia se agrega
+  desde `gold.station_turnout` sumando por mesa (`SUM(census)`, `SUM(voters)`,
+  `SUM(valid_votes)`, etc.) filtrado por `community_ine_code` o
+  `province_ine_code`, no desde las filas de `result_by_area`.
 - **`party_color`** puede ser `NULL` (la web usa su color por defecto para esa
   marca); `municipality_name` también puede ser `NULL` (municipios extintos sin
   nombre en la fuente).
@@ -115,7 +120,10 @@ refrescos; es el precio de responder en milisegundos).
   Guarda solo partidos con `seats > 0` (grano `(election_id, method,
   province_ine_code, party_id)`, `CHECK (seats > 0)`); el total nacional de un
   partido es la suma de sus provincias y todas las provincias de una elección
-  suman `350`.
+  suman `350`. El total de una comunidad autónoma se obtiene sumando
+  `gold.election_seat.seats` sobre sus provincias mediante su relación 1 a 1 con
+  `gold.result_by_area` (`level = 'province'`), sin añadir columnas ni vistas
+  nuevas.
 - **`method`**: columna de vocabulario extensible; `'dhondt'` es el método por
   defecto (LOREG Art. 163: umbral del 3% por provincia, cocientes exactos y
   desempate por más votos). Otros métodos se registran con `register_method()`
