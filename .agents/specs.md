@@ -35,6 +35,16 @@ and in each feature's `acceptance` list in `feature_list.json`. The
 `spec-author` reads those and absorbs into the spec whatever the feature needs;
 a spec references only topic docs, sibling specs and code.
 
+## Delegación por tipo de trabajo
+
+Política del proyecto: el **diseño gráfico** (pantallas, maquetas, tokens,
+auditorías visuales) y el **diseño de specs** (`spec-author`: `requirements.md`,
+`design.md`, `tasks.md`) se delegan **siempre** a **Antigravity Gemini 4 Neon con
+`thought_level: xhigh`** («Neon Extra»). La **implementación y los tests** se
+delegan a **DeepSeek V4.1 Flash** (`opencode-go`). El proveedor `antigravity`
+solo se usa con `delegate_task` (la herramienta `subagent` no lo expone) y el
+hijo delegado no hereda el rol: el brief debe ser completo y autosuficiente.
+
 ## Vertical slices (default)
 
 A vertical slice is the default scope: a feature should be one thin, demoable
