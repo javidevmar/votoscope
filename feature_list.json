@@ -357,14 +357,14 @@
       "title": "Desglose territorial por CCAA y provincia",
       "description": "El detalle de elección añade los resultados por comunidad autónoma y provincia, con selección de CCAA.",
       "acceptance": [
-        "/elecciones/[id] añade el desglose por CCAA desde gold.result_by_area (level = 'community') con votos, % y escaños",
-        "la selección de una CCAA muestra sus provincias (level = 'province') con votos, % y escaños, por enlace con query param validado",
-        "los gráficos de escaños siguen la regla de Stitch: círculos en el nacional y half-donut en ámbitos con menos de 25 escaños",
+        "/elecciones/[id] añade el desglose por CCAA desde gold.result_by_area (level = 'community') con votos, % y escaños, enlazado a la página de cada comunidad",
+        "las fichas de CCAA (/elecciones/[id]/ccaa/[code]) y provincia (/elecciones/[id]/provincia/[code]) son páginas independientes con código INE validado (404 si inválido/inexistente), breadcrumbs enlazados y la misma ficha reutilizada con los mismos 8 datos de participación/votos que el nacional (agregados desde gold.station_turnout); la CCAA muestra debajo sus provincias (level = 'province') enlazadas y la provincia enlaza de vuelta a su CCAA",
+        "los gráficos de escaños mantienen el hemiciclo de círculos con guía de mayoría en el nacional y usan donut completo (sin línea divisoria de mayoría) en CCAA y provincia",
         "BFF: servicios con validación del nivel y de los códigos INE; sin SQL ni credenciales fuera del BFF",
         "tests herméticos y contrato de docs/db/gold.md actualizado"
       ],
       "sdd": true,
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": 25,
