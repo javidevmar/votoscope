@@ -1,0 +1,206 @@
+"use client";
+
+import type { NationalPartyStandingDto } from "@/lib/dto.ts";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import { PARTY_FALLBACK_COLOR, formatInteger } from "@/lib/format.ts";
+import {
+  HEMICYCLE_VIEWBOX,
+  buildHemicycleDots,
+  computeMajorityGuide,
+  selectSeatChartMode,
+} from "@/lib/hemicycle.ts";
+import { Cell, Pie, PieChart } from "recharts";
+
+type SeatHemicycleProps = {
+  standings: readonly NationalPartyStandingDto[];
+};
+
+const SEATS_LABEL = "escaños";
+
+export function SeatHemicycle({ standings }: SeatHemicycleProps) {
+  const layout = buildHemicycleDots(standings);
+  const mode = selectSeatChartMode(layout.totalSeats);
+  const partiesWithSeats = standings.filter((party) => party.seats > 0);
+
+  if (mode === "empty") {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Hemiciclo</CardTitle>
+          <CardDescription>
+            Todavía no hay escaños calculados para esta elección.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  const chartConfig: ChartConfig = Object.fromEntries(
+    partiesWithSeats.map((party) => [
+      party.partyName,
+      {
+        label: party.partyName,
+        color: party.partyColor ?? PARTY_FALLBACK_COLOR,
+      },
+    ]),
+  );
+  const donutData = partiesWithSeats.map((party) => ({
+    partyId: party.partyId,
+    partyName: party.partyName,
+    seats: party.seats,
+    fill: party.partyColor ?? PARTY_FALLBACK_COLOR,
+  }));
+  const majorityGuide = computeMajorityGuide(layout.totalSeats);
+  const majorityGuideLine =
+    majorityGuide === null
+      ? null
+      : {
+          x1: HEMICYCLE_VIEWBOX.cx + 104 * Math.cos(majorityGuide),
+          y1: HEMICYCLE_VIEWBOX.cy - 104 * Math.sin(majorityGuide),
+          x2: HEMICYCLE_VIEWBOX.cx + 245 * Math.cos(majorityGuide),
+          y2: HEMICYCLE_VIEWBOX.cy - 245 * Math.sin(majorityGuide),
+        };
+  const majorityLabel =
+    majorityGuide === null
+      ? null
+      : {
+          x: HEMICYCLE_VIEWBOX.cx + 252 * Math.cos(majorityGuide),
+          y: HEMICYCLE_VIEWBOX.cy - 252 * Math.sin(majorityGuide),
+        };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-1">
+            <CardTitle>Hemiciclo</CardTitle>
+            <CardDescription>
+              {formatInteger(layout.totalSeats)} escaños repartidos
+            </CardDescription>
+          </div>
+          {layout.majorityThreshold ? (
+            <Badge variant="secondary" className="tabular-nums">
+              Mayoría absoluta: {formatInteger(layout.majorityThreshold)}
+            </Badge>
+          ) : null}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {mode === "circles" ? (
+          <div className="relative">
+            <svg
+              viewBox={`0 0 ${HEMICYCLE_VIEWBOX.width} ${HEMICYCLE_VIEWBOX.height}`}
+              role="img"
+              aria-label={`Hemiciclo con ${layout.totalSeats} escaños`}
+              className="mx-auto w-full max-w-[520px]"
+            >
+              {layout.dots.map((dot, index) => (
+                <circle
+                  key={`${dot.partyId}-${index}`}
+                  cx={dot.cx}
+                  cy={dot.cy}
+                  r={dot.r}
+                  fill={dot.color}
+                />
+              ))}
+              {majorityGuideLine ? (
+                <line
+                  {...majorityGuideLine}
+                  stroke="var(--text-muted)"
+                  strokeDasharray="5 5"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                />
+              ) : null}
+              {majorityLabel ? (
+                <text
+                  x={majorityLabel.x}
+                  y={majorityLabel.y}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fill="var(--text-muted)"
+                  fontSize={12}
+                  fontWeight={600}
+                >
+                  {formatInteger(layout.majorityThreshold ?? 0)}
+                </text>
+              ) : null}
+            </svg>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center">
+              <span className="text-3xl font-semibold tabular-nums">
+                {formatInteger(layout.totalSeats)}
+              </span>
+              <span className="text-xs text-muted-foreground">{SEATS_LABEL}</span>
+            </div>
+          </div>
+        ) : (
+          <div className="relative mx-auto max-w-[360px]">
+            <ChartContainer
+              config={chartConfig}
+              className="aspect-square w-full"
+            >
+              <PieChart>
+                <ChartTooltip
+                  content={<ChartTooltipContent nameKey="partyName" />}
+                />
+                <Pie
+                  data={donutData}
+                  dataKey="seats"
+                  nameKey="partyName"
+                  startAngle={180}
+                  endAngle={0}
+                  innerRadius="58%"
+                  outerRadius="92%"
+                  paddingAngle={2}
+                  strokeWidth={0}
+                >
+                  {donutData.map((entry) => (
+                    <Cell key={entry.partyId} fill={entry.fill} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ChartContainer>
+            <div className="pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center">
+              <span className="text-3xl font-semibold tabular-nums">
+                {formatInteger(layout.totalSeats)}
+              </span>
+              <span className="text-xs text-muted-foreground">{SEATS_LABEL}</span>
+            </div>
+          </div>
+        )}
+
+        <ul className="flex flex-wrap gap-x-4 gap-y-2">
+          {partiesWithSeats.map((party) => (
+            <li
+              key={party.partyId}
+              className="flex items-center gap-2 text-sm"
+            >
+              <span
+                aria-hidden
+                className="size-2.5 rounded-full"
+                style={{
+                  backgroundColor: party.partyColor ?? PARTY_FALLBACK_COLOR,
+                }}
+              />
+              <span className="text-muted-foreground">{party.partyName}</span>
+              <span className="font-medium tabular-nums">{party.seats}</span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
