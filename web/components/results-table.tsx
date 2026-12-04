@@ -19,8 +19,9 @@ import {
   splitSeatlessParties,
 } from "@/lib/hemicycle.ts";
 
-type NationalResultsTableProps = {
+export type ResultsTableProps = {
   standings: readonly NationalPartyStandingDto[];
+  emptyMessage?: string;
 };
 
 function ResultsColGroup() {
@@ -86,14 +87,16 @@ function PartyRow({
   );
 }
 
-export function NationalResultsTable({
+/** Shared shadcn results table with scoped headers and adaptive 0-50% bars. */
+export function ResultsTable({
   standings,
-}: NationalResultsTableProps) {
+  emptyMessage = "Sin resultados disponibles para esta elección.",
+}: ResultsTableProps) {
   if (standings.length === 0) {
     return (
       <Card>
         <CardContent className="py-10 text-center text-muted-foreground">
-          Sin resultados nacionales para esta elección.
+          {emptyMessage}
         </CardContent>
       </Card>
     );

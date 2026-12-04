@@ -60,11 +60,19 @@ function assertReadOnlyGoldSelect(sql: string, name: string): void {
 test("every GOLD_SQL entry is a single read-only SELECT over contract views", async () => {
   const entries = Object.entries(GOLD_SQL);
   assert.deepEqual(Object.keys(GOLD_SQL).sort(), [
+    "community_results",
+    "community_seats",
+    "community_turnout",
     "election_by_id",
     "elections",
     "latest_election",
     "national_results",
     "national_seats",
+    "province_results_by_code",
+    "province_results_by_community",
+    "province_seats_by_code",
+    "province_seats_by_community",
+    "province_turnout",
   ]);
   for (const [name, sql] of entries) assertReadOnlyGoldSelect(sql, name);
   assert.equal(GOLD_SQL.latest_election, SQL_LATEST_ELECTION);
@@ -74,6 +82,38 @@ test("every GOLD_SQL entry is a single read-only SELECT over contract views", as
   const gold = await import("../app/api/_lib/gold.ts");
   assert.equal(GOLD_SQL.election_by_id, exportedSql(gold, "SQL_ELECTION_BY_ID"));
   assert.equal(GOLD_SQL.national_seats, exportedSql(gold, "SQL_NATIONAL_SEATS"));
+  assert.equal(
+    GOLD_SQL.community_results,
+    exportedSql(gold, "SQL_COMMUNITY_RESULTS"),
+  );
+  assert.equal(
+    GOLD_SQL.community_seats,
+    exportedSql(gold, "SQL_COMMUNITY_SEATS"),
+  );
+  assert.equal(
+    GOLD_SQL.province_results_by_community,
+    exportedSql(gold, "SQL_PROVINCE_RESULTS_BY_COMMUNITY"),
+  );
+  assert.equal(
+    GOLD_SQL.province_seats_by_community,
+    exportedSql(gold, "SQL_PROVINCE_SEATS_BY_COMMUNITY"),
+  );
+  assert.equal(
+    GOLD_SQL.province_results_by_code,
+    exportedSql(gold, "SQL_PROVINCE_RESULTS_BY_CODE"),
+  );
+  assert.equal(
+    GOLD_SQL.province_seats_by_code,
+    exportedSql(gold, "SQL_PROVINCE_SEATS_BY_CODE"),
+  );
+  assert.equal(
+    GOLD_SQL.community_turnout,
+    exportedSql(gold, "SQL_COMMUNITY_TURNOUT"),
+  );
+  assert.equal(
+    GOLD_SQL.province_turnout,
+    exportedSql(gold, "SQL_PROVINCE_TURNOUT"),
+  );
 });
 
 // R2: the latest election is the one with the highest election_date.
@@ -147,4 +187,222 @@ test("national seats query sums election_seat per party and method", async () =>
     sql,
     /\border\s+by\s+seats\s+desc\s*,\s*party_id\s+asc\b/i,
   );
+});
+
+// R2, R11, R17: community results are one read-only SELECT over
+// gold.result_by_area filtered by election and level = 'community'.
+test("community results query filters by $1 and level = 'community'", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_COMMUNITY_RESULTS");
+
+  assertReadOnlyGoldSelect(sql, "community_results");
+  assert.match(sql, /\bfrom\s+gold\.result_by_area\b/i);
+  assert.match(sql, /\bwhere\s+election_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\blevel\s*=\s*'community'/i);
+  for (const column of [
+    "community_ine_code",
+    "community_name",
+    "party_id",
+    "party_slug",
+    "party_name",
+    "party_color",
+    "votes",
+    "pct",
+  ]) {
+    assert.match(sql, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    sql,
+    /\border\s+by\s+community_ine_code\s+asc\s*,\s*votes\s+desc\s*,\s*party_id\s+asc\b/i,
+  );
+});
+
+// R1, R8, R11, R17: community seats sum election_seat per community and party,
+// joining result_by_area at province level to recover the community_ine_code.
+test("community seats query sums election_seat per community and party", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_COMMUNITY_SEATS");
+
+  assertReadOnlyGoldSelect(sql, "community_seats");
+  assert.match(sql, /\bfrom\s+gold\.election_seat\b/i);
+  assert.match(sql, /\bjoin\s+gold\.result_by_area\b/i);
+  assert.match(sql, /\blevel\s*=\s*'province'/i);
+  assert.match(sql, /\bsum\s*\(\s*[a-z_]*\.?seats\s*\)/i);
+  assert.match(sql, /\belection_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\bmethod\s*=\s*\$2\b/i);
+  assert.match(sql, /\bcommunity_ine_code\b/i);
+  assert.match(sql, /\bgroup\s+by\b[\s\S]*\bcommunity_ine_code\b/i);
+  assert.match(sql, /\bparty_id\b/i);
+  assert.match(
+    sql,
+    /\border\s+by\s+[a-z_]*\.?community_ine_code\s+asc\b/i,
+  );
+});
+
+// R4, R11, R17: provincial results of a community are one read-only SELECT over
+// gold.result_by_area filtered by election, level = 'province' and community.
+test("province results by community query filters by $1, level and community code", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_PROVINCE_RESULTS_BY_COMMUNITY");
+
+  assertReadOnlyGoldSelect(sql, "province_results_by_community");
+  assert.match(sql, /\bfrom\s+gold\.result_by_area\b/i);
+  assert.match(sql, /\bwhere\s+election_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\blevel\s*=\s*'province'/i);
+  assert.match(sql, /\bcommunity_ine_code\s*=\s*\$2\b/i);
+  for (const column of [
+    "community_ine_code",
+    "community_name",
+    "province_ine_code",
+    "province_name",
+    "party_id",
+    "party_slug",
+    "party_name",
+    "party_color",
+    "votes",
+    "pct",
+  ]) {
+    assert.match(sql, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    sql,
+    /\border\s+by\s+province_ine_code\s+asc\s*,\s*votes\s+desc\s*,\s*party_id\s+asc\b/i,
+  );
+});
+
+// R4, R11, R17: seats of every province in a community join election_seat with
+// result_by_area (level = 'province') and filter by community code.
+test("province seats by community query joins results and filters by community", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_PROVINCE_SEATS_BY_COMMUNITY");
+
+  assertReadOnlyGoldSelect(sql, "province_seats_by_community");
+  assert.match(sql, /\bfrom\s+gold\.election_seat\b/i);
+  assert.match(sql, /\bjoin\s+gold\.result_by_area\b/i);
+  assert.match(sql, /\blevel\s*=\s*'province'/i);
+  assert.match(sql, /\belection_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\bmethod\s*=\s*\$2\b/i);
+  assert.match(sql, /\bcommunity_ine_code\s*=\s*\$3\b/i);
+  assert.match(sql, /\bprovince_ine_code\b/i);
+  assert.match(sql, /\bparty_id\b/i);
+  assert.match(sql, /\bseats\b/i);
+  assert.doesNotMatch(sql, /\bsum\s*\(/i, "devuelve filas por provincia y partido");
+  assert.match(
+    sql,
+    /\border\s+by\s+[a-z_]*\.?province_ine_code\s+asc\s*,\s*[a-z_]*\.?seats\s+desc\s*,\s*[a-z_]*\.?party_id\s+asc\b/i,
+  );
+});
+
+// R13, R11, R17: one province's results are filtered by province_ine_code = $2.
+test("province results by code query filters by $1, level and province code", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_PROVINCE_RESULTS_BY_CODE");
+
+  assertReadOnlyGoldSelect(sql, "province_results_by_code");
+  assert.match(sql, /\bfrom\s+gold\.result_by_area\b/i);
+  assert.match(sql, /\bwhere\s+election_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\blevel\s*=\s*'province'/i);
+  assert.match(sql, /\bprovince_ine_code\s*=\s*\$2\b/i);
+  for (const column of [
+    "community_ine_code",
+    "community_name",
+    "province_ine_code",
+    "province_name",
+    "party_id",
+    "party_slug",
+    "party_name",
+    "party_color",
+    "votes",
+    "pct",
+  ]) {
+    assert.match(sql, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    sql,
+    /\border\s+by\s+votes\s+desc\s*,\s*party_id\s+asc\b/i,
+  );
+});
+
+// R13, R11, R17: one province's seats come from election_seat by province code.
+test("province seats by code query filters election_seat by province code", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_PROVINCE_SEATS_BY_CODE");
+
+  assertReadOnlyGoldSelect(sql, "province_seats_by_code");
+  assert.match(sql, /\bfrom\s+gold\.election_seat\b/i);
+  assert.match(sql, /\bwhere\s+election_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\bmethod\s*=\s*\$2\b/i);
+  assert.match(sql, /\bprovince_ine_code\s*=\s*\$3\b/i);
+  for (const column of ["province_ine_code", "party_id", "seats"]) {
+    assert.match(sql, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    sql,
+    /\border\s+by\s+seats\s+desc\s*,\s*party_id\s+asc\b/i,
+  );
+});
+
+// R4, R5, R11, R17: the community turnout is one read-only SELECT over
+// gold.station_turnout summing every count and recomputing the turnout with the
+// same formula as gold.election_summary, grouped so an empty scope returns 0 rows.
+test("community turnout query aggregates station_turnout by community", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_COMMUNITY_TURNOUT");
+
+  assertReadOnlyGoldSelect(sql, "community_turnout");
+  assert.match(sql, /\bfrom\s+gold\.station_turnout\b/i);
+  for (const column of [
+    "census",
+    "null_votes",
+    "blank_votes",
+    "candidature_votes",
+    "valid_votes",
+    "voters",
+  ]) {
+    assert.match(
+      sql,
+      new RegExp(`\\bsum\\s*\\(\\s*${column}\\s*\\)`, "i"),
+      `suma ${column}`,
+    );
+  }
+  assert.match(
+    sql,
+    /\bround\s*\(\s*sum\s*\(\s*voters\s*\)\s*\*\s*100\.0\s*\/\s*nullif\s*\(\s*sum\s*\(\s*census\s*\)\s*,\s*0\s*\)\s*,\s*2\s*\)/i,
+    "ROUND(SUM(voters) * 100.0 / NULLIF(SUM(census), 0), 2)",
+  );
+  assert.match(sql, /\bwhere\s+election_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\bcommunity_ine_code\s*=\s*\$2\b/i);
+  assert.match(sql, /\bgroup\s+by\s+community_ine_code\b/i);
+});
+
+// R4, R5, R11, R17: the province turnout mirrors the community one filtering by
+// province_ine_code and grouping by it.
+test("province turnout query aggregates station_turnout by province", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_PROVINCE_TURNOUT");
+
+  assertReadOnlyGoldSelect(sql, "province_turnout");
+  assert.match(sql, /\bfrom\s+gold\.station_turnout\b/i);
+  for (const column of [
+    "census",
+    "null_votes",
+    "blank_votes",
+    "candidature_votes",
+    "valid_votes",
+    "voters",
+  ]) {
+    assert.match(
+      sql,
+      new RegExp(`\\bsum\\s*\\(\\s*${column}\\s*\\)`, "i"),
+      `suma ${column}`,
+    );
+  }
+  assert.match(
+    sql,
+    /\bround\s*\(\s*sum\s*\(\s*voters\s*\)\s*\*\s*100\.0\s*\/\s*nullif\s*\(\s*sum\s*\(\s*census\s*\)\s*,\s*0\s*\)\s*,\s*2\s*\)/i,
+    "ROUND(SUM(voters) * 100.0 / NULLIF(SUM(census), 0), 2)",
+  );
+  assert.match(sql, /\bwhere\s+election_id\s*=\s*\$1\b/i);
+  assert.match(sql, /\bprovince_ine_code\s*=\s*\$2\b/i);
+  assert.match(sql, /\bgroup\s+by\s+province_ine_code\b/i);
 });

@@ -41,3 +41,60 @@ export type NationalSeat = {
   partyId: number;
   seats: number;
 };
+
+export type SeatChartMode = "empty" | "half-donut" | "donut" | "circles";
+
+export type AreaTurnout = {
+  census: number;
+  nullVotes: number;
+  blankVotes: number;
+  candidatureVotes: number;
+  validVotes: number;
+  voters: number;
+  turnoutPct: number | null;
+};
+
+export type TerritoryLevel = "community" | "province";
+
+export type CommunityResult = NationalResult & {
+  communityIneCode: string;
+  communityName: string;
+};
+
+export type CommunitySeat = NationalSeat & {
+  communityIneCode: string;
+};
+
+export type ProvinceResult = NationalResult & {
+  communityIneCode: string;
+  communityName: string;
+  provinceIneCode: string;
+  provinceName: string;
+};
+
+export type ProvinceSeat = NationalSeat & {
+  provinceIneCode: string;
+};
+
+export type TerritoryAreaDto = {
+  level: TerritoryLevel;
+  code: string;
+  name: string;
+  communityIneCode: string;
+  communityName: string;
+  provinceIneCode: string | null;
+  provinceName: string | null;
+  totalSeats: number;
+  majorityThreshold: number | null;
+  seatChartMode: SeatChartMode;
+  results: NationalPartyStandingDto[];
+};
+
+export type ElectionTerritoryResponse = {
+  electionId: number;
+  level: TerritoryLevel;
+  method: string;
+  communityIneCode: string | null;
+  provinceIneCode: string | null;
+  areas: TerritoryAreaDto[];
+};

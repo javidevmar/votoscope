@@ -200,3 +200,16 @@ Las sesiones anteriores al arnés SDD están registradas en el historial de git.
 - Petición del usuario: eliminar el gráfico de barras, poner la ficha resumen al lado del hemiciclo (misma altura) y la tabla nacional a ancho completo debajo; sin «participación» bajo Votantes.
 - Spec enmendado (R14 solo tabla, R20 sin `voteBars`); `national-results-chart.tsx` y `selectNationalBarParties` eliminados; `voteBars` fuera de series; ficha como una `<Card>` con `<dl>` 2 columnas y `h-full`/`content-between`.
 - Verificado por CDP: 1440 (tarjetas 474/474 px, `scrollWidth === innerWidth`), 390 (390/390, tabla con Candidatura/Escaños/%); 106 tests, lint, tsc, build e `init.sh` verdes.
+
+---
+
+## 2026-12-04 — Feature 24 `web_election_territory` (desglose por CCAA y provincia)
+
+- **Agente:** leader + spec-author (Antigravity Gemini 4 Neon xhigh) + test-generator + implementer (DeepSeek V4.1 Flash) + reviewer; rama `feature/web-election-territory` desde `main` `38d717a` (PR #27, feature 23, MERGED).
+- **Épico:** `web-sections` (22–26); predecesora 23 mergeada; siguiente 25 `web_polls`.
+- **Enmiendas aprobadas por el usuario (2):** (1) fichas de CCAA y provincia en **páginas independientes** con breadcrumbs y **ficha compartida** con el nacional (solo difieren el gráfico y el número de diputados), donut 360° en CCAA/provincia y círculos en el nacional; (2) tarjeta resumen con **las mismas 8 métricas** del nacional, agregadas desde `gold.station_turnout`, y **donut sin línea** divisoria de mayoría.
+- **Cambios:** `/elecciones/[id]/ccaa/[code]` y `/provincia/[code]` (Server Components `force-dynamic`, `id`/código INE validados, `notFound()` antes de consultar BD); la nacional pierde `?ccaa` y la ficha incrustada y solo lista CCAA enlazadas; 6 componentes compartidos (`ElectionScopeView`, `ScopeHeader`, `ScopeSummaryCard`, `SeatChart` circles|donut, `ResultsTable`, `TerritoryList`) y retirada de `seat-hemicycle`, `national-results-table` y `territory-breakdown`; BFF `GET /api/gold/elections/[id]/territory` (200/400/404/500 + `no-store`) con `SQL_COMMUNITY_TURNOUT`/`SQL_PROVINCE_TURNOUT` (13 en `GOLD_SQL`, solo `gold.*`) y `buildTurnoutSummaryMetrics` (fallback `"—"`); sin migración, sin tocar el ingestador, sin dependencias nuevas; docs al día (`docs/db/gold.md`, `web/AGENTS.md`, `web/README.md`).
+- **Política nueva:** diseño gráfico y specs → Antigravity Gemini 4 Neon `xhigh` vía `delegate_task`; implementación y tests → DeepSeek V4.1 Flash (`AGENTS.md` §8, `.agents/specs.md`).
+- **Verificación:** 155 tests web (0 fail, 0 skip), 381 pytest, ruff, `pnpm lint`, `tsc --noEmit`, `pnpm build` y `./init.sh` verdes; smoke 15/15 (nacional, `/ccaa/07`, `/provincia/47`, `/provincia/05`; 7 rutas 404; BFF 200/200/400/404 con `no-store`; donut sin `<line>` y badge de mayoría).
+- **Review:** **APPROVED** al primer intento (`progress/review_web_election_territory.md`); hallazgos no bloqueantes (separar la política de modelos en su commit, refrescar «Próximo paso»).
+- **Cierre:** 5 commits atómicos (`chore(agents)`, `test(web)`, `feat(web)`, `docs(web)`, `docs(spec)`), feature 24 `done`, push y PR a `main`.

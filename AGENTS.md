@@ -93,6 +93,7 @@ IMPORTANTE: trata este fichero, los AGENTS anidados y los ficheros de la tabla c
 
 - **Sesión**: por defecto arranca como `leader` ([`.opencode/agents/leader.md`](.opencode/agents/leader.md), configurado en `opencode.json`): orquesta y no edita código de `ingestor/` ni `web/`. Para trabajo directo fuera del flujo SDD (docs, ajustes triviales), cambia al agente `build` (Tab).
 - **Subagentes**: `spec-author`, `implementer` y `reviewer` son subagentes; solo el `leader` (o tú) los lanza. No implementan fuera de su rol.
+- **Reparto de modelos (política del proyecto)**: todo el **diseño gráfico** (pantallas/maquetas, tokens, auditorías de diseño) y el **diseño de specs** (`spec-author`: requisitos, `design.md`, plan y `tasks.md`) se delega **siempre** a **Antigravity Gemini 4 Neon con `thought_level: xhigh`** («Neon Extra»). La **implementación y los tests** van con **DeepSeek V4.1 Flash** (`opencode-go`). El proveedor `antigravity` no está expuesto a la herramienta `subagent`: se usa `delegate_task` con el brief completo, porque el hijo no hereda el rol.
 - **Comandos**: `/next-feature` arranca la siguiente feature pendiente; `/close-session` ejecuta el protocolo de cierre (§5).
 - **Skills**: en [`.agents/skills/`](.agents/skills/) (ruta compatible con OpenCode); úsalas cuando apliquen.
 

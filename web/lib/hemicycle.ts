@@ -3,7 +3,10 @@ import type {
   NationalPartyStandingDto,
   NationalResult,
   NationalSeat,
+  SeatChartMode,
 } from "./dto.ts";
+
+export type { SeatChartMode } from "./dto.ts";
 
 export const HEMICYCLE_DOT_THRESHOLD = 25;
 
@@ -13,8 +16,6 @@ export const HEMICYCLE_VIEWBOX = Object.freeze({
   cx: 260,
   cy: 260,
 });
-
-export type SeatChartMode = "empty" | "half-donut" | "circles";
 
 export type HemicycleDot = {
   cx: number;
@@ -58,6 +59,13 @@ export function selectSeatChartMode(totalSeats: number): SeatChartMode {
 export function computeMajorityThreshold(totalSeats: number): number | null {
   if (totalSeats <= 0) return null;
   return Math.floor(totalSeats / 2) + 1;
+}
+
+/** Territory chart mode (CCAA/province): full donut when there are seats. */
+export function selectTerritorySeatChartMode(
+  totalSeats: number,
+): "empty" | "donut" {
+  return totalSeats > 0 ? "donut" : "empty";
 }
 
 /**

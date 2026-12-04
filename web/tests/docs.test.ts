@@ -178,3 +178,205 @@ test("web/README.md lists the elections routes and BFF endpoints", () => {
     "web/README.md",
   );
 });
+
+// R18: the gold contract maps the independent CCAA and province pages to
+// result_by_area + election_seat, keeps every previous contract row and
+// retires the ?ccaa query.
+test("docs/db/gold.md maps the CCAA and province routes without ?ccaa", () => {
+  const gold = read("docs/db/gold.md");
+  const contract = section(gold, "## Contrato gold ↔ front");
+  const rows = contract
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("|"));
+
+  for (const previous of [
+    "Elecciones — índice",
+    "Elecciones — ficha",
+    "Resultados — portada",
+    "Resultados — nacional",
+    "Resultados — mapa de CCAA",
+    "Resultados — provincia",
+    "Resultados — municipio",
+    "Resultados — escaños nacionales",
+    "Resultados — escaños por provincia",
+    "Resultados — mesas del municipio",
+    "Resultados — detalle de mesa",
+    "Sondeos — tendencia",
+    "Sondeos — tabla",
+  ]) {
+    assert.ok(
+      rows.some((row) => row.startsWith(`| ${previous}`)),
+      `docs/db/gold.md debe conservar la fila "${previous}" del Contrato gold ↔ front`,
+    );
+  }
+
+  assert.ok(
+    rows.some(
+      (row) =>
+        row.includes("desglose por CCAA") &&
+        row.includes("/elecciones/[id]") &&
+        row.includes("/elecciones/[id]/ccaa/[code]") &&
+        row.includes("result_by_area") &&
+        row.includes("election_seat") &&
+        row.includes("station_turnout") &&
+        row.includes("community_ine_code") &&
+        row.includes("level = 'community'"),
+    ),
+    "docs/db/gold.md debe mapear el desglose por CCAA (/elecciones/[id] y /elecciones/[id]/ccaa/[code]) con result_by_area + election_seat + station_turnout, agregado por CCAA y level = 'community'",
+  );
+
+  assert.ok(
+    rows.some(
+      (row) =>
+        row.includes("desglose provincial") &&
+        row.includes("/elecciones/[id]/ccaa/[code]") &&
+        row.includes("/elecciones/[id]/provincia/[code]") &&
+        row.includes("result_by_area") &&
+        row.includes("election_seat") &&
+        row.includes("station_turnout") &&
+        row.includes("province_ine_code") &&
+        row.includes("level = 'province'"),
+    ),
+    "docs/db/gold.md debe mapear el desglose provincial (/elecciones/[id]/ccaa/[code] y /elecciones/[id]/provincia/[code]) con result_by_area + election_seat + station_turnout y level = 'province'",
+  );
+
+  assertContains(
+    contract,
+    [
+      "/api/gold/elections/[id]/territory",
+      "community_ine_code",
+      "election_seat",
+      "result_by_area",
+      "station_turnout",
+    ],
+    "docs/db/gold.md (Contrato gold ↔ front)",
+  );
+
+  assert.doesNotMatch(
+    gold,
+    /\?ccaa/,
+    "docs/db/gold.md no debe mencionar ?ccaa tras la enmienda",
+  );
+});
+
+// R18: the frontend constitution documents the independent territory pages,
+// breadcrumbs, donut, shared components, BFF module, pure logic, services and
+// validators, without the retired ?ccaa query or components.
+test("web/AGENTS.md documents the territory pages, shared components and BFF", () => {
+  const agents = read("web/AGENTS.md");
+
+  assertContains(
+    agents,
+    [
+      "/elecciones/[id]/ccaa/[code]",
+      "/elecciones/[id]/provincia/[code]",
+      "/api/gold/elections/[id]/territory",
+      "_lib/territory.ts",
+      "lib/territory.ts",
+      "components/election-scope-view.tsx",
+      "components/scope-header.tsx",
+      "components/scope-summary-card.tsx",
+      "components/seat-chart.tsx",
+      "components/results-table.tsx",
+      "components/territory-list.tsx",
+      "getCommunityResults",
+      "getCommunitySeats",
+      "getProvinceResultsByCommunity",
+      "getProvinceSeatsByCommunity",
+      "getProvinceResultsByCode",
+      "getProvinceSeatsByCode",
+      "getCommunityTurnout",
+      "getProvinceTurnout",
+      "buildTurnoutSummaryMetrics",
+      "station_turnout",
+      "parseTerritoryLevel",
+      "parseCommunityIneCode",
+      "parseProvinceIneCode",
+    ],
+    "web/AGENTS.md",
+  );
+
+  assert.match(
+    agents,
+    /breadcrumb/i,
+    "web/AGENTS.md debe documentar los breadcrumbs de las páginas territoriales",
+  );
+  assert.match(
+    agents,
+    /donut/i,
+    "web/AGENTS.md debe documentar el donut completo de CCAA y provincia",
+  );
+  assert.match(
+    agents,
+    /sin línea divisoria|sin guía/i,
+    "web/AGENTS.md debe documentar el donut limpio sin línea divisoria de mayoría",
+  );
+  assert.match(
+    agents,
+    /8 métricas|ocho métricas/i,
+    "web/AGENTS.md debe documentar las 8 métricas de participación y votos compartidas",
+  );
+
+  assert.doesNotMatch(
+    agents,
+    /\?ccaa/,
+    "web/AGENTS.md no debe mencionar ?ccaa tras la enmienda",
+  );
+  for (const retired of [
+    "territory-breakdown",
+    "seat-hemicycle",
+    "national-results-table",
+    "DONUT_VIEWBOX",
+    "computeDonutMajorityAngle",
+    "computeDonutMajorityGuide",
+  ]) {
+    assert.ok(
+      !agents.includes(retired),
+      `web/AGENTS.md no debe mencionar el componente retirado ${retired}`,
+    );
+  }
+});
+
+// R18: the quickstart lists the independent territory routes and the BFF
+// endpoint without the retired ?ccaa query or components.
+test("web/README.md lists the territory routes and endpoint without ?ccaa", () => {
+  const readme = read("web/README.md");
+
+  assertContains(
+    readme,
+    [
+      "/elecciones/[id]",
+      "/elecciones/[id]/ccaa/[code]",
+      "/elecciones/[id]/provincia/[code]",
+      "/api/gold/elections/[id]/territory",
+      "station_turnout",
+    ],
+    "web/README.md",
+  );
+
+  assert.match(
+    readme,
+    /turnout|participación/i,
+    "web/README.md debe documentar el turnout territorial",
+  );
+
+  assert.doesNotMatch(
+    readme,
+    /\?ccaa/,
+    "web/README.md no debe mencionar ?ccaa tras la enmienda",
+  );
+  for (const retired of [
+    "territory-breakdown",
+    "seat-hemicycle",
+    "national-results-table",
+    "DONUT_VIEWBOX",
+    "computeDonutMajorityAngle",
+    "computeDonutMajorityGuide",
+  ]) {
+    assert.ok(
+      !readme.includes(retired),
+      `web/README.md no debe mencionar el componente retirado ${retired}`,
+    );
+  }
+});

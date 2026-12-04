@@ -1,3 +1,5 @@
+import type { TerritoryLevel } from "../../../lib/dto.ts";
+
 /** Validate an `electionId` query parameter: a positive integer or a RangeError. */
 export function parseElectionId(raw: string | null): number {
   if (raw === null || !/^\d+$/.test(raw)) {
@@ -37,5 +39,55 @@ export function readRouteParams(
   return {
     rawId: params.id,
     rawMethod: new URL(request.url).searchParams.get("method"),
+  };
+}
+
+export const TERRITORY_LEVELS = ["community", "province"] as const;
+
+/** Validates the territorial `level`: "community" | "province" or a RangeError. */
+export function parseTerritoryLevel(raw: string | null): TerritoryLevel {
+  if (raw === "community" || raw === "province") return raw;
+  throw new RangeError(`invalid territory level: ${raw}`);
+}
+
+const COMMUNITY_INE_PATTERN = /^(?:0[1-9]|1[0-9])$/;
+const PROVINCE_INE_PATTERN = /^(?:0[1-9]|[1-4][0-9]|5[0-2])$/;
+
+/** Validates a two-digit community INE code ("01".."19") or throws RangeError. */
+export function parseCommunityIneCode(raw: string | null): string {
+  if (raw === null || !COMMUNITY_INE_PATTERN.test(raw)) {
+    throw new RangeError(`invalid community INE code: ${raw}`);
+  }
+  return raw;
+}
+
+/** Validates a two-digit province INE code ("01".."52") or throws RangeError. */
+export function parseProvinceIneCode(raw: string | null): string {
+  if (raw === null || !PROVINCE_INE_PATTERN.test(raw)) {
+    throw new RangeError(`invalid province INE code: ${raw}`);
+  }
+  return raw;
+}
+
+export type TerritoryRouteParams = {
+  rawId: string;
+  rawLevel: string | null;
+  rawCommunity: string | null;
+  rawProvince: string | null;
+  rawMethod: string | null;
+};
+
+/** Reads the territory route dynamic id and its query filters from a request. */
+export function readTerritoryRouteParams(
+  params: { id: string },
+  request: Request,
+): TerritoryRouteParams {
+  const search = new URL(request.url).searchParams;
+  return {
+    rawId: params.id,
+    rawLevel: search.get("level"),
+    rawCommunity: search.get("community"),
+    rawProvince: search.get("province"),
+    rawMethod: search.get("method"),
   };
 }
