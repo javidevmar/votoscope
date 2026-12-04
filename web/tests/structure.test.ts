@@ -465,12 +465,11 @@ test("election detail page: force-dynamic Server Component over the BFF services
 
   assert.match(page, /@\/components\/seat-hemicycle/, "importa SeatHemicycle");
   assert.match(page, /<SeatHemicycle\b/, "monta SeatHemicycle");
-  assert.match(
+  assert.doesNotMatch(
     page,
-    /@\/components\/national-results-chart/,
-    "importa NationalResultsBarChart",
+    /national-results-chart|NationalResultsChart|NationalResultsBarChart/,
+    "la ficha ya no importa ni monta el gráfico de barras",
   );
-  assert.match(page, /<NationalResultsBarChart\b/, "monta el gráfico de barras");
   assert.match(
     page,
     /@\/components\/national-results-table/,
@@ -517,109 +516,6 @@ test("seat-hemicycle: circles for >= 25, half-donut below and an empty state", (
   assert.doesNotMatch(hemicycle, /["']use server["']/, "no define Server Actions");
 });
 
-// R14, R18: the national results bar chart is a recharts BarChart inside the
-// shadcn ChartContainer with its own empty state.
-test("national-results-chart: BarChart inside ChartContainer with an empty state", () => {
-  const chart = read("components/national-results-chart.tsx");
-  assert.match(chart, /["']use client["']/, "es un Client Component");
-  assert.match(chart, /@\/components\/ui\/chart/, "usa ChartContainer");
-  assert.match(chart, /\bChartContainer\b/, "envuelve el gráfico");
-  assert.match(chart, /from\s+["']recharts["']/, "usa recharts");
-  assert.match(chart, /\bBarChart\b/, "dibuja el gráfico de barras");
-  assert.match(chart, /layout=["']vertical["']/, "barras horizontales (vertical)");
-  assert.match(
-    chart,
-    /\.length\s*===?\s*0|!\s*[\w.]+\.length|["']empty["']/,
-    "estado vacío sin filas",
-  );
-  assert.doesNotMatch(chart, SQL_PATTERN, "no contiene SQL");
-  assert.doesNotMatch(chart, PG_IMPORT, "no importa pg");
-  assert.doesNotMatch(chart, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
-  assert.doesNotMatch(chart, /["']use server["']/, "no define Server Actions");
-  assert.match(
-    chart,
-    /\bselectNationalBarParties\b/,
-    "filtra las barras por el umbral nacional del 3 %",
-  );
-  assert.match(
-    chart,
-    /\bselectNationalBarParties\s*\(\s*standings\s*\)/,
-    "aplica el filtro >3 % a los resultados recibidos",
-  );
-  assert.doesNotMatch(
-    chart,
-    /\bselectVoteBarParties\b/,
-    "el gráfico no usa la selección por escaños",
-  );
-
-  assert.match(
-    chart,
-    /\bcomputeVoteBarDomainMax\b/,
-    "calcula el máximo del eje a partir de los porcentajes",
-  );
-  const xAxisTag = /<XAxis\b[^>]*>/.exec(chart)?.[0] ?? "";
-  assert.ok(xAxisTag, "el gráfico declara un <XAxis>");
-  assert.match(xAxisTag, /type=["']number["']/, "el eje X es numérico");
-  assert.match(
-    xAxisTag,
-    /domain=\{\[\s*0\s*,\s*computeVoteBarDomainMax\s*\(/,
-    "el eje X va de 0 a computeVoteBarDomainMax(...) (0-50 % y +10 por encima)",
-  );
-
-  const barStart = chart.indexOf("<Bar");
-  const barEnd = chart.indexOf("</Bar>", barStart);
-  assert.ok(barStart !== -1 && barEnd !== -1, "el gráfico declara un <Bar>…</Bar>");
-  const barBlock = chart.slice(barStart, barEnd);
-  const barTag = /<Bar\b[^>]*>/.exec(barBlock)?.[0] ?? "";
-  assert.ok(barTag, "el gráfico declara un <Bar>");
-  assert.match(barTag, /dataKey=["']pct["']/, "la barra mide el porcentaje");
-  assert.match(barTag, /barSize=\{32\}/, "conserva el grosor de barra");
-  assert.match(
-    barTag,
-    /isAnimationActive=\{false\}/,
-    "conserva las barras sin animación",
-  );
-
-  const labelListTag = /<LabelList\b[^>]*>/.exec(barBlock)?.[0] ?? "";
-  assert.ok(labelListTag, "el <Bar> incluye un <LabelList>");
-  assert.match(labelListTag, /dataKey=["']pct["']/, "el rótulo usa el porcentaje");
-  assert.match(
-    labelListTag,
-    /position=["']right["']/,
-    "el porcentaje se ve al final de la barra",
-  );
-  assert.match(
-    labelListTag,
-    /\bformatPercent\b/,
-    "formatea el rótulo con formatPercent (es-ES)",
-  );
-});
-
-// R14: the tooltip shows the vote count in es-ES with a "votos" suffix
-// ("8.161.117 votos"), never the raw/unformatted value glued to the name.
-test("national-results-chart: tooltip formats votes in es-ES with a 'votos' suffix", () => {
-  const chart = read("components/national-results-chart.tsx");
-  assert.match(
-    chart,
-    /import\s*\{[^}]*\bformatInteger\b[^}]*\}\s*from\s*["']@\/lib\/format\.ts["']/,
-    "importa formatInteger de @/lib/format.ts",
-  );
-
-  const tooltipContent = /<ChartTooltipContent\b[^>]*>/.exec(chart)?.[0] ?? "";
-  assert.ok(tooltipContent, "el tooltip usa ChartTooltipContent");
-  assert.match(tooltipContent, /\bformatter=/, "el tooltip define un formatter");
-  assert.match(
-    tooltipContent,
-    /\bformatInteger\s*\(/,
-    "el formatter llama a formatInteger (miles con punto, es-ES)",
-  );
-  assert.match(
-    tooltipContent,
-    /\bvotos\b/i,
-    "el formatter añade el literal «votos» tras la cifra",
-  );
-});
-
 // R14, R15, R18: the national results table uses the shadcn Table, keeps the
 // em-dash fallback for missing/zero values and renders an empty state.
 test("national-results-table: shadcn Table, em-dash fallback and empty state", () => {
@@ -641,9 +537,9 @@ test("national-results-table: shadcn Table, em-dash fallback and empty state", (
   assert.doesNotMatch(table, /["']use server["']/, "no define Server Actions");
 });
 
-// R14: the table's mini bars use the same adaptive 0-50% scale as the chart.
-// The domain is computed from the complete standings and each bar width comes
-// from `computeVoteBarWidthPct`, never from `pct` drawn against 100.
+// R14: the table's mini bars use the adaptive 0-50% scale. The domain is
+// computed from the complete standings and each bar width comes from
+// `computeVoteBarWidthPct`, never from `pct` drawn against 100.
 test("national-results-table: mini bars use the adaptive 0-50% scale", () => {
   const table = read("components/national-results-table.tsx");
   assert.match(
@@ -704,7 +600,6 @@ test("BFF boundary: detail page, components and 404 stay outside the data layer"
     "app/elecciones/[id]/page.tsx",
     "app/not-found.tsx",
     "components/seat-hemicycle.tsx",
-    "components/national-results-chart.tsx",
     "components/national-results-table.tsx",
   ]) {
     const source = read(file);
@@ -756,38 +651,104 @@ test("mobile tables: secondary columns collapse and the index date moves under t
   assert.match(pctBar, /\bsm:/, "la mini-barra de % reaparece desde sm");
 });
 
-// Audit 2: two KPI columns on mobile and no second block repeating the same
-// Census/Voters/Abstention values (a single abstention-only block is allowed).
-test("election detail: 2-column KPI grid and no duplicated turnout block", () => {
+// Audit 2 (compact ficha): the eight turnout metrics live in one Card holding a
+// <dl> 2-column grid with dt/dd pairs, not eight separate cards, and no second
+// block repeats the same Census/Voters/Abstention values.
+test("election detail: compact single-card KPI grid with a 2-column dl", () => {
   const page = read("app/elecciones/[id]/page.tsx");
+  const dlBlock = /<dl\b[\s\S]*?<\/dl>/.exec(page)?.[0] ?? "";
+  assert.ok(dlBlock, "las métricas viven en un <dl>");
+  const dlTag = /<dl\b[^>]*>/.exec(dlBlock)?.[0] ?? "";
   assert.match(
-    page,
+    dlTag,
     /(?:^|["'\s])grid-cols-2(?:["'\s])/,
-    "la rejilla de métricas es 2 columnas en móvil",
+    "el <dl> de métricas es 2 columnas en móvil",
   );
+  assert.match(dlBlock, /<dt\b/, "cada métrica tiene su <dt>");
+  assert.match(dlBlock, /<dd\b/, "cada métrica tiene su valor en <dd>");
+  assert.doesNotMatch(dlBlock, /<Card\b/, "las métricas ya no son ocho Cards");
+  assert.equal(
+    (page.match(/<Card\b/g) ?? []).length,
+    1,
+    "la ficha usa una sola Card para las métricas",
+  );
+  for (const label of [
+    "Censo",
+    "Votantes",
+    "Participación",
+    "Abstención",
+    "Votos válidos",
+    "Votos a candidaturas",
+    "Votos en blanco",
+    "Votos nulos",
+  ]) {
+    assert.match(page, new RegExp(label), `conserva la métrica «${label}»`);
+  }
   for (const label of ["Censo", "Votantes"]) {
     const count = (page.match(new RegExp(label, "g")) ?? []).length;
     assert.equal(count, 1, `«${label}» no se repite en un segundo bloque`);
   }
+  assert.match(page, /tabular-nums/, "cifras con tabular-nums");
 });
 
-// Audit 3: one "Resultados nacionales" (the table h2) and the chart card,
-// including its empty state, is titled "Votos por candidatura".
-test("election detail: unique 'Resultados nacionales' and a 'Votos por candidatura' chart", () => {
+// Desktop space: hemiciclo and the compact ficha share one 12-column row and
+// stack on mobile (the 12-column grid is lg-only).
+test("election detail: hemiciclo and ficha share a 12-column desktop row", () => {
   const page = read("app/elecciones/[id]/page.tsx");
-  const chart = read("components/national-results-chart.tsx");
-  const combined = `${page}\n${chart}`;
+  assert.match(page, /\blg:grid-cols-12\b/, "rejilla de 12 columnas en escritorio");
+  assert.doesNotMatch(
+    page,
+    /(?:^|["'\s])grid-cols-12(?:["'\s])/,
+    "la rejilla de 12 columnas no se aplica en móvil",
+  );
+  assert.match(
+    page,
+    /<div\b[^>]*\blg:col-span-8\b[^>]*>\s*<SeatHemicycle\b/,
+    "el hemiciclo ocupa 8 columnas",
+  );
+  const cardIndex = page.indexOf("<Card");
+  assert.ok(cardIndex > 0, "existe la ficha compacta");
+  assert.match(
+    page.slice(Math.max(0, cardIndex - 240), cardIndex + 200),
+    /\blg:col-span-4\b/,
+    "la ficha ocupa 4 columnas",
+  );
+});
+
+// Desktop space: the results table spans the full width below the hemiciclo
+// row; the bar chart is gone.
+test("election detail: results table spans the full width below the hemiciclo row", () => {
+  const page = read("app/elecciones/[id]/page.tsx");
+  const hemicycleIndex = page.indexOf("<SeatHemicycle");
+  const tableIndex = page.indexOf("<NationalResultsTable");
+  assert.ok(hemicycleIndex > 0, "monta el hemiciclo");
+  assert.ok(tableIndex > hemicycleIndex, "la tabla queda debajo del hemiciclo y la ficha");
+  assert.doesNotMatch(
+    page.slice(Math.max(0, tableIndex - 400), tableIndex),
+    /\bcol-span-(?:[1-9]|1[01])\b/,
+    "la tabla no se reparte en una columna parcial",
+  );
+  assert.doesNotMatch(
+    page,
+    /national-results-chart|NationalResultsChart|NationalResultsBarChart/,
+    "la ficha no monta el gráfico de barras",
+  );
+});
+
+// Audit 3: only the table keeps the "Resultados nacionales" title; the removed
+// bar chart no longer adds a second chart heading.
+test("election detail: unique 'Resultados nacionales' without the bar chart", () => {
+  const page = read("app/elecciones/[id]/page.tsx");
   assert.equal(
-    (combined.match(/Resultados nacionales/g) ?? []).length,
+    (page.match(/Resultados nacionales/g) ?? []).length,
     1,
     "un único «Resultados nacionales» en la ficha",
   );
   assert.match(page, /Resultados nacionales/, "el h2 de la tabla conserva el título");
-  assert.doesNotMatch(chart, /Resultados nacionales/, "el gráfico no repite el título");
-  assert.equal(
-    (chart.match(/Votos por candidatura/g) ?? []).length,
-    2,
-    "el gráfico y su estado vacío se titulan «Votos por candidatura»",
+  assert.doesNotMatch(
+    page,
+    /Votos por candidatura|NationalResultsBarChart|NationalResultsChart/,
+    "la ficha ya no titula ni monta el gráfico de barras",
   );
 });
 
@@ -1036,9 +997,9 @@ test("national-results-table: seatless candidatures fold into 'Otras candidatura
   );
 });
 
-// R14: the >3% filter belongs to the bar chart only. Both result tables (home
-// and detail) keep the full standings and their seat grouping untouched.
-test("national results tables ignore the >3% bar filter", () => {
+// R14: the results tables keep the full standings and their seat grouping, and
+// the removed bar chart selector no longer exists anywhere.
+test("results tables keep every candidature and the detail page has no bar chart", () => {
   const table = read("components/national-results-table.tsx");
   assert.match(
     table,
@@ -1046,18 +1007,15 @@ test("national results tables ignore the >3% bar filter", () => {
     "la tabla sigue agrupando por escaños",
   );
   assert.doesNotMatch(
-    table,
-    /\bselectNationalBarParties\b|\bselectVoteBarParties\b/,
-    "la tabla no aplica el filtro de barras ni la selección por escaños",
+    read("lib/hemicycle.ts"),
+    /\bselectNationalBarParties\b/,
+    "lib/hemicycle.ts ya no exporta selectNationalBarParties",
   );
-
-  for (const pagePath of ["app/page.tsx", "app/elecciones/[id]/page.tsx"]) {
-    assert.doesNotMatch(
-      read(pagePath),
-      /\bselectNationalBarParties\b/,
-      `${pagePath} no filtra la tabla por el umbral del 3 %`,
-    );
-  }
+  assert.doesNotMatch(
+    read("app/elecciones/[id]/page.tsx"),
+    /national-results-chart|NationalResultsBarChart|NationalResultsChart/,
+    "el detalle no monta el gráfico de barras",
+  );
   assert.match(
     read("app/page.tsx"),
     /\bsplitSeatlessParties\s*\(\s*standings\s*\)/,

@@ -229,32 +229,6 @@ test("BFF inventory: exactly the five approved Route Handlers under app/api/gold
   assert.deepEqual(routes, APPROVED_ROUTES);
 });
 
-// R20, R14: the series payload builds `voteBars` with the same >3% national
-// helper as the chart, not with the seat-based bar selection.
-test("series voteBars use the >3% national helper", () => {
-  const source = read("app/api/_lib/elections.ts");
-  assert.match(
-    source,
-    /from\s+["']\.\.\/\.\.\/\.\.\/lib\/hemicycle\.ts["']/,
-    "importa la lógica pura de lib/hemicycle.ts",
-  );
-  assert.match(
-    source,
-    /\bselectNationalBarParties\b/,
-    "usa selectNationalBarParties",
-  );
-  assert.match(
-    source,
-    /voteBars\s*:\s*selectNationalBarParties\s*\(\s*merged\s*\)/,
-    "voteBars aplica el filtro >3 % a los resultados",
-  );
-  assert.doesNotMatch(
-    source,
-    /voteBars\s*:\s*selectVoteBarParties\s*\(/,
-    "voteBars no usa la selección por escaños",
-  );
-});
-
 // R20, R21, R22: the two dynamic handlers follow the same Route Handler contract.
 test("dynamic Route Handlers declare GET, force-dynamic and Cache-Control: no-store", () => {
   for (const path of DYNAMIC_ROUTES) {
@@ -344,7 +318,6 @@ type SeriesBody = {
   majorityThreshold: number | null;
   seatChartMode: string;
   seats: MergedRow[];
-  voteBars: MergedRow[];
   turnout: TurnoutDto;
 };
 
@@ -558,7 +531,7 @@ test("handleGetElectionDetail masks failures as 500 and logs without credentials
   assert.doesNotMatch(logged.join("\n"), /postgresql|s3cret/i);
 });
 
-// R20, R11: series exposes the seat chart mode, majority and vote bars.
+// R20, R11: series exposes the seat chart mode, majority and turnout (no bars).
 test("handleGetElectionSeries returns 200 with the seat and turnout payload", async () => {
   const { handleGetElectionSeries } = await import("../app/api/_lib/elections.ts");
   const calls: string[] = [];
@@ -580,8 +553,8 @@ test("handleGetElectionSeries returns 200 with the seat and turnout payload", as
     "seats",
     "totalSeats",
     "turnout",
-    "voteBars",
   ]);
+  assert.equal("voteBars" in body, false, "el payload ya no incluye voteBars");
   assert.equal(body.electionId, 2023);
   assert.equal(body.method, "dhondt");
   assert.equal(body.totalSeats, 350);
@@ -593,17 +566,6 @@ test("handleGetElectionSeries returns 200 with the seat and turnout payload", as
     "solo partidos con escaños, ordenados",
   );
   assert.ok(body.seats.every((entry) => entry.seats > 0));
-  assert.deepEqual(
-    body.voteBars.map((entry) => entry.partyId),
-    [1, 2, 4, 3],
-    "solo pct > 3, con votos DESC y nombre ASC en el empate",
-  );
-  assert.ok(
-    body.voteBars.every(
-      (entry) => entry.pct !== null && entry.pct > 3,
-    ),
-    "el 1,65 % y el 0,41 % quedan fuera de voteBars",
-  );
   assert.equal(body.turnout.abstention, 37465832);
   assert.equal(body.turnout.abstentionPct, 33.96);
   assert.ok(calls.includes("seats:2023:dhondt"));
@@ -644,12 +606,7 @@ test("handleGetElectionSeries maps the seat chart mode at the 25-seat threshold"
   assert.equal(missing.majorityThreshold, null);
   assert.equal(missing.seatChartMode, "empty");
   assert.deepEqual(missing.seats, []);
-  assert.deepEqual(
-    missing.voteBars.map((entry) => entry.partyId),
-    [1, 2, 4, 3],
-    "sin escaños, voteBars filtra por pct > 3 y ordena por votos",
-  );
-  assert.ok(missing.voteBars.every((entry) => entry.seats === 0));
+  assert.equal("voteBars" in missing, false, "sin barras tampoco hay voteBars");
 });
 
 // R21, R22: series rejects bad input with 400 and a missing election with 404.
