@@ -343,7 +343,7 @@
       "acceptance": [
         "layout común fiel a la maqueta de Stitch (tokens de color, tipografía Inter, sidebar/cabecera y pie) con componentes shadcn/ui y las dependencias de gráficos aprobadas",
         "/elecciones lista todas las elecciones de gold.election_summary por fecha descendente (tipo, fecha, nombre y participación) y cada una enlaza a /elecciones/[id]",
-        "/elecciones/[id] muestra la ficha de Stitch: resumen, participación/abstención, hemiciclo de escaños desde gold.election_seat (círculos; half-donut si hay menos de 25 escaños), barras y tabla de resultados nacionales; id inexistente responde 404",
+        "«/elecciones/[id]» muestra la ficha de Stitch: resumen, participación/abstención, hemiciclo de escaños desde gold.election_seat (círculos; half-donut si hay menos de 25 escaños) y tabla de resultados nacionales a ancho completo debajo; id inexistente responde 404",
         "BFF en app/api/: listado, detalle y series con parámetros validados; ningún componente importa pg ni contiene SQL",
         "tests herméticos de estructura/BFF y docs al día (web/AGENTS.md y contrato en docs/db/gold.md)"
       ],

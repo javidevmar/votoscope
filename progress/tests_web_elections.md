@@ -1813,3 +1813,253 @@ SHA-256.
   `specs/023_web_elections/tests.md` ni este contrato.
 - Si el alcance aprobado no basta para un test seguro, este contrato vuelve al
   `leader` como `REQUIREMENTS_MISSING`; no se inventan requisitos.
+
+---
+
+# Test contract — Layout sin barras (2026-12-04)
+
+- **Feature:** `id 23` `web_elections` (epic `web-sections`), status
+  `in_progress`.
+- **Branch / checkout:** `feature/web-elections` en el checkout compartido
+  `/Users/javier/Developer/1poller`.
+- **Approved spec / scope:** `specs/023_web_elections/{requirements,design,
+  tasks}.md` (aprobado por el humano el 2026-12-04) y **enmienda directa del
+  usuario de este mismo ciclo**: se elimina el gráfico de barras de
+  `/elecciones/[id]`. No hay puerta abierta. El layout final es:
+  - **Fila 1:** hemiciclo a la izquierda (`lg:col-span-8`) y ficha compacta a la
+    derecha (`lg:col-span-4`) en una rejilla `lg:grid-cols-12`; apilados en
+    móvil.
+  - **Fila 2:** «Resultados nacionales» (tabla) a ancho completo debajo.
+  - **Sin barras:** no se importa ni monta `NationalResultsChart`; se elimina
+    `web/components/national-results-chart.tsx`, `selectNationalBarParties` y
+    `voteBars` del payload de series. Se conservan `computeVoteBarDomainMax` y
+    `computeVoteBarWidthPct` para las mini-barras de la tabla.
+- **Esta sección sustituye** al borrador anterior del mismo ciclo (barras +
+  tabla en una fila): prevalece el layout sin barras.
+- **Scope of this handoff:** solo tests y documentos de test. Se modifican
+  `web/tests/structure.test.ts`, `web/tests/bff.test.ts` y
+  `web/tests/hemicycle.test.ts`; además `specs/023_web_elections/tests.md` y este
+  contrato. **No** se toca producción (`web/app/**`, `web/components/**`,
+  `web/lib/**`), `docs/**`, `.agents/**`, `web/package.json`, `pnpm-lock.yaml`
+  ni el estado de la feature. Sin git/gh mutante. No hay assets, fixtures ni
+  snapshots nuevos.
+
+## Requirement ↔ test mapping
+
+| Requirement | Task | Test (ruta + nombre exacto) |
+| --- | --- | --- |
+| R9 | T7 | `web/tests/structure.test.ts` → `election detail page: force-dynamic Server Component over the BFF services` (ampliado: prohíbe el gráfico) |
+| R10 | T7 | `web/tests/structure.test.ts` → `election detail: compact single-card KPI grid with a 2-column dl` (antes `election detail: 2-column KPI grid and no duplicated turnout block`) |
+| R9, R11 | T7 | `web/tests/structure.test.ts` → `election detail: hemiciclo and ficha share a 12-column desktop row` (nuevo) |
+| R9, R14 | T7 | `web/tests/structure.test.ts` → `election detail: results table spans the full width below the hemiciclo row` (nuevo) |
+| R14 | T7 | `web/tests/structure.test.ts` → `election detail: unique 'Resultados nacionales' without the bar chart` (antes `… and a 'Votos por candidatura' chart`) |
+| R14 | T7 | `web/tests/structure.test.ts` → `results tables keep every candidature and the detail page has no bar chart` (antes `national results tables ignore the >3% bar filter`) |
+| R14 | T7 | `web/tests/structure.test.ts` → `national-results-table: shadcn Table, em-dash fallback and empty state`; `national-results-table: mini bars use the adaptive 0-50% scale` (sin cambios) |
+| R14 | T7 | `web/tests/hemicycle.test.ts` → `computeVoteBarDomainMax keeps a 0-50% axis and rounds up in tens above 50`; `computeVoteBarWidthPct scales the mini bars against the adaptive domain` (sin cambios) |
+| R20 | T5 | `web/tests/bff.test.ts` → `handleGetElectionSeries returns 200 with the seat and turnout payload`; `handleGetElectionSeries maps the seat chart mode at the 25-seat threshold` (ampliados: sin `voteBars`) |
+
+## Exact test changes
+
+`web/tests/structure.test.ts`:
+
+- **Retirados** `national-results-chart: BarChart inside ChartContainer with an
+  empty state` y `national-results-chart: tooltip formats votes in es-ES with a
+  'votos' suffix` (el componente desaparece). También se quita
+  `components/national-results-chart.tsx` de la lista del test de frontera
+  `BFF boundary: detail page, components and 404 stay outside the data layer`.
+- `election detail page: force-dynamic Server Component over the BFF services`:
+  se sustituyen las aserciones de import/montaje del gráfico por
+  `doesNotMatch(page, /national-results-chart|NationalResultsChart|NationalResultsBarChart/)`.
+- `election detail: compact single-card KPI grid with a 2-column dl`: extrae el
+  bloque `<dl>…</dl>` y exige `<dl>` con `grid-cols-2` sin prefijo, `<dt>` y
+  `<dd>` dentro, ninguna `<Card>` dentro del `<dl>` (las métricas ya no son 8
+  tarjetas), exactamente una `<Card>` en la página, las 8 etiquetas (Censo,
+  Votantes, Participación, Abstención, Votos válidos, Votos a candidaturas,
+  Votos en blanco, Votos nulos), Censo/Votantes sin duplicar y `tabular-nums`.
+- `election detail: hemiciclo and ficha share a 12-column desktop row`: exige
+  `lg:grid-cols-12`, ausencia de `grid-cols-12` sin prefijo (apilado móvil),
+  `<div … lg:col-span-8>` envolviendo `<SeatHemicycle` y `lg:col-span-4` junto a
+  la `<Card>` de la ficha.
+- `election detail: results table spans the full width below the hemiciclo row`:
+  la tabla va después del hemiciclo, su contexto no lleva `col-span-1…11` (ancho
+  completo) y la página no referencia el gráfico de barras.
+- `election detail: unique 'Resultados nacionales' without the bar chart`: un
+  único «Resultados nacionales» y ausencia de «Votos por candidatura» /
+  `NationalResultsChart` / `NationalResultsBarChart`.
+- `results tables keep every candidature and the detail page has no bar chart`:
+  la tabla conserva `splitSeatlessParties`; `lib/hemicycle.ts` ya no exporta
+  `selectNationalBarParties`; el detalle no monta barras y la portada mantiene
+  `splitSeatlessParties(standings)`.
+
+`web/tests/bff.test.ts`:
+
+- **Retirado** `series voteBars use the >3% national helper`.
+- `SeriesBody` pierde `voteBars`.
+- `handleGetElectionSeries returns 200 …`: la lista exacta de claves pasa a 7
+  (`electionId`, `majorityThreshold`, `method`, `seatChartMode`, `seats`,
+  `totalSeats`, `turnout`) y añade `"voteBars" in body === false`.
+- `handleGetElectionSeries maps the seat chart mode …`: se eliminan las
+  aserciones de `voteBars` y se añade `"voteBars" in missing === false`.
+
+`web/tests/hemicycle.test.ts`:
+
+- **Retirados** `selectNationalBarParties keeps only parties strictly above 3%
+  by votes` y `selectNationalBarParties returns an empty list and accepts a
+  custom threshold`. Se conservan `computeVoteBarDomainMax …` y
+  `computeVoteBarWidthPct …` y el fixture `CONGRESS`/tipo `Standing`.
+
+Ninguna otra aserción se debilita ni se elimina: títulos únicos, tabla,
+mini-barras, `splitSeatlessParties`, filas enlazadas y docs siguen cubiertos.
+
+## Run commands and working directory
+
+```sh
+cd web && pnpm exec tsc --noEmit
+cd web && pnpm test
+```
+
+`pnpm test` = `node --env-file-if-exists=.env.local --test` (pnpm
+`web@0.1.0`). El `.env.local` gitignored ya existente hace correr y pasar los 3
+live de `gold_live.test.ts`: 0 skips.
+
+## RED proof (actual, after this edit)
+
+Command: `cd web && pnpm test` — **exit code 1**.
+
+```text
+ℹ tests 103
+ℹ pass 95
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+```
+
+Los 8 fallos son exactamente la cobertura nueva (comportamiento ausente, no
+sintaxis ni entorno), todos `AssertionError`:
+
+```text
+test at tests/bff.test.ts:535:1
+✖ handleGetElectionSeries returns 200 with the seat and turnout payload
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... 'turnout',
+  +   'voteBars'
+    ]
+  actual: [ 'electionId', 'majorityThreshold', 'method', 'seatChartMode',
+            'seats', 'totalSeats', 'turnout', 'voteBars' ]
+  expected: [ 'electionId', 'majorityThreshold', 'method', 'seatChartMode',
+              'seats', 'totalSeats', 'turnout' ]
+
+test at tests/bff.test.ts:575:1
+✖ handleGetElectionSeries maps the seat chart mode at the 25-seat threshold
+  AssertionError [ERR_ASSERTION]: sin barras tampoco hay voteBars
+  true !== false
+
+test at tests/structure.test.ts:426:1
+✖ election detail page: force-dynamic Server Component over the BFF services
+  AssertionError [ERR_ASSERTION]: la ficha ya no importa ni monta el gráfico de barras
+  expected: /national-results-chart|NationalResultsChart|NationalResultsBarChart/
+  operator: 'doesNotMatch'
+
+test at tests/structure.test.ts:657:1
+✖ election detail: compact single-card KPI grid with a 2-column dl
+  AssertionError [ERR_ASSERTION]: las métricas viven en un <dl>
+
+test at tests/structure.test.ts:696:1
+✖ election detail: hemiciclo and ficha share a 12-column desktop row
+  AssertionError [ERR_ASSERTION]: rejilla de 12 columnas en escritorio
+  expected: /\blg:grid-cols-12\b/
+
+test at tests/structure.test.ts:720:1
+✖ election detail: results table spans the full width below the hemiciclo row
+  AssertionError [ERR_ASSERTION]: la ficha no monta el gráfico de barras
+
+test at tests/structure.test.ts:740:1
+✖ election detail: unique 'Resultados nacionales' without the bar chart
+  AssertionError [ERR_ASSERTION]: la ficha ya no titula ni monta el gráfico de barras
+
+test at tests/structure.test.ts:1002:1
+✖ results tables keep every candidature and the detail page has no bar chart
+  AssertionError [ERR_ASSERTION]: lib/hemicycle.ts ya no exporta selectNationalBarParties
+```
+
+Por qué el RED es genuino y acotado:
+
+- `web/app/api/_lib/elections.ts` sigue devolviendo `voteBars` en el payload de
+  series; las dos aserciones de claves/ausencia fallan.
+- `web/app/elecciones/[id]/page.tsx` sigue importando y montando
+  `NationalResultsBarChart`, renderiza 8 `<Card>` (una por métrica en un
+  `metrics.map`) y no tiene rejilla de 12 columnas.
+- `web/lib/hemicycle.ts` sigue exportando `selectNationalBarParties`.
+- Los otros 95 tests están en verde (0 skips con `.env.local`); no se debilitó
+  ninguna aserción existente.
+- `cd web && pnpm exec tsc --noEmit` termina con **exit 0**.
+
+## Coverage
+
+- **R9/R11 — hemiciclo y ficha en la misma fila:** `election detail: hemiciclo
+  and ficha share a 12-column desktop row` (8 + 4 columnas, rejilla solo `lg`).
+- **R10 — ficha compacta:** `election detail: compact single-card KPI grid with a
+  2-column dl` (una Card, dl de 2 columnas, dt/dd, 8 métricas).
+- **R9/R14 — tabla a ancho completo y sin barras:** `election detail: results
+  table spans the full width below the hemiciclo row`,
+  `election detail: unique 'Resultados nacionales' without the bar chart`,
+  `results tables keep every candidature and the detail page has no bar chart`.
+- **R20 — payload de series sin `voteBars`:** los dos tests del handler.
+- **R14 — no regresión:** tabla (`national-results-table: …`) y mini-barras
+  (`computeVoteBarDomainMax`/`computeVoteBarWidthPct`) intactas.
+- **R24:** la suite completa sigue ejecutándose con `cd web && pnpm test`.
+- **R1–R25:** el resto mantiene su cobertura previa; solo se retira la del
+  gráfico eliminado.
+
+## Ownership inventory (complete, current bytes)
+
+`find web/tests -type f` devuelve exactamente estos ocho `.test.ts`; no hay
+fixtures, snapshots ni otros assets bajo `web/tests/`. **Cambian `bff.test.ts`,
+`hemicycle.test.ts` y `structure.test.ts`**; los otros cinco conservan su
+SHA-256.
+
+| Action | Path | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| modify (layout sin barras) | `web/tests/bff.test.ts` | 23209 | `205799b7d566cdbc108fc88592d0cc7d74927eae1223374c066dde2132b584ab` |
+| modify (layout sin barras) | `web/tests/hemicycle.test.ts` | 17836 | `2fea68fd4c2ecc8385764a9a47a623d1282fc0c5b92a6f10369381a373414559` |
+| modify (layout sin barras) | `web/tests/structure.test.ts` | 45779 | `3ed70a3244ff06aca3d08ddf76f208471f092a945fcd21558281841fd02e8cc1` |
+| unchanged | `web/tests/docs.test.ts` | 5451 | `7da84f95b83359edad686a5ae77433c1f5ccb41e4be5f9ae512518a57b466b4d` |
+| unchanged | `web/tests/format.test.ts` | 2372 | `1aee8e8595245e6959095dc9e7bb4879a2de2bda48abc5cddd636c9a4c31dbcf` |
+| unchanged | `web/tests/gold_contract.test.ts` | 5662 | `93f6c461f7d38ef3149f275bf3cfb11564c1a2dc686a839c5fc806f28a88dc4b` |
+| unchanged | `web/tests/gold_live.test.ts` | 6762 | `bdc6168c6259f9970667dd52d10c2773d77788c65efc9f9e27c1b9b865c9043a` |
+| unchanged | `web/tests/logging.test.ts` | 3172 | `c6ff8c542a9c22a8907471dfc6561f37cada2b702f38d0fd94da28d40ddbac10` |
+| modify | `specs/023_web_elections/tests.md` | — | (cabecera + sección «Layout sin barras») |
+| modify | `progress/tests_web_elections.md` | — | (esta sección) |
+
+- Baselines previas (antes de este ciclo): `bff.test.ts` 24420 bytes,
+  `63706fbd567b5521d274b320233f7c25d183c262ebfc46229c0db8e6b79a1757`;
+  `hemicycle.test.ts` 20711 bytes,
+  `b0ea2ff65c05246bdfd49d531bb676336542f38560bf8be624856dad92bdbcc5`;
+  `structure.test.ts` 47515 bytes,
+  `29276ba4f639353d3d75ed361b9f485c3850a7d930aac505d3b35e07589176e9`.
+- Inventory additions: none. Deletions: none de assets. Se retiran cinco casos
+  de test (dos del gráfico y uno de `voteBars` en `bff`, dos de
+  `selectNationalBarParties` en `hemicycle`); los archivos siguen presentes.
+
+## Handoff
+
+- `leader` lee este contrato, valida el RED (103/95/8/0, exit 1) y `tsc` 0, y
+  traslada los artefactos exactos y sin cambios al `implementer`.
+- El `implementer` reproduce los 8 fallos antes de editar y:
+  1. elimina `web/components/national-results-chart.tsx` y su import/montaje en
+     `app/elecciones/[id]/page.tsx`;
+  2. sustituye las 8 `<Card>` por una sola `<Card>` con `<dl className="grid
+     grid-cols-2 …">` y un `<div><dt>{label}</dt><dd>{value}</dd>…</div>` por
+     métrica (conserva las 8 etiquetas, valores, detalles y `tabular-nums`);
+  3. envuelve hemiciclo (`lg:col-span-8`) y ficha (`lg:col-span-4`) en
+     `<section className="grid gap-4 lg:grid-cols-12">` y deja la tabla
+     «Resultados nacionales» a ancho completo debajo;
+  4. elimina `selectNationalBarParties` de `web/lib/hemicycle.ts` y `voteBars`
+     de `web/app/api/_lib/elections.ts`; conserva `computeVoteBarDomainMax` y
+     `computeVoteBarWidthPct`;
+  hasta `cd web && pnpm test && pnpm lint` en verde. No puede modificar tests,
+  `specs/023_web_elections/tests.md` ni este contrato.
+- Si el alcance aprobado no basta para un test seguro, este contrato vuelve al
+  `leader` como `REQUIREMENTS_MISSING`; no se inventan requisitos.

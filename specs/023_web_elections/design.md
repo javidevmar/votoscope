@@ -4,9 +4,9 @@ Feature `id 23` de [`feature_list.json`](../../feature_list.json) (epic
 `web-sections`). Construye el layout común fiel a la maqueta de Stitch
 (`projectId` `732536898121434022`), el índice `/elecciones`, la ficha nacional
 `/elecciones/[id]` (resumen, participación/abstención, hemiciclo de escaños
-desde `gold.election_seat` con círculos o half-donut si hay `< 25`, barras
-horizontales y tabla ordenada por escaños y votos, más 404), los servicios y
-Route Handlers del BFF bajo `web/app/api/` (listado, detalle y series), los
+desde `gold.election_seat` con círculos o half-donut si hay `< 25`, y tabla
+nacional a ancho completo ordenada por escaños y votos, más 404), los servicios
+y Route Handlers del BFF bajo `web/app/api/` (listado, detalle y series), los
 tests herméticos (`node --test`) y la actualización documental.
 
 No introduce cambios en el modelo de datos, `models.py`, migraciones Alembic ni
@@ -25,7 +25,6 @@ el rol de solo lectura `votoscope_web`.
   páginas Server Component `force-dynamic` (`app/page.tsx`,
   `app/elecciones/page.tsx`, `app/elecciones/[id]/page.tsx`,
   `app/not-found.tsx`) y visualización (`components/seat-hemicycle.tsx`,
-  `components/national-results-chart.tsx`,
   `components/national-results-table.tsx`, `lib/hemicycle.ts`, `lib/format.ts`)
   → BFF en `web/app/api/` (`_lib/params.ts`, `_lib/gold.ts`, `_lib/elections.ts`
   y Route Handlers `gold/elections/route.ts`, `gold/elections/[id]/route.ts`,
@@ -141,7 +140,7 @@ Además de `button` y `card` ya instalados, se añaden vía
 
 | Tipo | Paquete | Versión mayor exacta | Justificación |
 | --- | --- | --- | --- |
-| runtime | `recharts` | `^3` (`3.x`, ej. `3.8.x`–`3.11.x`) | Dependencia oficial de `shadcn/ui` `chart` (registro Tailwind v4), compatible nativamente con React 19 (`peerDependencies: react ^19`). Renderiza el gráfico de barras horizontales de resultados nacionales y el half-donut semicircular (`< 25` escaños) con tooltips accesibles y contenedor responsive, reutilizable en feature 24. |
+| runtime | `recharts` | `^3` (`3.x`, ej. `3.8.x`–`3.11.x`) | Dependencia oficial de `shadcn/ui` `chart` (registro Tailwind v4), compatible nativamente con React 19 (`peerDependencies: react ^19`). Renderiza el half-donut semicircular del hemiciclo (`< 25` escaños) y el donut, con tooltips accesibles y contenedor responsive, reutilizable en feature 24. |
 | runtime | `react-is` | `^19` (`19.x`, ej. `19.3.x`) | Peer dependency obligatoria de `recharts` v3 (`"react-is": "^19.0.0"`). Necesaria explícitamente en `dependencies` por el `node_modules` estricto de `pnpm` (sin dependencias fantasma) junto a React `19.3.0`. |
 | runtime | `radix-ui` `^1` **o** `@radix-ui/react-dialog` `^1` + `@radix-ui/react-separator` `^1` | `^1` | Primitivas instaladas por `pnpm dlx shadcn@latest add badge separator sheet` (ya autorizadas de forma genérica en `.agents/conventions.md` como primitivas de `shadcn/ui`; se explicitan aquí para transparencia del gate). |
 
@@ -156,7 +155,7 @@ No se instala ningún framework de tests ni librerías adicionales de gráficos
 | crear | `web/components/ui/badge.tsx` · `table.tsx` · `separator.tsx` · `sheet.tsx` · `chart.tsx` | Componentes `shadcn/ui` añadidos con `pnpm dlx shadcn@latest add`. |
 | modificar | `web/app/globals.css` | Aplicar tokens de color y superficie de Stitch (`Institutional Democracy System`) manteniendo variables de `shadcn/ui` y `@theme inline`. |
 | crear | `web/lib/format.ts` | Utilidades puras de formato `es-ES` sin `"use client"`, SQL ni `pg`: `PARTY_FALLBACK_COLOR`, `formatInteger`, `formatPercent`, `toIsoDateString`, `formatDate`, `formatElectionType`. |
-| crear | `web/lib/hemicycle.ts` | Lógica pura sin `"use client"`, SQL ni `pg`: umbral `HEMICYCLE_DOT_THRESHOLD = 25`, `selectSeatChartMode`, `computeMajorityThreshold`, `computeMajorityGuide(totalSeats)` (ángulo radial de la línea discontinua de mayoría, justo tras el escaño `floor(totalSeats/2)+1`; `null` con `0` escaños), `buildHemicycleDots`, `mergeNationalResultsWithSeats`, `selectVoteBarParties`, `computeTurnoutBreakdown`. |
+| crear | `web/lib/hemicycle.ts` | Lógica pura sin `"use client"`, SQL ni `pg`: umbral `HEMICYCLE_DOT_THRESHOLD = 25`, `selectSeatChartMode`, `computeMajorityThreshold`, `computeMajorityGuide(totalSeats)` (ángulo radial de la línea discontinua de mayoría, justo tras el escaño `floor(totalSeats/2)+1`; `null` con `0` escaños), `buildHemicycleDots`, `mergeNationalResultsWithSeats`, `splitSeatlessParties`, `computeTurnoutBreakdown`. |
 | modificar | `web/app/api/_lib/params.ts` | Mantener `parseElectionId` y añadir `parseSeatMethod(raw: string | null): string`. |
 | modificar | `web/app/api/_lib/gold.ts` | Añadir `DEFAULT_SEAT_METHOD`, `SQL_ELECTIONS`, `SQL_ELECTION_BY_ID`, `SQL_NATIONAL_SEATS`, registrar en `GOLD_SQL`, extraer `mapElectionRow`, añadir `NationalSeat`, `getElections()`, `getElectionById(electionId)` y `getNationalSeats(electionId, method?)`. |
 | crear | `web/app/api/_lib/elections.ts` | Tipos DTO JSON, serialización de fecha ISO `"YYYY-MM-DD"`, `NO_STORE_HEADERS` y handlers inyectables `handleListElections`, `handleGetElectionDetail`, `handleGetElectionSeries` con validación, `400`/`404`/`500`, `Cache-Control: no-store` y logging seguro. |
@@ -166,12 +165,11 @@ No se instala ningún framework de tests ni librerías adicionales de gráficos
 | crear | `web/components/site-nav.tsx` | Client Component (`"use client"`): `NAV_ITEMS` (`Inicio` `/`, `Elecciones` `/elecciones`), navegación lateral con estado activo (`usePathname`) y cajón móvil con `Sheet`. |
 | crear | `web/components/app-shell.tsx` | Server Component: sidebar azul `#00447c` en escritorio (`272px`), cabecera móvil sticky, único `<main>` (`max-w-[1280px]`) y pie con atribución a infoelectoral (`infoelectoral.interior.gob.es`) y Wikipedia (`CC BY-SA`). |
 | crear | `web/components/seat-hemicycle.tsx` | Client Component (`"use client"`): tarjeta de hemiciclo — SVG `<circle>` concéntricos si `>= 25`, `ChartContainer` + Recharts `PieChart` half-donut (`180° → 0°`) si `1..24`, estado vacío si `0`, línea discontinua de mayoría sobre el arco (trazo `var(--text-muted)`, `strokeDasharray="5 5"`) en el ángulo radial de `computeMajorityGuide` con el umbral `floor(totalSeats/2)+1` reflejado en el badge, contador total central y chips de leyenda. |
-| crear | `web/components/national-results-chart.tsx` | Client Component (`"use client"`): tarjeta de gráfico de barras horizontales con `ChartContainer` + Recharts `BarChart` (`layout="vertical"`), colores de partido y tooltip `es-ES`, más estado vacío. |
-| crear | `web/components/national-results-table.tsx` | Server Component: tarjeta de tabla completa con `Table` de `shadcn/ui`, ordenada por `seats DESC, votes DESC, partyName ASC`, color dot, escaños (`"—"` si `0`), votos, `%` + barra proporcional y estado vacío. |
+| crear | `web/components/national-results-table.tsx` | Server Component: tarjeta de tabla completa a ancho completo bajo el hemiciclo y la ficha, con `Table` de `shadcn/ui`, ordenada por `seats DESC, votes DESC, partyName ASC`, color dot, escaños (`"—"` si `0`), votos, `%` + barra proporcional y estado vacío. |
 | modificar | `web/app/layout.tsx` | Cambiar fuente `Geist` por `Inter`, montar `AppShell` envolviendo `{children}`. |
 | modificar | `web/app/page.tsx` | Adaptar portada al `<main>` del layout común con tokens de Stitch, enlaces a `/elecciones` y `/elecciones/[id]` de la última elección, y reutilizar `NationalResultsTable` y `lib/format.ts`. |
 | crear | `web/app/elecciones/page.tsx` | Server Component `force-dynamic`: listado completo de `gold.election_summary` por fecha descendente (tipo, fecha, nombre, participación, enlace a `/elecciones/[id]`) y estado vacío. |
-| crear | `web/app/elecciones/[id]/page.tsx` | Server Component `force-dynamic`: valida `id` con `parseElectionId`, carga resumen + resultados nacionales + escaños (`dhondt`), responde `notFound()` si inválido/inexistente y renderiza la ficha completa de Stitch. |
+| crear | `web/app/elecciones/[id]/page.tsx` | Server Component `force-dynamic`: valida `id` con `parseElectionId`, carga resumen + resultados nacionales + escaños (`dhondt`), responde `notFound()` si inválido/inexistente y renderiza la ficha completa de Stitch (fila hemiciclo 8 + ficha 4 y tabla a ancho completo debajo). |
 | crear | `web/app/not-found.tsx` | Página `404` estilizada con Stitch dentro del layout común con enlaces a `/elecciones` y `/`. |
 | modificar | `web/AGENTS.md` | Documentar tokens/Inter de Stitch, componentes `shadcn/ui`, `recharts`/`react-is`, rutas `/elecciones` y `/elecciones/[id]`, nuevos servicios/Route Handlers BFF y módulos `lib/`. |
 | modificar | `docs/db/gold.md` | Añadir `/elecciones` y `/elecciones/[id]` (incluyendo consumo de `election_seat`) a `Contrato gold ↔ front`. |
@@ -308,7 +306,6 @@ export type ElectionSeriesResponse = {
   majorityThreshold: number | null;
   seatChartMode: SeatChartMode; // "empty" | "half-donut" | "circles"
   seats: NationalPartyStandingDto[]; // partidos con seats > 0
-  voteBars: NationalPartyStandingDto[]; // principales candidaturas para barras
   turnout: TurnoutBreakdownDto;
 };
 
@@ -345,7 +342,7 @@ export async function handleGetElectionSeries(
 | --- | --- | --- | --- | --- |
 | `GET /api/gold/elections` | Éxito (o lista vacía) | `200` | `{ elections }` | `Cache-Control: no-store` |
 | `GET /api/gold/elections/[id]` | Éxito (`?method` opcional) | `200` | `{ election, summary, results, totalSeats, method }` | `Cache-Control: no-store` |
-| `GET /api/gold/elections/[id]/series` | Éxito (`?method` opcional) | `200` | `{ electionId, method, totalSeats, majorityThreshold, seatChartMode, seats, voteBars, turnout }` | `Cache-Control: no-store` |
+| `GET /api/gold/elections/[id]/series` | Éxito (`?method` opcional) | `200` | `{ electionId, method, totalSeats, majorityThreshold, seatChartMode, seats, turnout }` | `Cache-Control: no-store` |
 | `…/elections/[id]` y `…/series` | `id` no numérico / `<= 0` | `400` | `{ error: "invalid_election_id" }` | `Cache-Control: no-store` |
 | `…/elections/[id]` y `…/series` | `method` fuera de regex | `400` | `{ error: "invalid_method" }` | `Cache-Control: no-store` |
 | `…/elections/[id]` y `…/series` | `id` válido ausente en `gold` | `404` | `{ error: "election_not_found" }` | `Cache-Control: no-store` |
@@ -400,10 +397,9 @@ export function mergeNationalResultsWithSeats(
   results: readonly NationalResult[],
   seatRows: readonly NationalSeat[],
 ): NationalPartyStandingDto[];
-export function selectVoteBarParties(
+export function splitSeatlessParties(
   standings: readonly NationalPartyStandingDto[],
-  maxWithoutSeats?: number,
-): NationalPartyStandingDto[];
+): { withSeats: NationalPartyStandingDto[]; seatless: NationalPartyStandingDto[] };
 export function computeTurnoutBreakdown(summary: {
   census: number;
   voters: number;
@@ -491,20 +487,20 @@ en [`docs/db/gold.md`](../../docs/db/gold.md):
   **`seats DESC, votes DESC, partyName ASC`** (desempate final `partyId ASC`),
   sin codificar espectros ideológicos manuales.
 
-### D3 — Barras horizontales, tabla nacional y complemento de abstención
+### D3 — Layout de la ficha, tabla nacional y complemento de abstención
 
-- **Gráfico de barras horizontales (`<NationalResultsBarChart />`):**
-  `ChartContainer` + `BarChart` (`layout="vertical"`) de `recharts` con `Cell`
-  coloreada por `partyColor ?? PARTY_FALLBACK_COLOR` y `ChartTooltip`.
-  `selectVoteBarParties()` selecciona todas las candidaturas con `seats > 0`
-  (en 2023: 11 candidaturas) o, si la elección no tiene escaños cargados, las
-  `10` primeras por `votes DESC`. No sintetiza filas agregadas «Otros» para
-  respetar la regla de `docs/db/gold.md` («la web no agrega hechos»).
+- **Layout:** la ficha `/elecciones/[id]` coloca en una fila de rejilla el
+  hemiciclo a `8` columnas y la ficha de resumen/participación a `4` columnas
+  (apiladas en móvil); debajo, la tabla nacional ocupa **todo el ancho**. La
+  ficha compacta es una sola `Card` con un `<dl>` de **2 columnas** (censo,
+  votantes, participación, abstención, votos válidos, candidaturas, blancos y
+  nulos), sin duplicar bloques ni tarjetas KPI sueltas.
 - **Tabla nacional (`<NationalResultsTable />`):** muestra **todas** las
   candidaturas de `gold.result_by_area` (`level = 'national'`) ordenadas por
   `seats DESC, votes DESC, partyName ASC` con `Table` de `shadcn/ui`: punto de
   color, nombre de candidatura, escaños (entero o `"—"` si `0`), votos y `%` con
-  barra horizontal proporcional (`0%` si `pct === null`).
+  barra horizontal proporcional (`0%` si `pct === null`). No hay gráfico de
+  barras: la tabla es el único bloque de resultados nacionales.
 - **Participación y abstención (`computeTurnoutBreakdown`):** no agrega filas
   `silver`; calcula exclusivamente el complemento directo del resumen ya
   agregado en `gold.election_summary`: `abstention = Math.max(0, census -
@@ -538,12 +534,13 @@ en [`docs/db/gold.md`](../../docs/db/gold.md):
 3. **Sin mapa provincial ni columna «Variación» todavía:** el mapa territorial
    pertenece al desglose territorial (feature 24) y no existe vista `gold` de
    variaciones interanuales; el espacio derecho de la fila superior de Stitch se
-   aprovecha para el gráfico de barras horizontales pedido por la acceptance.
+   aprovecha para la ficha compacta de resumen y participación, y los resultados
+   nacionales bajan a una tabla a ancho completo.
 
 ## Alternativas descartadas
 
-1. **Gráficos 100 % SVG a mano sin `recharts`:** descartada para barras y
-   half-donut porque la acceptance exige explícitamente usar las dependencias de
+1. **Gráficos 100 % SVG a mano sin `recharts`:** descartada para el half-donut y
+   el donut porque la acceptance exige explícitamente usar las dependencias de
    gráficos aprobadas junto a `shadcn/ui`; `shadcn/ui` Charts (`recharts` v3)
    resuelve tooltips accesibles, escalas y responsive de forma estándar. El
    hemiciclo de `>= 25` círculos sí se dibuja con SVG determinista calculado en

@@ -1474,3 +1474,83 @@ overflow). Captura: `progress/chart_scale/ponytail_trim_1440.png`.
 | R18, R24 | `BFF: DTOs are not re-exported and detail/series share loadElectionContext` | ✅ |
 
 Sin commit, push ni operaciones git/gh mutantes; todo en el working tree.
+
+---
+
+## Layout sin barras (2026-12-04)
+
+Ciclo de la enmienda directa del usuario: `/elecciones/[id]` sin gráfico de
+barras, hemiciclo + ficha compacta en una fila y tabla a ancho completo debajo.
+Contrato de tests: sección «Layout sin barras» de
+`progress/tests_web_elections.md`. No se tocaron tests, `specs/**` ni el contrato.
+
+### RED reproducido y SHAs del contrato
+
+`cd web && pnpm test` → **exit 1**, 103 tests / 95 pass / **8 fail** / 0 skipped.
+Los 8 fallos son los del contrato (`voteBars` presente, ficha con 8 `<Card>`,
+sin `lg:grid-cols-12`, tabla con gráfico, `selectNationalBarParties` exportado).
+
+SHAs verificados antes y después de implementar (idénticos al contrato):
+
+| Test | SHA-256 |
+| --- | --- |
+| `bff.test.ts` | `205799b7d566cdbc108fc88592d0cc7d74927eae1223374c066dde2132b584ab` |
+| `hemicycle.test.ts` | `2fea68fd4c2ecc8385764a9a47a623d1282fc0c5b92a6f10369381a373414559` |
+| `structure.test.ts` | `3ed70a3244ff06aca3d08ddf76f208471f092a945fcd21558281841fd02e8cc1` |
+
+Los otros cinco (`docs`, `format`, `gold_contract`, `gold_live`, `logging`)
+conservan su SHA del inventario.
+
+### Cambios (solo producción y docs)
+
+| Archivo | Cambio |
+| --- | --- |
+| `web/app/elecciones/[id]/page.tsx` | Eliminado `NationalResultsBarChart`; fila 1 `<section className="grid gap-4 lg:grid-cols-12">` con hemiciclo (`lg:col-span-8`) y ficha (`lg:col-span-4`); ficha = UNA `<Card>` con `<dl className="grid grid-cols-2 gap-x-4 gap-y-3">` y las 8 métricas como `<div><dt/><dd className="tabular-nums">valor + detalle</dd></div>`; tabla «Resultados nacionales» a ancho completo debajo (sin rejilla). Conserva back link, h1, badges, participación, hemiciclo, tabla y 404. |
+| `web/components/national-results-chart.tsx` | **Eliminado** (ya no tiene consumidores). |
+| `web/lib/hemicycle.ts` | Eliminado `selectNationalBarParties`; se conservan `computeVoteBarDomainMax` y `computeVoteBarWidthPct` (mini-barras de la tabla). |
+| `web/app/api/_lib/elections.ts` | Eliminado `voteBars` del payload de series y su import de `selectNationalBarParties`. |
+| `web/AGENTS.md` | Quitado `national-results-chart.tsx` de la lista de componentes. |
+| `web/README.md` | Ruta del detalle sin «barras». |
+| `docs/db/gold.md` | Sin cambios: no mencionaba `voteBars`. |
+
+### GREEN + lint + typecheck + build
+
+- `cd web && pnpm test` → **exit 0**: 103 tests, 103 pass, 0 fail, 0 skipped.
+- `cd web && pnpm lint` → exit 0.
+- `cd web && pnpm exec tsc --noEmit` → exit 0.
+- `cd web && pnpm build` → exit 0 (Next 16.5.0 Turbopack; `/elecciones/[id]` y
+  `/api/gold/elections/[id]/series` compiladas).
+- Tests re-verificados por SHA-256 tras implementar: los 8 del contrato intactos.
+
+### Smoke Chrome headless (dev del usuario en :3000, sin matarlo)
+
+CDP con `Emulation.setDeviceMetricsOverride` + captura full-page en
+`progress/layout/elections-13-1440.png` y
+`progress/layout/elections-13-390.png`. Medido en el DOM real:
+
+- **1440:** hemiciclo `x 312–1032` (8 col) y ficha `x 1048–1400` (4 col) en la
+  misma fila (`y 238`), tabla debajo (`y 789`) y a ancho completo (mismo borde
+  derecho que la rejilla); `innerWidth = scrollWidth = 1440`.
+- **390:** hemiciclo y ficha apilados (sin solape), ficha con 8 métricas en 2
+  columnas (`146px 146px`), tabla a ancho completo; `innerWidth = scrollWidth =
+  390` (sin overflow horizontal).
+- En ambos: sin «Votos por candidatura» ni gráfico de barras; un único
+  «Resultados nacionales».
+- `GET /api/gold/elections/13/series` → claves exactas `electionId,
+  majorityThreshold, method, seatChartMode, seats, totalSeats, turnout`;
+  `"voteBars" in body === false`.
+
+### Trazabilidad
+
+| R | Test | Estado |
+| --- | --- | --- |
+| R9 | `election detail page: force-dynamic Server Component over the BFF services`; `election detail: hemiciclo and ficha share a 12-column desktop row`; `election detail: results table spans the full width below the hemiciclo row` | ✅ |
+| R10 | `election detail: compact single-card KPI grid with a 2-column dl` | ✅ |
+| R11 | `seat-hemicycle: circles for >= 25, half-donut below and an empty state`; `election detail: hemiciclo and ficha share a 12-column desktop row` | ✅ |
+| R14 | `election detail: unique 'Resultados nacionales' without the bar chart`; `results tables keep every candidature and the detail page has no bar chart`; `national-results-table: mini bars use the adaptive 0-50% scale`; `computeVoteBarDomainMax…`; `computeVoteBarWidthPct…` | ✅ |
+| R20 | `handleGetElectionSeries returns 200 with the seat and turnout payload`; `handleGetElectionSeries maps the seat chart mode at the 25-seat threshold` | ✅ |
+
+Sin commit, push ni operaciones git/gh mutantes; todo en el working tree.
+- **Fix overflow móvil (2026-12-04):** `min-w-0` en los dos hijos de la rejilla (hemiciclo y ficha) y SVG del hemiciclo fluido (`h-auto w-full` con `viewBox`). Verificado por CDP en `/elecciones/13`: `scrollWidth === innerWidth` a 320/390/768/1440; SVG 308×166 a 390 y tope 520 a ≥768; a 390 la tabla muestra Candidatura, Escaños y % con Votos oculto (`display:none`). Capturas nuevas en `progress/layout/elections-13-{390,768,1440}.png`; `pnpm test` 103/103 (0 skips), lint y `tsc --noEmit` en 0.
+- **Métrica Votantes sin coletilla (2026-12-04):** `detail: "participación"` eliminado y `detail` pasado a opcional en `metrics`, con render condicional del `<span>`; las otras 7 métricas conservan su detalle. CDP 1440: Votantes = `24.952.653` (sin «participación»), `scrollWidth = innerWidth = 1440`. Captura actualizada en `progress/layout/elections-13-1440.png`; `pnpm test` 103/103 (0 skips), lint, `tsc --noEmit` y `pnpm build` en 0.
+- **Ficha a la altura del hemiciclo (2026-12-04):** wrapper `lg:col-span-4` con `h-full`, `Card className="h-full"` y `CardContent className="flex-1"`; `<dl>` con `h-full grid-cols-2 content-between` reparte las 8 métricas en vertical. CDP 1440: hemiciclo 474 px = ficha 474 px (mismos `bottom`), `scrollWidth = innerWidth = 1440`; a 390 sigue natural (474 / 338 apiladas) y sin overflow. Capturas actualizadas `progress/layout/elections-13-{1440,390}.png`; `pnpm test` 103/103 (0 skips), lint, `tsc --noEmit` y `pnpm build` en 0.

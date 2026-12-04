@@ -194,3 +194,9 @@ Las sesiones anteriores al arnés SDD están registradas en el historial de git.
 - **Verificación:** 106 tests (0 fail, 0 skip), `pnpm lint`, `tsc --noEmit`, `pnpm build` y `./init.sh` verdes; smoke real contra Postgres (2023: 350 escaños, PP 137/PSOE 121/VOX 33/SUMAR 31; 2019 con Cs 6,8 %).
 - **Review:** `CHANGES_REQUESTED` (R11 línea de mayoría; 6 errores TS en tests) → corregidos → **APPROVED** (`progress/review_web_elections.md`).
 - **Cierre:** feature 23 `done`; commits atómicos, push y PR a `main`.
+
+### Enmienda 2026-12-04 — layout sin barras (feature 23, PR #27)
+
+- Petición del usuario: eliminar el gráfico de barras, poner la ficha resumen al lado del hemiciclo (misma altura) y la tabla nacional a ancho completo debajo; sin «participación» bajo Votantes.
+- Spec enmendado (R14 solo tabla, R20 sin `voteBars`); `national-results-chart.tsx` y `selectNationalBarParties` eliminados; `voteBars` fuera de series; ficha como una `<Card>` con `<dl>` 2 columnas y `h-full`/`content-between`.
+- Verificado por CDP: 1440 (tarjetas 474/474 px, `scrollWidth === innerWidth`), 390 (390/390, tabla con Candidatura/Escaños/%); 106 tests, lint, tsc, build e `init.sh` verdes.

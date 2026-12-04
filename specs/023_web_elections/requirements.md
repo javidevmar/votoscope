@@ -1,5 +1,8 @@
 # Requisitos — `web_elections`
 
+> Enmienda 2026-12-04: se elimina el gráfico de barras por decisión del usuario;
+> los resultados nacionales se muestran solo como tabla.
+
 Feature `id 23` de [`feature_list.json`](../../feature_list.json) (epic
 `web-sections`). Alcance: layout común fiel a la maqueta de Stitch (tokens de
 color, tipografía `Inter`, sidebar en escritorio, cabecera con menú en móvil y
@@ -8,8 +11,8 @@ dependencias de gráficos propuestas para aprobación humana; índice `/eleccion
 con todas las elecciones de `gold.election_summary`; ficha `/elecciones/[id]`
 con resumen, participación/abstención, hemiciclo de escaños desde
 `gold.election_seat` (círculos concéntricos para `>= 25` escaños y half-donut
-para `< 25`), gráfico de barras horizontales, tabla nacional ordenada por
-escaños y votos y respuesta `404` ante `id` inválido o inexistente; BFF bajo
+para `< 25`), tabla nacional a ancho completo ordenada por escaños y votos y
+respuesta `404` ante `id` inválido o inexistente; BFF bajo
 `web/app/api/` (listado, detalle y series con parámetros validados,
 `Cache-Control: no-store` y errores `400`/`404`/`500` sin fugas); tests
 herméticos con `node --test`; y documentación actualizada (`web/AGENTS.md`,
@@ -56,7 +59,8 @@ El sistema MUST incorporar los componentes `shadcn/ui` `badge`, `table`,
 `separator`, `sheet` y `chart` en `web/components/ui/` junto a las dependencias
 de gráficos y primitivas aprobadas en [`design.md`](design.md) (`recharts` `^3`,
 `react-is` `^19` y primitivas Radix `^1` de `shadcn/ui`), sin añadir otras
-librerías de gráficos no aprobadas.
+librerías de gráficos no aprobadas. `recharts` se mantiene justificado por el
+hemiciclo half-donut (`< 25` escaños) y el donut.
 
 ## R5
 
@@ -130,18 +134,18 @@ estado vacío informativo sin errores ni divisiones por cero.
 ## R14
 
 WHEN `gold.result_by_area` (`level = 'national'`) devuelve resultados para una
-elección, `/elecciones/[id]` MUST mostrar un gráfico de barras horizontales
-(`ChartContainer` de `shadcn/ui` + `BarChart` de `recharts`) con las principales
-candidaturas y una tabla completa (`Table` de `shadcn/ui`) con todas las
-candidaturas ordenadas por `seats DESC, votes DESC, partyName ASC`, mostrando
-indicador de color (fallback `#94a3b8`), nombre, escaños (`"—"` si `0`), votos
-y porcentaje en `es-ES` (`"—"` si `pct` es `null`) con barra proporcional.
+elección, `/elecciones/[id]` MUST mostrar **solo una tabla** de resultados
+nacionales (`Table` de `shadcn/ui`) a ancho completo, situada debajo del
+hemiciclo y de la ficha, con todas las candidaturas ordenadas por
+`seats DESC, votes DESC, partyName ASC`, mostrando indicador de color (fallback
+`#94a3b8`), nombre, escaños (`"—"` si `0`), votos y porcentaje en `es-ES`
+(`"—"` si `pct` es `null`) con barra proporcional.
 
 ## R15
 
 WHILE `gold.result_by_area` (`level = 'national'`) no devuelve filas para una
 elección existente, `/elecciones/[id]` MUST mostrar un estado vacío informativo
-en las secciones de barras y tabla sin lanzar error.
+en la sección de la tabla sin lanzar error.
 
 ## R16
 
@@ -181,7 +185,7 @@ WHEN se invoca `GET /api/gold/elections/[id]` o
 HTTP `200` con cabecera `Cache-Control: no-store` y los payloads JSON tipados
 `{ election, summary, results, totalSeats, method }` (detalle) y
 `{ electionId, method, totalSeats, majorityThreshold, seatChartMode, seats,
-voteBars, turnout }` (series).
+turnout }` (series).
 
 ## R21
 
@@ -233,7 +237,7 @@ gold ↔ front`), `.agents/conventions.md` (dependencias web aprobadas) y
 | --- | --- | --- |
 | 1 | «layout común fiel a la maqueta de Stitch (tokens de color, tipografía Inter, sidebar/cabecera y pie) con componentes shadcn/ui y las dependencias de gráficos aprobadas» | R1, R2, R3, R4, R5 |
 | 2 | «/elecciones lista todas las elecciones de gold.election_summary por fecha descendente (tipo, fecha, nombre y participación) y cada una enlaza a /elecciones/[id]» | R6, R7, R8 |
-| 3 | «/elecciones/[id] muestra la ficha de Stitch: resumen, participación/abstención, hemiciclo de escaños desde gold.election_seat (círculos; half-donut si hay menos de 25 escaños), barras y tabla de resultados nacionales; id inexistente responde 404» | R9, R10, R11, R12, R13, R14, R15, R16 |
+| 3 | «/elecciones/[id] muestra la ficha de Stitch: resumen, participación/abstención, hemiciclo de escaños desde gold.election_seat (círculos; half-donut si hay menos de 25 escaños) y tabla de resultados nacionales a ancho completo debajo; id inexistente responde 404» | R9, R10, R11, R12, R13, R14, R15, R16 |
 | 4 | «BFF en app/api/: listado, detalle y series con parámetros validados; ningún componente importa pg ni contiene SQL» | R17, R18, R19, R20, R21, R22, R23 |
 | 5 | «tests herméticos de estructura/BFF y docs al día (web/AGENTS.md y contrato en docs/db/gold.md)» | R24, R25 |
 
@@ -257,7 +261,7 @@ gold ↔ front`), `.agents/conventions.md` (dependencias web aprobadas) y
 - **R10, R11, R12, R13, R14, R24 (hemiciclo, umbral `< 25`, mayoría, fusión y
   ordenación)**: verificados herméticamente en `web/tests/hemicycle.test.ts`
   (`selectSeatChartMode`, `computeMajorityThreshold`, `buildHemicycleDots`,
-  `mergeNationalResultsWithSeats`, `selectVoteBarParties`,
+  `mergeNationalResultsWithSeats`, `splitSeatlessParties`,
   `computeTurnoutBreakdown`).
 - **R17**: verificado herméticamente en `web/tests/gold_contract.test.ts`
   (único `SELECT` de solo lectura por entrada de `GOLD_SQL`, solo relaciones

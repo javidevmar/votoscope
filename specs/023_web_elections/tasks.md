@@ -116,30 +116,29 @@ sus tareas de implementación GREEN.
       Verificación: `cd web && pnpm test && pnpm lint`. Covers: R10, R11, R12,
       R13, R14, R17, R20, R21, R22, R23, R24.
 
-- [x] T7 — **Ficha `/elecciones/[id]` (hemiciclo, barras, tabla, métricas) y
+- [x] T7 — **Ficha `/elecciones/[id]` (hemiciclo, tabla, métricas) y
       404 (RED)**: `test-generator` amplía `web/tests/structure.test.ts`
       verificando: el inventario exacto de los 5 `route.ts` bajo `app/api/gold/`,
       `web/app/elecciones/[id]/page.tsx` (`force-dynamic`, Server Component sin
       `"use client"`, valida `id` con `parseElectionId`, consulta
       `getElectionById`, `getNationalResults` y `getNationalSeats`, invoca
       `notFound()`, renderiza métricas de resumen y participación/abstención,
-      `SeatHemicycle`, `NationalResultsBarChart` y `NationalResultsTable`),
+      `SeatHemicycle` y `NationalResultsTable` en una fila hemiciclo 8 + ficha 4
+      con la tabla a ancho completo debajo),
       `web/components/seat-hemicycle.tsx` (usa `buildHemicycleDots` y
       `selectSeatChartMode`, dibuja `<circle>` para `>= 25`, `PieChart` con
       `startAngle={180}` y `endAngle={0}` en `ChartContainer` para `< 25` y
-      estado vacío para `0`), `web/components/national-results-chart.tsx`
-      (`BarChart` en `ChartContainer` y estado vacío),
-      `web/components/national-results-table.tsx` (`Table` de `shadcn/ui`,
-      estado vacío y fallback `"—"`), `web/app/not-found.tsx`, y frontera BFF
-      limpia en todos los archivos nuevos. Actualiza `tests.md` y
+      estado vacío para `0`),
+      `web/components/national-results-table.tsx` (`Table` de `shadcn/ui` a
+      ancho completo, estado vacío y fallback `"—"`), `web/app/not-found.tsx`, y
+      frontera BFF limpia en todos los archivos nuevos. Actualiza `tests.md` y
       `progress/tests_web_elections.md`, ejecuta RED y entrega a `leader`.
       Verificación: `cd web && pnpm test` falla en RED por componentes/página
       ausentes. Covers: R9, R10, R11, R12, R13, R14, R15, R16, R18, R24.
 
-- [x] T8 — **Ficha `/elecciones/[id]` (hemiciclo, barras, tabla, métricas) y
+- [x] T8 — **Ficha `/elecciones/[id]` (hemiciclo, tabla, métricas) y
       404 (GREEN)**: tras el handoff de `leader`, `implementer` reproduce RED y
       crea `web/components/seat-hemicycle.tsx`,
-      `web/components/national-results-chart.tsx`,
       `web/components/national-results-table.tsx`,
       `web/app/elecciones/[id]/page.tsx` y `web/app/not-found.tsx` (y reutiliza
       `NationalResultsTable` en `web/app/page.tsx` para evitar duplicación)
@@ -179,7 +178,7 @@ sus tareas de implementación GREEN.
       build` (sin requerir BD), ejecuta el smoke HTTP con `pnpm dev` contra
       Postgres local comprobando `/` (enlace a `/elecciones`), `/elecciones`
       (listado descendente con enlaces), `/elecciones/<id_2023>` (resumen,
-      participación/abstención, hemiciclo 350 escaños, barras y tabla ordenada
+      participación/abstención, hemiciclo 350 escaños y tabla ordenada
       PP 137 → PSOE 121 → VOX 33 → Sumar 31), `/elecciones/999999999` y
       `/elecciones/abc` (`404`), `GET /api/gold/elections` (`200` + `no-store`),
       `GET /api/gold/elections/<id_2023>` (`200` + `no-store`),

@@ -5,18 +5,18 @@ refresca en cada ciclo del `test-generator`: la cobertura actual corresponde a
 los ciclos T1 (walking skeleton `/elecciones`), T3 (layout común de Stitch,
 tokens, `Inter`, `shadcn/ui` y dependencias de gráficos), T5 (BFF de detalle y
 series + lógica pura de hemiciclo, escaños y métricas), T7 (ficha
-`/elecciones/[id]` con hemiciclo, barras, tabla, métricas y `not-found`), T9
+`/elecciones/[id]` con hemiciclo, tabla, métricas y `not-found`), T9
 (documentación de `web/AGENTS.md`, `docs/db/gold.md`, `.agents/conventions.md` y
 `web/README.md`), la corrección R11 (guía discontinua de mayoría absoluta en
 modo círculos, a raíz del `reviewer`) y la **corrección de diseño** derivada de
 `progress/design_audit_web_elections.md` (móvil, jerarquía y casa de estilo).
 **T1–T11, la corrección de diseño, el cierre de observaciones del reviewer, el
-ciclo «Barras >3 % nacional», el ciclo «Escala de barras 0–50 %» (con sus
-mini-barras y el tooltip) y el ciclo «Filas enlazadas» están en GREEN**
-(verificado: 106 tests, 106 pass, 0 fail, 0 skip con `.env.local`; `tsc
---noEmit` sin errores). El **recorte ponytail** (petición directa del usuario:
-eliminar `selectVoteBarParties`, los re-exports de DTOs y la duplicación del
-parseo id+método) está en **RED**: 106 tests, 103 pass, 3 fail, 0 skip.
+ciclo «Escala de mini-barras de tabla 0–50 %», el ciclo «Filas enlazadas» y el
+«Recorte ponytail» están en GREEN** (verificado: 106 tests, 106 pass, 0 fail, 0
+skip con `.env.local`; `tsc --noEmit` sin errores). El ciclo **«Layout sin
+barras»** (petición directa del usuario: quitar el gráfico de barras, compactar
+la ficha en una tarjeta y poner hemiciclo + ficha en una fila de 12 columnas) está
+en **RED**: 103 tests, 95 pass, 8 fail, 0 skip; `tsc --noEmit` sin errores.
 
 Comando único: `cd web && pnpm test` (`node --env-file-if-exists=.env.local
 --test`, Node ≥ 24, hermético, sin PostgreSQL).
@@ -54,11 +54,11 @@ Comando único: `cd web && pnpm test` (`node --env-file-if-exists=.env.local
 | R11 | T7 | `seat-hemicycle: circles for >= 25, half-donut below and an empty state` (`buildHemicycleDots`, `selectSeatChartMode`, `computeMajorityGuide`, `<circle>`, `<line>` con `strokeDasharray` como guía discontinua de mayoría, badge `Mayoría absoluta` y contador central `escaños` conservados) (`web/tests/structure.test.ts`); `buildHemicycleDots places exactly the 350 Stitch seats`; `buildHemicycleDots handles 25 and 37 seat charts`; `computeMajorityGuide marks the boundary after the majority seat` (`web/tests/hemicycle.test.ts`) |
 | R12 | T7 | `seat-hemicycle: circles for >= 25, half-donut below and an empty state` (`PieChart` con `startAngle={180}`/`endAngle={0}` dentro de `ChartContainer`) (`web/tests/structure.test.ts`); `selectSeatChartMode switches on the 25-seat threshold` (`web/tests/hemicycle.test.ts`) |
 | R13 | T7 | `seat-hemicycle: circles for >= 25, half-donut below and an empty state` (rama `"empty"` para 0 escaños) (`web/tests/structure.test.ts`); `buildHemicycleDots is empty for no seats` (`web/tests/hemicycle.test.ts`) |
-| R14 | T7 | `national-results-chart: BarChart inside ChartContainer with an empty state`; `national-results-table: shadcn Table, em-dash fallback and empty state` (color de partido con fallback) (`web/tests/structure.test.ts`); `mergeNationalResultsWithSeats sorts by seats, votes and party name`; `splitSeatlessParties keeps seat holders visible and groups the rest` (`web/tests/hemicycle.test.ts`) |
-| R15 | T7 | `national-results-chart: BarChart inside ChartContainer with an empty state`; `national-results-table: shadcn Table, em-dash fallback and empty state` (ambos con estado vacío) (`web/tests/structure.test.ts`) |
+| R14 | T7 | `national-results-table: shadcn Table, em-dash fallback and empty state` (a ancho completo, color de partido con fallback) (`web/tests/structure.test.ts`); `mergeNationalResultsWithSeats sorts by seats, votes and party name`; `splitSeatlessParties keeps seat holders visible and groups the rest` (`web/tests/hemicycle.test.ts`) |
+| R15 | T7 | `national-results-table: shadcn Table, em-dash fallback and empty state` (estado vacío) (`web/tests/structure.test.ts`) |
 | R16 | T7 | `election detail page: force-dynamic Server Component over the BFF services` (`parseElectionId` + `notFound()`); `not-found page: Stitch 404 with links to / and /elecciones` (`web/tests/structure.test.ts`) |
-| R18 | T7 | `BFF boundary: detail page, components and 404 stay outside the data layer` (sin `pg`, SQL, `NEXT_PUBLIC_DATABASE_URL` ni `"use server"` en la página, los tres componentes y el 404) (`web/tests/structure.test.ts`) |
-| R24 | T7 | Ficha, hemiciclo, barras, tabla, métricas y 404 verificados herméticamente con `cd web && pnpm test` en `web/tests/structure.test.ts` (y geometría pura en `web/tests/hemicycle.test.ts`) |
+| R18 | T7 | `BFF boundary: detail page, components and 404 stay outside the data layer` (sin `pg`, SQL, `NEXT_PUBLIC_DATABASE_URL` ni `"use server"` en la página, los dos componentes y el 404) (`web/tests/structure.test.ts`) |
+| R24 | T7 | Ficha, hemiciclo, tabla, métricas y 404 verificados herméticamente con `cd web && pnpm test` en `web/tests/structure.test.ts` (y geometría pura en `web/tests/hemicycle.test.ts`) |
 | R25 | T9 | `web/AGENTS.md documents the elections UI, chart stack and BFF surface` (Stitch, `Inter`, `recharts`, `react-is`, componentes `badge`/`table`/`separator`/`sheet`/`chart`, `/elecciones` y `/elecciones/[id]`, los tres endpoints `/api/gold/elections*`, servicios `getElections`/`getElectionById`/`getNationalSeats` y módulos `lib/format.ts`/`lib/hemicycle.ts`); `docs/db/gold.md maps /elecciones and /elecciones/[id] to gold relations` (filas nuevas en `Contrato gold ↔ front`, `election_seat` en el detalle y filas previas intactas); `.agents/conventions.md approves recharts and react-is for the web`; `web/README.md lists the elections routes and BFF endpoints` (`web/tests/docs.test.ts`) |
 | R6, R7, R8, R17, R18, R19, R23, R24 | T2 | GREEN de T1: los mismos tests de `web/tests/{gold_contract,bff,structure,format}.test.ts` pasan con `cd web && pnpm test && pnpm lint` |
 | R1, R2, R3, R4, R5, R18, R24 | T4 | GREEN de T3: los tests de layout/tokens/dependencias/frontera de `web/tests/structure.test.ts` pasan con `cd web && pnpm test && pnpm lint` |
@@ -78,8 +78,8 @@ herméticos (lectura del fuente); la geometría pura sigue en
 | Hallazgo de auditoría | Requisito | Test(s) |
 | --- | --- | --- |
 | 1 — tablas rotas en móvil (Fecha/Votos y barra de %) | R7, R14 | `mobile tables: secondary columns collapse and the index date moves under the name` |
-| 2 — rejilla KPI de 2 columnas y bloque duplicado | R10 | `election detail: 2-column KPI grid and no duplicated turnout block` |
-| 3 — «Resultados nacionales» duplicado | R14 | `election detail: unique 'Resultados nacionales' and a 'Votos por candidatura' chart` |
+| 2 — rejilla KPI de 2 columnas y bloque duplicado | R10 | `election detail: compact single-card KPI grid with a 2-column dl` |
+| 3 — «Resultados nacionales» duplicado | R14 | `election detail: unique 'Resultados nacionales' without the bar chart` |
 | 4 — badge de tipo duplicado en el índice | R7 | `elecciones page: no duplicated type badge when electionName is null` |
 | 5 — ruido de candidaturas sin escaño en la portada | R14 | `home page: seat-only results and no 'Última elección' eyebrow` |
 | 7 — contraste 2.12:1 en la barra lateral | R2 | `app-shell: sidebar subtitle has no 60% opacity contrast` |
@@ -123,50 +123,21 @@ sin candidaturas ambos arrays están vacíos. El test estructural espera que
 Ese ciclo quedó en GREEN (97 tests, 97 pass, 0 fail, 0 skip con `.env.local`).
 Ver `progress/tests_web_elections.md` para el detalle literal y los SHA-256.
 
-## Barras >3 % nacional (2026-12-04)
+## Barras >3 % nacional (2026-12-04) — obsoleto por la enmienda 2026-12-04
 
-Petición directa del usuario, sin cambio de spec: el gráfico «Votos por
-candidatura» y `voteBars` del payload de series solo muestran candidaturas con
-`pct` nacional **estrictamente mayor que 3** (`pct` nulo queda fuera). La tabla
-de resultados (portada y detalle) no cambia: sigue con todas las candidaturas
-con escaño visibles y el resto en «Otras candidaturas».
+El gráfico «Votos por candidatura», `selectNationalBarParties` y `voteBars` del
+payload de series se retiran con la enmienda: los resultados nacionales se
+muestran solo como tabla. Este ciclo y sus tests de barras dejan de aplicar; la
+tabla mantiene todas las candidaturas con escaño visibles y el resto en «Otras
+candidaturas».
 
-Contrato de la función pura nueva (en `web/lib/hemicycle.ts`):
+## Escala de mini-barras de la tabla 0–50 % (2026-12-04)
 
-```ts
-export function selectNationalBarParties(
-  standings: readonly NationalPartyStandingDto[],
-  minPct = 3,
-): NationalPartyStandingDto[];
-```
-
-Filtra `pct !== null && pct > minPct` y ordena por `votes DESC`, luego
-`partyName ASC` y `partyId ASC`; lista vacía si ninguna supera el umbral. La
-tabla de portada agrupa por escaños con `splitSeatlessParties` (el recorte
-ponytail elimina `selectVoteBarParties`).
-
-| Requirement | Task | Test(s) |
-| --- | --- | --- |
-| R14 | T7 | `selectNationalBarParties keeps only parties strictly above 3% by votes`; `selectNationalBarParties returns an empty list and accepts a custom threshold` (`web/tests/hemicycle.test.ts`); `national-results-chart: BarChart inside ChartContainer with an empty state` (usa `selectNationalBarParties(standings)` y no `selectVoteBarParties`) (`web/tests/structure.test.ts`) |
-| R14 | T7 | `national results tables ignore the >3% bar filter` (la tabla no usa el filtro; portada y detalle tampoco) (`web/tests/structure.test.ts`) |
-| R20 | T5 | `series voteBars use the >3% national helper` (`voteBars: selectNationalBarParties(merged)`) (`web/tests/bff.test.ts`); `handleGetElectionSeries returns 200 with the seat and turnout payload`; `handleGetElectionSeries maps the seat chart mode at the 25-seat threshold` (`voteBars` solo `pct > 3`) (`web/tests/bff.test.ts`) |
-
-GREEN de este ciclo: 101 tests, 101 pass, 0 fail, 0 skip, exit 0 con
-`cd web && pnpm test` y `.env.local` (los live pasan); `cd web && pnpm exec tsc
---noEmit` termina sin errores. La corrección de tipos de los fixtures de
-`selectNationalBarParties` (seis llamadas a `standing()` sin `seats`) no cambia
-aserciones ni semántica. Ver `progress/tests_web_elections.md` para el detalle
-literal y los SHA-256.
-
-## Escala de barras 0–50 % (2026-12-04)
-
-Petición directa del usuario sobre R14, sin cambio de spec: el eje X del
-gráfico «Votos por candidatura» deja de ser automático y pasa a ser **0–50 %**;
-si la candidatura más votada supera el 50 %, el límite sube en pasos de 10
-(51 → 60, 62 → 70, 71 → 80, 100 → 100). Como la barra ya no representa el
-100 %, el porcentaje (`33,06 %`) se rotula al final de cada barra. Las
-**mini-barras de la tabla** de resultados usan la misma escala adaptativa (no
-`pct` sobre 100).
+Petición directa del usuario sobre R14: las **mini-barras de la tabla** de
+resultados usan una escala adaptativa **0–50 %** (no `pct` sobre 100); si la
+candidatura más votada supera el 50 %, el límite sube en pasos de 10
+(51 → 60, 62 → 70, 71 → 80, 100 → 100). El gráfico de barras que compartía esta
+escala se elimina con la enmienda 2026-12-04.
 
 Funciones puras nuevas (en `web/lib/hemicycle.ts`):
 
@@ -189,11 +160,6 @@ export function computeVoteBarWidthPct(
 
 Consumo esperado:
 
-- `web/components/national-results-chart.tsx`:
-  `<XAxis type="number" domain={[0, computeVoteBarDomainMax(parties)]} />`, la
-  `<Bar dataKey="pct">` (conserva `barSize={32}` e
-  `isAnimationActive={false}`) y un `<LabelList dataKey="pct" position="right"
-  formatter={formatPercent} />` dentro de la barra.
 - `web/components/national-results-table.tsx`: `computeVoteBarDomainMax` con
   las `standings` completas de la tabla (incluidas las del desplegable) y el
   ancho de cada mini-barra con
@@ -204,15 +170,13 @@ Consumo esperado:
 | --- | --- | --- |
 | R14 | T7 | `computeVoteBarDomainMax keeps a 0-50% axis and rounds up in tens above 50` (33.06→50, 50→50, 51→60, 62→70, 71→80, 100→100, lista vacía→50 y `pct` nulo ignorado) (`web/tests/hemicycle.test.ts`) |
 | R14 | T7 | `computeVoteBarWidthPct scales the mini bars against the adaptive domain` (33.06/50→66.12, 62/70→88.57, 12.33/50→24.66, 100/100→100, 0/50→0, nulo/50→0, dominio 0→0) (`web/tests/hemicycle.test.ts`) |
-| R14 | T7 | `national-results-chart: BarChart inside ChartContainer with an empty state` (eje X numérico con `domain={[0, computeVoteBarDomainMax(…)]}`, barra por `pct` con `barSize={32}`/`isAnimationActive={false}`, `<LabelList dataKey="pct" position="right">` con `formatPercent`, y el filtro >3 % intacto) (`web/tests/structure.test.ts`) |
 | R14 | T7 | `national-results-table: mini bars use the adaptive 0-50% scale` (dominio con `computeVoteBarDomainMax(standings)`, ancho con `computeVoteBarWidthPct(…, domainMax)` y ausencia de `pct` crudo como ancho) (`web/tests/structure.test.ts`) |
-| R14 | T7 | `national-results-chart: tooltip formats votes in es-ES with a 'votos' suffix` (el `ChartTooltipContent` usa un `formatter` con `formatInteger` y el literal «votos»: «8.161.117 votos») (`web/tests/structure.test.ts`) |
 
-RED inicial de este ciclo: `cd web && pnpm test` → 106 tests, 101 pass, 5 fail,
-0 skip, exit 1 (funciones ausentes, gráfico sin escala/rótulo, tabla sin escala
-adaptativa y tooltip sin formatear). Tras implementarlo quedó **GREEN**: 106
-tests, 106 pass, 0 fail, 0 skip; `cd web && pnpm exec tsc --noEmit` sin errores.
-Ver `progress/tests_web_elections.md` para el detalle literal y los SHA-256.
+RED inicial de este ciclo (incluido el entonces vigente gráfico de barras):
+`cd web && pnpm test` → 106 tests, 101 pass, 5 fail, 0 skip, exit 1. Tras
+implementarlo quedó **GREEN**: 106 tests, 106 pass, 0 fail, 0 skip;
+`cd web && pnpm exec tsc --noEmit` sin errores. Ver
+`progress/tests_web_elections.md` para el detalle literal y los SHA-256.
 
 ## Filas enlazadas (2026-12-04)
 
@@ -255,7 +219,7 @@ duplicación sin cambiar comportamiento.
 | Requirement | Task | Test(s) |
 | --- | --- | --- |
 | R14 | T7 | `home page: seat-only results and no 'Última elección' eyebrow` (usa `splitSeatlessParties(standings)`/`withSeats`; `selectVoteBarParties` ausente de `app/page.tsx` y `lib/hemicycle.ts`) (`web/tests/structure.test.ts`) |
-| R14 | T7 | `national results tables ignore the >3% bar filter` (la portada agrupa con `splitSeatlessParties(standings)`) (`web/tests/structure.test.ts`) |
+| R14 | T7 | `results tables keep every candidature and the detail page has no bar chart` (la portada agrupa con `splitSeatlessParties(standings)` y el detalle no monta barras) (`web/tests/structure.test.ts`) |
 | R18, R24 | T5 | `BFF: DTOs are not re-exported and detail/series share loadElectionContext` (`gold.ts` sin re-export de `NationalResult`/`NationalSeat`; `elections.ts` sin re-export de los tres DTOs; un único `parseElectionId`/`parseSeatMethod`/`getElectionById`, dentro de `loadElectionContext`) (`web/tests/structure.test.ts`) |
 
 RED de este ciclo: `cd web && pnpm test` → 106 tests, 103 pass, 3 fail, 0 skip,
@@ -264,3 +228,40 @@ exactamente las aserciones nuevas del recorte (portada con
 `splitSeatlessParties`, la tabla >3 % y el test BFF de re-exports/helper). El
 test eliminado no cuenta. Ver `progress/tests_web_elections.md` para el detalle
 literal y los SHA-256.
+
+## Layout sin barras (2026-12-04)
+
+Enmienda directa del usuario sobre R9/R10/R14, sin editar `requirements.md`: se
+elimina el gráfico de barras de `/elecciones/[id]`. El layout final es una
+rejilla de 12 columnas en escritorio con el hemiciclo en 8 y la ficha compacta
+en 4 (apilados en móvil), y debajo la tabla «Resultados nacionales» a ancho
+completo. La ficha agrupa las ocho métricas en **una** `<Card>` con un `<dl>` de
+2 columnas (`dt`/`dd`). `components/national-results-chart.tsx`,
+`selectNationalBarParties` y `voteBars` del payload de series desaparecen; se
+conservan `computeVoteBarDomainMax` y `computeVoteBarWidthPct` para las
+mini-barras de la tabla.
+
+| Requirement | Task | Test(s) |
+| --- | --- | --- |
+| R9 | T7 | `election detail page: force-dynamic Server Component over the BFF services` (sin importar ni montar el gráfico de barras) (`web/tests/structure.test.ts`) |
+| R10 | T7 | `election detail: compact single-card KPI grid with a 2-column dl` (una `<Card>`, `<dl>` con `grid-cols-2`, `dt`/`dd`, las 8 métricas y `tabular-nums`) (`web/tests/structure.test.ts`) |
+| R9, R11 | T7 | `election detail: hemiciclo and ficha share a 12-column desktop row` (`lg:grid-cols-12` solo en escritorio, hemiciclo `lg:col-span-8`, ficha `lg:col-span-4`) (`web/tests/structure.test.ts`) |
+| R9, R14 | T7 | `election detail: results table spans the full width below the hemiciclo row` (tabla debajo, sin columna parcial, sin barras); `election detail: unique 'Resultados nacionales' without the bar chart` (un solo título) (`web/tests/structure.test.ts`) |
+| R14 | T7 | `results tables keep every candidature and the detail page has no bar chart` (tabla con `splitSeatlessParties`; `selectNationalBarParties` ausente de `lib/hemicycle.ts`) (`web/tests/structure.test.ts`) |
+| R14, R15 | T7 | `national-results-table: shadcn Table, em-dash fallback and empty state`; `national-results-table: mini bars use the adaptive 0-50% scale` (se conservan sin cambios) (`web/tests/structure.test.ts`) |
+| R14 | T7 | `computeVoteBarDomainMax keeps a 0-50% axis and rounds up in tens above 50`; `computeVoteBarWidthPct scales the mini bars against the adaptive domain` (se conservan para las mini-barras) (`web/tests/hemicycle.test.ts`) |
+| R20 | T5 | `handleGetElectionSeries returns 200 with the seat and turnout payload` (claves exactas sin `voteBars`); `handleGetElectionSeries maps the seat chart mode at the 25-seat threshold` (sin `voteBars`) (`web/tests/bff.test.ts`) |
+
+Tests retirados en este ciclo: `national-results-chart: BarChart inside
+ChartContainer with an empty state`,
+`national-results-chart: tooltip formats votes in es-ES with a 'votos' suffix`,
+`series voteBars use the >3% national helper` y los dos
+`selectNationalBarParties …`. No se debilitó ninguna otra aserción: títulos
+únicos, >3 %, escala de mini-barras, filas enlazadas y docs mantienen su
+cobertura (los tests de >3 % del gráfico quedan obsoletos con la enmienda).
+
+RED de este ciclo: `cd web && pnpm test` → 103 tests, 95 pass, 8 fail, 0 skip,
+exit 1; `cd web && pnpm exec tsc --noEmit` sin errores. Los 8 fallos son
+exactamente las aserciones nuevas de layout/compactación y la retirada de
+`voteBars`. Ver `progress/tests_web_elections.md` para el detalle literal y los
+SHA-256.
