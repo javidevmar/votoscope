@@ -76,3 +76,105 @@ test("web/README.md is the quickstart guide", () => {
     "web/README.md",
   );
 });
+
+function section(source: string, heading: string): string {
+  const start = source.indexOf(heading);
+  assert.ok(start >= 0, `falta la sección ${heading}`);
+  const body = source.slice(start + heading.length);
+  const end = body.search(/\n## /);
+  return end === -1 ? body : body.slice(0, end);
+}
+
+// R25: the frontend constitution documents the Stitch layout, chart stack,
+// shadcn/ui components, elections routes and the BFF surface of feature 23.
+test("web/AGENTS.md documents the elections UI, chart stack and BFF surface", () => {
+  const agents = read("web/AGENTS.md");
+
+  assertContains(
+    agents,
+    [
+      "Stitch",
+      "Inter",
+      "recharts",
+      "react-is",
+      "/elecciones",
+      "/elecciones/[id]",
+      "/api/gold/elections",
+      "/api/gold/elections/[id]",
+      "/api/gold/elections/[id]/series",
+      "getElections",
+      "getElectionById",
+      "getNationalSeats",
+      "lib/format.ts",
+      "lib/hemicycle.ts",
+    ],
+    "web/AGENTS.md",
+  );
+
+  for (const component of ["badge", "table", "separator", "sheet", "chart"]) {
+    assert.match(
+      agents,
+      new RegExp(`\\b${component}\\b`),
+      `web/AGENTS.md debe documentar el componente shadcn/ui ${component}`,
+    );
+  }
+});
+
+// R25: the gold contract maps both elections screens (including election_seat)
+// without dropping the existing rows.
+test("docs/db/gold.md maps /elecciones and /elecciones/[id] to gold relations", () => {
+  const gold = read("docs/db/gold.md");
+  const contract = section(gold, "## Contrato gold ↔ front");
+  const rows = contract
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("|"));
+
+  assert.ok(
+    rows.some((row) => row.includes("/elecciones") && !row.includes("/elecciones/[id]")),
+    "docs/db/gold.md debe documentar la fila de /elecciones en Contrato gold ↔ front",
+  );
+  assert.ok(
+    rows.some(
+      (row) => row.includes("/elecciones/[id]") && row.includes("election_seat"),
+    ),
+    "docs/db/gold.md debe documentar /elecciones/[id] con gold.election_seat",
+  );
+  assertContains(
+    contract,
+    [
+      "Resultados — portada",
+      "Resultados — nacional",
+      "Sondeos — tabla",
+      "election_summary",
+      "result_by_area",
+      "election_seat",
+    ],
+    "docs/db/gold.md (Contrato gold ↔ front)",
+  );
+});
+
+// R25: conventions approves the chart stack used by the web.
+test(".agents/conventions.md approves recharts and react-is for the web", () => {
+  const conventions = read(".agents/conventions.md");
+  const dependencies = section(conventions, "## Dependencias");
+
+  assertContains(dependencies, ["recharts", "react-is", "pnpm"], ".agents/conventions.md");
+});
+
+// R25: the README lists the new routes and BFF endpoints.
+test("web/README.md lists the elections routes and BFF endpoints", () => {
+  const readme = read("web/README.md");
+
+  assertContains(
+    readme,
+    [
+      "/elecciones",
+      "/elecciones/[id]",
+      "/api/gold/elections",
+      "/api/gold/elections/[id]",
+      "/api/gold/elections/[id]/series",
+    ],
+    "web/README.md",
+  );
+});

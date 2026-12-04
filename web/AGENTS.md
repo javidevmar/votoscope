@@ -10,18 +10,19 @@ Frontend del agregador, en Next.js (App Router). Consume las vistas del esquema 
 
 ## Estado
 
-Scaffold hecho: Next.js 16 (App Router, TypeScript), pnpm 10.28, Tailwind CSS 4 y shadcn/ui. La portada demuestra el camino completo (Server Component → servicio del BFF → vistas `gold` → HTML). El contrato pantalla ↔ vista está en [`../docs/db/gold.md`](../docs/db/gold.md).
+Next.js 16 (App Router, TypeScript), pnpm 10.28, Tailwind CSS 4 y shadcn/ui. Layout común de Stitch (tokens de color, tipografía `Inter`, sidebar de escritorio, cabecera/drawer móvil y pie de atribución) y feature 23 completa: portada, índice `/elecciones`, ficha `/elecciones/[id]` y BFF de listado, detalle y series. El contrato pantalla ↔ vista está en [`../docs/db/gold.md`](../docs/db/gold.md).
 
 ## Estructura
 
-- `app/` — App Router: `layout.tsx`, `page.tsx` (portada) y `globals.css` (Tailwind + tokens).
+- `app/` — App Router: `layout.tsx` (`Inter` de `next/font/google` + `AppShell`), `page.tsx` (portada), `elecciones/page.tsx` (índice) y `elecciones/[id]/page.tsx` (ficha), `not-found.tsx` (404 común) y `globals.css` (Tailwind + tokens de Stitch).
 - `app/api/` — **BFF**, única frontera de datos:
   - `app/api/_lib/db.ts` — `getPool()` y `queryRows()` con `pg`.
-  - `app/api/_lib/gold.ts` — único sitio con SQL: constantes de `gold.*`, mapeo de filas y `getLatestElection()` / `getNationalResults()`.
-  - `app/api/_lib/params.ts` — validación de query params.
-  - `app/api/gold/latest-election/route.ts` y `app/api/gold/national-results/route.ts` — Route Handlers `GET` con `Cache-Control: no-store`.
-- `components/ui/` — componentes de shadcn; `lib/utils.ts` (`cn`).
-- `lib/logging.ts` — logger de servidor por niveles.
+  - `app/api/_lib/gold.ts` — único sitio con SQL: constantes `gold.*` (`SQL_LATEST_ELECTION`, `SQL_ELECTIONS`, `SQL_ELECTION_BY_ID`, `SQL_NATIONAL_RESULTS`, `SQL_NATIONAL_SEATS`) registradas en `GOLD_SQL`, mapeo de filas y servicios `getElections()`, `getLatestElection()`, `getElectionById()`, `getNationalResults()` y `getNationalSeats()`.
+  - `app/api/_lib/params.ts` — validación de query params (`parseElectionId`, `parseSeatMethod`).
+  - `app/api/_lib/elections.ts` — DTOs y handlers inyectables `handleListElections`, `handleGetElectionDetail` y `handleGetElectionSeries` (`Cache-Control: no-store`; `400`/`404`/`500` enmascarados y logueados).
+  - `app/api/gold/latest-election/route.ts`, `app/api/gold/national-results/route.ts`, `app/api/gold/elections/route.ts`, `app/api/gold/elections/[id]/route.ts` y `app/api/gold/elections/[id]/series/route.ts` — Route Handlers `GET` `force-dynamic` con `no-store`.
+- `components/` — `app-shell.tsx` (sidebar de escritorio, cabecera móvil, único `<main>` y pie de atribución de Stitch), `site-nav.tsx` (Client Component con `Sheet`), `seat-hemicycle.tsx` y `national-results-table.tsx`; `components/ui/` con los componentes shadcn/ui (`badge`, `button`, `card`, `chart`, `separator`, `sheet`, `table`).
+- `lib/` — `lib/format.ts` (formato `es-ES` y fechas sin deriva horaria), `lib/hemicycle.ts` (geometría del hemiciclo, umbral de mayoría, fusión de escaños y métricas de participación), `logging.ts` y `utils.ts` (`cn`).
 - `tests/` — tests con `node --test` (ver abajo).
 
 ## Comandos
@@ -84,10 +85,23 @@ El proyecto canónico de este frontend es
 desktop/tablet/mobile) son la referencia visual de `web/`. Stitch es solo una
 herramienta de diseño: el código de producción no depende de él en runtime.
 
+La tipografía es `Inter` (`next/font/google`, variable `--font-sans`) y los
+gráficos usan la pila aprobada `recharts` (`^3`) + `react-is` (`^19`) a través
+de los componentes `chart` de shadcn/ui; no se añaden otras librerías de
+gráficos. Los tokens de Stitch viven en `app/globals.css`.
+
 ## Tests
 
 - Runner nativo de Node: `node --test` (sin framework ni transpilador; Node ≥ 24). Los tests viven en `web/tests/*.test.ts`.
 - Imports relativos **con extensión explícita** (`.ts`); `tsconfig.json` tiene `allowImportingTsExtensions`.
-- Herméticos (sin base): `structure.test.ts`, `bff.test.ts`, `gold_contract.test.ts`, `logging.test.ts`, `docs.test.ts`.
-- Live (se saltan sin `DATABASE_URL`, base o datos): `gold_live.test.ts` ejecuta el servicio real contra `gold`.
+- Herméticos (sin base): `structure.test.ts` (layout, tokens, componentes, rutas y frontera BFF), `bff.test.ts` (Route Handlers y handlers inyectables), `gold_contract.test.ts` (contrato SQL), `format.test.ts` (formato `es-ES`), `hemicycle.test.ts` (geometría, fusión y métricas), `logging.test.ts` y `docs.test.ts` (estos documentos, `docs/db/gold.md`, `.agents/conventions.md` y `README.md`).
+- Live (se saltan sin `DATABASE_URL`, base o datos): `gold_live.test.ts` ejecuta los servicios reales contra `gold` (`getElections`, `getElectionById`, `getNationalSeats`).
 - `pnpm test` carga `.env.local` si existe (`--env-file-if-exists`). El render de `.tsx` no se testea con el runner nativo: se verifica con el smoke de `pnpm dev`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

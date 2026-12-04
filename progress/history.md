@@ -180,3 +180,23 @@ Las sesiones anteriores al arnés SDD están registradas en el historial de git.
 - **Review:** `CHANGES_REQUESTED` solo por tabla documental incompleta en `specs/022_election_seats/tests.md` (T2/T4/T6/T8/T10) → corregida por test-generator sin tocar tests ni contrato → **APPROVED**.
 - **Extra:** MCP `stitch` añadido a `opencode.json` (clave fuera del repo) y proyecto canónico de diseño documentado en `web/AGENTS.md`; commit aparte.
 - **Cierre:** feature 22 `done`; commits atómicos en `feature/election-seats`, sin push ni PR. Siguiente: 23 `web_elections` (spec por reescribir con Stitch + escaños); el borrador `specs/023_web_elections/` queda fuera de los commits.
+
+---
+
+## 2026-12-04 — Feature 23 `web_elections` (índice y detalle nacional)
+
+- **Agente:** leader + spec-author (Antigravity Gemini 4 Neon) + test-generator + implementer (DeepSeek V4.1 Flash y Antigravity Hydrogen) + reviewer, rama `feature/web-elections` desde `main` `f73ed65`.
+- **Épico:** `web-sections` (22–26). Predecesora 22 `done` y mergeada (PR #26); esta feature se apila desde `main` actualizado.
+- **Cambios:** layout común de Stitch (tokens `#00447c`/…, Inter, sidebar 272 px, cabecera móvil y pie con atribución), `/elecciones` (todas las elecciones por fecha desc, fila entera clicable con enlace estirado) y `/elecciones/[id]` (resumen, participación/abstención, hemiciclo de puntos con guía de mayoría 176, barras >3 % nacional y tabla con «Otras candidaturas (48)»); BFF `GET /api/gold/elections`, `/{id}` y `/{id}/series` con validación, `no-store` y 400/404/500; `lib/hemicycle.ts` (geometría, umbral, dominio adaptativo 0–50 % y ancho de barras) y `lib/dto.ts` (DTOs compartidos sin ciclo `lib/` → `app/api/`); tests `node --test` herméticos y docs (`web/AGENTS.md`, `web/README.md`, `docs/db/gold.md`, `.agents/conventions.md`).
+- **Iteraciones:** corrección R11 (guía discontinua con umbral calculado); auditoría de diseño con `design-taste-frontend` (6.3/10) y sus 10 arreglos (móvil, KPIs 2 columnas, títulos únicos, contraste, sombras, `scope`, targets 44 px); barras filtradas a >3 % nacional con escala adaptativa y tooltip `8.161.117 votos`; espaciado de tablas (24 px, `table-fixed`); recorte ponytail (−36 líneas: `selectVoteBarParties`, re-exports muertos, `loadElectionContext`, `readRouteParams`).
+- **Datos (solo BD local, no versionado):** 432 colores de partido recabados y aplicados (`silver.party` 458/522; nacional 455/511; 56 micro-partidos sin fuente); 26 colores previos intactos; matviews refrescadas. Evidencia en `progress/party_colors.md`.
+- **Infra:** Next.js 16.4.3 → 16.5.0 y `eslint-config-next` a la par (elimina el `SecurityFatalError`); `web/.env.local` local (gitignored).
+- **Verificación:** 106 tests (0 fail, 0 skip), `pnpm lint`, `tsc --noEmit`, `pnpm build` y `./init.sh` verdes; smoke real contra Postgres (2023: 350 escaños, PP 137/PSOE 121/VOX 33/SUMAR 31; 2019 con Cs 6,8 %).
+- **Review:** `CHANGES_REQUESTED` (R11 línea de mayoría; 6 errores TS en tests) → corregidos → **APPROVED** (`progress/review_web_elections.md`).
+- **Cierre:** feature 23 `done`; commits atómicos, push y PR a `main`.
+
+### Enmienda 2026-12-04 — layout sin barras (feature 23, PR #27)
+
+- Petición del usuario: eliminar el gráfico de barras, poner la ficha resumen al lado del hemiciclo (misma altura) y la tabla nacional a ancho completo debajo; sin «participación» bajo Votantes.
+- Spec enmendado (R14 solo tabla, R20 sin `voteBars`); `national-results-chart.tsx` y `selectNationalBarParties` eliminados; `voteBars` fuera de series; ficha como una `<Card>` con `<dl>` 2 columnas y `h-full`/`content-between`.
+- Verificado por CDP: 1440 (tarjetas 474/474 px, `scrollWidth === innerWidth`), 390 (390/390, tabla con Candidatura/Escaños/%); 106 tests, lint, tsc, build e `init.sh` verdes.

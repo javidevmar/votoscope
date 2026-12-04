@@ -1,3 +1,4 @@
+import type { NationalResult, NationalSeat } from "../../../lib/dto.ts";
 import { queryRows } from "./db.ts";
 
 export const SQL_LATEST_ELECTION = `
@@ -8,6 +9,27 @@ export const SQL_LATEST_ELECTION = `
   ORDER BY election_date DESC
   LIMIT 1`;
 
+export const SQL_ELECTIONS = `
+  SELECT election_id, election_type, election_date, election_name,
+         census, null_votes, blank_votes, candidature_votes, valid_votes,
+         voters, turnout_pct
+  FROM gold.election_summary
+  ORDER BY election_date DESC, election_id DESC`;
+
+export const SQL_ELECTION_BY_ID = `
+  SELECT election_id, election_type, election_date, election_name,
+         census, null_votes, blank_votes, candidature_votes, valid_votes,
+         voters, turnout_pct
+  FROM gold.election_summary
+  WHERE election_id = $1`;
+
+export const SQL_NATIONAL_SEATS = `
+  SELECT party_id, SUM(seats) AS seats
+  FROM gold.election_seat
+  WHERE election_id = $1 AND method = $2
+  GROUP BY party_id
+  ORDER BY seats DESC, party_id ASC`;
+
 export const SQL_NATIONAL_RESULTS = `
   SELECT party_id, party_slug, party_name, party_color, votes, pct
   FROM gold.result_by_area
@@ -16,8 +38,13 @@ export const SQL_NATIONAL_RESULTS = `
 
 export const GOLD_SQL: Readonly<Record<string, string>> = Object.freeze({
   latest_election: SQL_LATEST_ELECTION,
+  elections: SQL_ELECTIONS,
+  election_by_id: SQL_ELECTION_BY_ID,
   national_results: SQL_NATIONAL_RESULTS,
+  national_seats: SQL_NATIONAL_SEATS,
 });
+
+export const DEFAULT_SEAT_METHOD = "dhondt";
 
 export type ElectionSummary = {
   electionId: number;
@@ -33,15 +60,6 @@ export type ElectionSummary = {
   turnoutPct: number | null;
 };
 
-export type NationalResult = {
-  partyId: number;
-  partySlug: string;
-  partyName: string;
-  partyColor: string | null;
-  votes: number;
-  pct: number | null;
-};
-
 // pg returns bigint/numeric as strings and date as Date (see design.md §D2).
 type ElectionRow = {
   election_id: number;
@@ -55,6 +73,11 @@ type ElectionRow = {
   valid_votes: string | number;
   voters: string | number;
   turnout_pct: string | number | null;
+};
+
+type NationalSeatRow = {
+  party_id: number;
+  seats: string | number;
 };
 
 type NationalResultRow = {
@@ -78,11 +101,7 @@ function toDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
 }
 
-export async function getLatestElection(): Promise<ElectionSummary | null> {
-  const rows = await queryRows<ElectionRow>(SQL_LATEST_ELECTION);
-  const row = rows[0];
-  if (!row) return null;
-
+export function mapElectionRow(row: ElectionRow): ElectionSummary {
   return {
     electionId: row.election_id,
     electionType: row.election_type,
@@ -96,6 +115,41 @@ export async function getLatestElection(): Promise<ElectionSummary | null> {
     voters: toNumber(row.voters),
     turnoutPct: toNumberOrNull(row.turnout_pct),
   };
+}
+
+export async function getElections(): Promise<ElectionSummary[]> {
+  const rows = await queryRows<ElectionRow>(SQL_ELECTIONS);
+  return rows.map(mapElectionRow);
+}
+
+export async function getLatestElection(): Promise<ElectionSummary | null> {
+  const rows = await queryRows<ElectionRow>(SQL_LATEST_ELECTION);
+  const row = rows[0];
+  if (!row) return null;
+
+  return mapElectionRow(row);
+}
+
+export async function getElectionById(
+  electionId: number,
+): Promise<ElectionSummary | null> {
+  const rows = await queryRows<ElectionRow>(SQL_ELECTION_BY_ID, [electionId]);
+  const row = rows[0];
+  return row ? mapElectionRow(row) : null;
+}
+
+export async function getNationalSeats(
+  electionId: number,
+  method: string = DEFAULT_SEAT_METHOD,
+): Promise<NationalSeat[]> {
+  const rows = await queryRows<NationalSeatRow>(SQL_NATIONAL_SEATS, [
+    electionId,
+    method,
+  ]);
+  return rows.map((row) => ({
+    partyId: row.party_id,
+    seats: toNumber(row.seats),
+  }));
 }
 
 export async function getNationalResults(

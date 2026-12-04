@@ -42,21 +42,25 @@ docker compose exec db psql -U votoscope -d votoscope \
 
 ```
 app/
-├── api/            # BFF: única frontera de datos
-│   ├── _lib/       # db.ts, gold.ts (SQL de gold.*), params.ts
-│   └── gold/       # Route Handlers latest-election y national-results
-├── layout.tsx · page.tsx · globals.css
-components/ui/      # shadcn/ui (button, card, …)
-lib/                # logging.ts y utils.ts
-tests/              # *.test.ts con node --test
+├── api/                    # BFF: única frontera de datos
+│   ├── _lib/               # db.ts, gold.ts (SQL de gold.*), params.ts, elections.ts
+│   └── gold/               # latest-election, national-results y elections (índice, detalle y series)
+├── elecciones/
+│   ├── page.tsx            # índice /elecciones
+│   └── [id]/page.tsx       # ficha /elecciones/[id]
+├── layout.tsx · page.tsx · not-found.tsx · globals.css
+components/                 # app-shell, site-nav, seat-hemicycle, national-results-*, ui/
+lib/                        # format.ts, hemicycle.ts, logging.ts y utils.ts
+tests/                      # *.test.ts con node --test
 ```
 
-- **BFF**: toda consulta a PostgreSQL o a servicios externos vive en `app/api/`; las páginas y componentes no importan `pg` ni contienen SQL. La portada (Server Component) importa el servicio `app/api/_lib/gold.ts` y lo ejecuta en servidor; el navegador solo puede llamar a `/api/*`.
+- **Rutas**: `/` (portada), `/elecciones` (todas las elecciones por fecha descendente) y `/elecciones/[id]` (resumen, participación/abstención, hemiciclo y tabla; `404` si el id es inválido o no existe).
+- **BFF**: toda consulta a PostgreSQL o a servicios externos vive en `app/api/`; las páginas y componentes no importan `pg` ni contienen SQL. Las páginas (Server Components `force-dynamic`) importan los servicios de `app/api/_lib/gold.ts` y los ejecutan en servidor; el navegador solo puede llamar a `/api/*`. Endpoints `GET` con `Cache-Control: no-store`: `/api/gold/latest-election`, `/api/gold/national-results`, `/api/gold/elections`, `/api/gold/elections/[id]` y `/api/gold/elections/[id]/series` (detalle y series validan `id` y `method`).
 - **Rol `votoscope_web`**: solo lectura sobre `gold` (sin acceso a `silver`/`bronze`), creado por la migración del ingestador.
-- **UI**: Tailwind CSS 4 + shadcn/ui (`components.json`, tokens en `app/globals.css`). Para añadir componentes: `pnpm dlx shadcn@latest add <componente>`.
+- **UI**: Tailwind CSS 4 + shadcn/ui (`components.json`, tokens de Stitch en `app/globals.css`, tipografía `Inter`) y gráficos con `recharts`/`react-is`. Para añadir componentes: `pnpm dlx shadcn@latest add <componente>`.
 
 ## Tests
 
-- Herméticos (sin base): estructura y frontera del BFF, contrato del SQL, logging y documentación.
+- Herméticos (sin base): estructura y frontera del BFF, contrato del SQL, formato, hemiciclo, logging y documentación.
 - Live: `tests/gold_live.test.ts` consulta la base local; se salta sin `DATABASE_URL` o si Postgres no responde.
-- El render de la portada se comprueba con `pnpm dev` (el runner nativo no transforma `.tsx`).
+- El render de las páginas se comprueba con `pnpm dev` (el runner nativo no transforma `.tsx`).

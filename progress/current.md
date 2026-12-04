@@ -10,4 +10,4 @@
 
 ## Próximo paso
 
-- Ninguna sesión abierta. Siguiente feature de la cola: 23 `web_elections` (spec por reescribir con Stitch + escaños).
+- Ninguna sesión abierta. Siguiente feature de la cola: 24 `web_election_territory` (desglose por CCAA y provincia).

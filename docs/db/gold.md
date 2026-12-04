@@ -77,6 +77,8 @@ refrescos; es el precio de responder en milisegundos).
 
 | Pantalla | Vista(s) | Filtro / orden |
 | --- | --- | --- |
+| Elecciones — índice (`/elecciones`) | `election_summary` | todas las elecciones, `order by election_date desc, election_id desc` |
+| Elecciones — ficha (`/elecciones/[id]`) | `election_summary` + `result_by_area` + `election_seat` | `election_id = …`; resultados `level = 'national'`; escaños `method = 'dhondt'` con `sum(seats)` agrupado por `party_id` |
 | Resultados — portada (última general) | `election_summary` | `order by election_date desc limit 1` |
 | Resultados — nacional | `result_by_area` | `election_id = … and level = 'national'` |
 | Resultados — mapa de CCAA | `result_by_area` | `election_id = … and level = 'community'` |
