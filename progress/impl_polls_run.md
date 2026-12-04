@@ -117,16 +117,21 @@ R1–R7 se verifican con **evidencia operativa** (comandos y SQL reproducible en
 `docs/ingestor/polls-run.md` y en este documento), no con tests de estado
 (decisión aprobada el 2026-10-19).
 
+Contrato actual (feature 21): `fetch-polls` escribe en `bronze.poll_snapshot` y la
+carga normal es `ingest-polls --from-bronze`. La evidencia de esta tabla es la
+revisión `1383194971` (588 polls, 6.285 resultados); la ejecución original de la
+feature 11 usó `1380859635` (575/6.125) y queda como histórico.
+
 | Requirement | Evidencia / test |
 | --- | --- |
-| R1 | Evidencia operativa — `fetch-polls` exit 0; revisión `1380859635` y ruta `data/raw/polls/wikipedia-en/2026-general/1380859635.wikitext` en el informe y en este impl |
-| R2 | Evidencia operativa — `ingest-polls` exit 0; snapshot registrado `processed` en `bronze.ingestion` (`source=wikipedia-en`, sha256, `file_path` relativo a `RAW_DIR`) |
-| R3 | Evidencia operativa — 575 `silver.poll` con `revision_id=1380859635`, igual a las filas parseadas del snapshot |
-| R4 | Evidencia operativa — 6.125 `silver.poll_result` del snapshot |
-| R5 | Evidencia operativa — anualidades del trabajo de campo: 2023=71, 2024=168, 2025=178, 2026=158 |
-| R6 | Evidencia operativa — `min(fieldwork_start)=2023-07-24` (dentro de 23-jul / 31-ago-2023) |
-| R7 | Evidencia operativa — tabla de completitud 589 = 575 + 14 y método SQL en el informe; `test_docs_polls_run_completeness` fija las subcadenas (`Completitud`, `584`, `cabecera`, `separadora`, `resultado`) |
-| R8 | `test_docs_polls_run_completeness` (`fetch-polls`, `ingest-polls`, `select count(*)`, `silver.poll`, `silver.poll_result`, `bronze.ingestion`, `revision_id`, `oldid=`) |
+| R1 | Evidencia operativa — `fetch-polls` guarda la revisión `1383194971` en `bronze.poll_snapshot` (`page`, `wikitext`, sha256 `75870f5b…`, estado `processed`); SQL y comandos en el informe y en [`progress/impl_bronze_poll_snapshots.md`](impl_bronze_poll_snapshots.md) |
+| R2 | Evidencia operativa — `ingest-polls --from-bronze` marca el snapshot `processed` y carga silver; `bronze.ingestion` no recibe filas de sondeos (R24 de la 21) |
+| R3 | Evidencia operativa — 588 `silver.poll` con `revision_id=1383194971`, igual a las filas parseadas del snapshot |
+| R4 | Evidencia operativa — 6.285 `silver.poll_result` del snapshot |
+| R5 | Evidencia operativa — anualidades del trabajo de campo: 2023=71, 2024=168, 2025=178, 2026=171 |
+| R6 | Evidencia operativa — `min(fieldwork_start)=2023-07-24` (dentro de 23-jul / 31-ago-2023); `max(fieldwork_end)=2026-10-30` |
+| R7 | Evidencia operativa — tabla de completitud 603 = 588 + 15 y método SQL en el informe; `test_docs_polls_run_completeness` fija las subcadenas (`Completitud`, `584`, `cabecera`, `separadora`, `resultado`) |
+| R8 | `test_docs_polls_run_completeness` (`fetch-polls`, `ingest-polls`, `select count(*)`, `silver.poll`, `silver.poll_result`, `bronze.poll_snapshot`, `bronze.ingestion`, `revision_id`, `oldid=`) |
 | R9 | `test_docs_polls_run_completeness` (`Lead`, `Fuera de alcance`, `FA`) |
 | R10 | `test_docs_polls_run_completeness` (`FA`, `66–67`; el informe añade `FV`) |
 | R11 | `test_docs_polls_run_cotejo` — ≥5 filas de tabla tras `## Cotejo`, cada una con `%` y `escañ` (el informe trae 6) |

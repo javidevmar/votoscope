@@ -5,13 +5,22 @@
 - Página: «Opinion polling for the 2026 Spanish general election» — revisión
   [1383194971](https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1383194971)
   (2026-11-01).
-- Snapshot de referencia:
-  `data/raw/polls/wikipedia-en/2026-general/1383194971.wikitext` (674.932 bytes;
-  sha256 `75870f5b32c0a7eebb51d5f2e7cc65e6fb11c52fcfab6220376acca1b74015c5`).
+- Snapshot de referencia: revisión fija `1383194971` en `bronze.poll_snapshot`
+  (sha256 `75870f5b32c0a7eebb51d5f2e7cc65e6fb11c52fcfab6220376acca1b74015c5`);
+  copia local opcional en
+  `data/raw/polls/wikipedia-en/2026-general/1383194971.wikitext` (674.932 bytes).
 - La revisión actual de la página el 2026-11-07 es `1384277278`; el conteo de
   588 corresponde a la revisión fija `1383194971`, no a la actual.
 
+> Desde la feature 21, `fetch-polls` escribe el wikitexto en
+> `bronze.poll_snapshot` y la carga normal es `ingest-polls --from-bronze`. El
+> `curl` + fichero local de esta sección reproduce la revisión fija sin mover el
+> snapshot.
+
 ## Comandos
+
+Ciclo normal (feature 21): `uv run ingestor fetch-polls` +
+`uv run ingestor ingest-polls --from-bronze`.
 
 `fetch-polls` resolvería la revisión actual (`1384277278`, 2026-11-07); para no
 desplazar el snapshot de referencia no se descarga y se usa el `oldid` fijo.
@@ -77,7 +86,9 @@ select count(*) from silver.poll_result pr
 -- roles de la firma (490 con media, 54 con reestimator)
 select count(*) from silver.poll where revision_id = 1383194971 and media is not null;
 select count(*) from silver.poll where revision_id = 1383194971 and reestimator is not null;
--- snapshots de la fuente en bronce
+-- snapshot de sondeos en bronce
+select revision_id, page, status, sha256 from bronze.poll_snapshot;
+-- ficheros de elecciones registrados en bronce
 select count(*) from bronze.ingestion where source = 'wikipedia-en' and status = 'processed';
 -- marcas nuevas y color curado
 select p.slug, p.color from silver.party p

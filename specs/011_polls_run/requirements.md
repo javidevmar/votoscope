@@ -8,15 +8,15 @@ El spec fija **el método y los umbrales**, no valores congelados: la página se
 
 ## R1
 
-CUANDO se ejecuta `uv run ingestor fetch-polls`, el sistema DEBE dejar en `data/raw/polls/wikipedia-en/2026-general/` el fichero `{revision_id}.wikitext` de la revisión vigente de la página de sondeos.
+CUANDO se ejecuta `uv run ingestor fetch-polls`, el sistema DEBE guardar en `bronze.poll_snapshot` el wikitexto de la revisión vigente de la página de sondeos, con su `revision_id`, `page`, `sha256` y estado.
 
 ## R2
 
-CUANDO `uv run ingestor ingest-polls` procesa ese snapshot, el sistema DEBE registrarlo `processed` en `bronze.ingestion` con fuente `wikipedia-en`, su sha256 y su ruta relativa a `RAW_DIR`.
+CUANDO `uv run ingestor ingest-polls --from-bronze` procesa ese snapshot, el sistema DEBE marcarlo `processed` en `bronze.poll_snapshot` y cargar sus filas en `silver`. La entrada local `uv run ingestor ingest-polls <fichero>` sigue disponible para recargas desde `data/raw/`.
 
 ## R3
 
-CUANDO carga ese snapshot, el sistema DEBE dejar en `silver` una fila de `poll` por cada fila de datos del snapshot, con el `revision_id` del fichero.
+CUANDO carga ese snapshot, el sistema DEBE dejar en `silver` una fila de `poll` por cada fila de datos del snapshot, con el `revision_id` del snapshot.
 
 ## R4
 
@@ -36,7 +36,7 @@ El informe `docs/ingestor/polls-run.md` DEBE documentar el conteo de completitud
 
 ## R8
 
-El informe DEBE incluir el método reproducible del conteo: los comandos ejecutados y las consultas SQL sobre `silver.poll`, `silver.poll_result` y `bronze.ingestion`, con el `revision_id` y el enlace (`oldid`) a la revisión de la página.
+El informe DEBE incluir el método reproducible del conteo: los comandos ejecutados y las consultas SQL sobre `silver.poll`, `silver.poll_result`, `bronze.poll_snapshot` (sondeos) y `bronze.ingestion` (ficheros de elecciones), con el `revision_id` y el enlace (`oldid`) a la revisión de la página.
 
 ## R9
 
@@ -52,7 +52,7 @@ El informe DEBE documentar el cotejo manual de al menos cinco sondeos contra la 
 
 ## R12
 
-`.agents/data-sources.md` DEBE incluir una sección «Sondeos (Wikipedia)» con el formato del wikitexto y el contrato del snapshot —revisión fija, `{revid}.wikitext` bajo `data/raw/polls/wikipedia-en/2026-general/`, comandos `fetch-polls`/`ingest-polls`, carga en `pollster`/`poll`/`poll_result`— y la referencia al informe de ejecución.
+`.agents/data-sources.md` DEBE incluir una sección «Sondeos (Wikipedia)» con el formato del wikitexto y el contrato del snapshot —revisión fija en `bronze.poll_snapshot`, comandos `fetch-polls`/`ingest-polls --from-bronze`, y `data/raw/polls/wikipedia-en/2026-general/{revid}.wikitext` como entrada local opcional— y la referencia al informe de ejecución.
 
 ## R13
 
@@ -82,12 +82,13 @@ La sección DEBE declarar la licencia CC BY-SA del texto de Wikipedia y enlazar 
 - **La página es cambiante**: no se congelan revisiones ni recuentos. «Las cuatro tablas» del acceptance son las cuatro anualidades de *Voting intention estimates* (2023–2026); una anualidad puede partirse en varias tablas (hoy, `2026 (after FA)` y `2026 (before FA)`).
 - **Filas declaradas**: filas `|-` de cada tabla por año, incluidas las dos filas de cabecera, las separadoras y las de resultado. El desglose de saltadas (cabeceras, separadoras, resultados —el de las generales de 2023 y el de las europeas de 2024—) y la aritmética `declaradas = cargadas + saltadas` son el contrato del informe; las cifras concretas las recalcula cada ejecución.
 - **Cotejo manual**: contra el wikitexto de la revisión usada; el informe deja la muestra por escrito con el enlace a la revisión.
+- **Contrato actual del snapshot (desde la feature 21)**: `fetch-polls` escribe en `bronze.poll_snapshot` y la carga normal es `ingest-polls --from-bronze`; `data/raw/` queda como entrada local opcional para recargas sin red.
 - **El estado real de la carga es evidencia operativa, no un test de esta feature**: los comandos de la ejecución y las consultas SQL reproducibles quedan en `docs/ingestor/polls-run.md` y en `progress/impl_polls_run.md`; `data/raw/` es local y no se versiona. El test live de linaje de la 21 sigue en el fichero y se salta sin snapshot o Postgres.
 - **Sin cambios de modelo**: esta feature no toca `docs/db/schema.drawio`, `models.py` ni Alembic (la regla de oro no aplica).
 
 ## Nota de verificación
 
-- R1–R7: **evidencia operativa** en `docs/ingestor/polls-run.md` (comandos, conteo por tabla y método SQL reproducible con `revision_id`/`oldid`) y en `progress/impl_polls_run.md` (transcripción de la ejecución y aritmética declaradas = cargadas + saltadas). No hay tests de estado de esta feature; el test live de linaje de la 21 sigue en el fichero y se salta sin snapshot o Postgres.
+- R1–R7: **evidencia operativa** en `docs/ingestor/polls-run.md` y `progress/impl_polls_run.md` con la revisión `1383194971`: snapshot `processed` en `bronze.poll_snapshot`, 588 `poll`, 6.285 `poll_result`, linaje 588, 603 = 588 + 15 y método SQL reproducible (`revision_id`/`oldid`). No hay tests de estado de esta feature; el test live de linaje de la 21 sigue en el fichero y se salta sin snapshot o Postgres.
 - R7–R10: `test_docs_polls_run_completeness` (subcadenas del informe, incluida la completitud).
 - R11: `test_docs_polls_run_cotejo` (tabla de cotejo con ≥5 filas, con `%` y escaños por fila).
 - R12–R15: `test_docs_data_sources` (R12, R15) y `test_docs_data_sources_quirks` (R13, R14).
