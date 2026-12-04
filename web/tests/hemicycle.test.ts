@@ -495,6 +495,31 @@ test("computeTurnoutBreakdown derives abstention from the summary", async () => 
   );
 });
 
+// ---------------------------------------------------------------------------
+// Feature 24 amendment (2026-12-04) — territory chart mode.
+// The full donut no longer draws the radial majority guide, so its orphan
+// helpers (DONUT_VIEWBOX, computeDonutMajorityAngle/Guide) were removed.
+// ---------------------------------------------------------------------------
+
+// R9, R10, R17: any territory with seats uses the full donut; only 0 is empty.
+test("selectTerritorySeatChartMode is donut above zero and empty at zero", async () => {
+  const { selectTerritorySeatChartMode } = await import("../lib/hemicycle.ts");
+  assert.equal(
+    typeof selectTerritorySeatChartMode,
+    "function",
+    "exporta selectTerritorySeatChartMode",
+  );
+
+  assert.equal(selectTerritorySeatChartMode(0), "empty");
+  for (const total of [1, 12, 31, 37, 61]) {
+    assert.equal(
+      selectTerritorySeatChartMode(total),
+      "donut",
+      `${total} escaños -> donut completo`,
+    );
+  }
+});
+
 // R10: null turnout gives a null abstention percentage; abstention never goes below 0.
 test("computeTurnoutBreakdown handles null turnout and voters above census", async () => {
   const { computeTurnoutBreakdown } = await import("../lib/hemicycle.ts");

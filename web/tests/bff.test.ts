@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -21,10 +21,18 @@ const DYNAMIC_ROUTES = [
 const APPROVED_ROUTES = [
   "app/api/gold/elections/[id]/route.ts",
   "app/api/gold/elections/[id]/series/route.ts",
+  "app/api/gold/elections/[id]/territory/route.ts",
   "app/api/gold/elections/route.ts",
   "app/api/gold/latest-election/route.ts",
   "app/api/gold/national-results/route.ts",
 ];
+const TERRITORY_ROUTE = "app/api/gold/elections/[id]/territory/route.ts";
+
+function requiredFunction<T>(module: object, name: string): T {
+  const value = (module as Record<string, unknown>)[name];
+  assert.equal(typeof value, "function", `falta la exportación ${name}`);
+  return value as T;
+}
 
 function read(path: string): string {
   return readFileSync(join(root, path), "utf8");
@@ -221,8 +229,8 @@ test("parseSeatMethod defaults to dhondt and enforces the method regex", async (
   }
 });
 
-// R20, R21, R22: the BFF is exactly the five handlers fixed by the design.
-test("BFF inventory: exactly the five approved Route Handlers under app/api/gold", () => {
+// R13, R20, R21, R22: the BFF is exactly the six handlers fixed by the design.
+test("BFF inventory: exactly the six approved Route Handlers under app/api/gold", () => {
   const routes = filesUnder("app/api/gold")
     .filter((file) => file.endsWith("/route.ts"))
     .sort();
@@ -667,4 +675,809 @@ test("handleGetElectionSeries masks failures as 500 and logs without credentials
   assert.doesNotMatch(text, /postgresql|votoscope_web|s3cret|\bat\s+\S+:\d+:\d+/i);
   assert.ok(logged.length > 0, "el fallo se registra en el logger");
   assert.doesNotMatch(logged.join("\n"), /postgresql|s3cret/i);
+});
+
+// R13, R14: the territory level is only "community" | "province".
+test("parseTerritoryLevel accepts community/province and rejects the rest", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parseTerritoryLevel = requiredFunction<(raw: string | null) => string>(
+    params,
+    "parseTerritoryLevel",
+  );
+
+  assert.equal(parseTerritoryLevel("community"), "community");
+  assert.equal(parseTerritoryLevel("province"), "province");
+  for (const raw of [null, "", "national", "Community", " community", "ccaa"]) {
+    assert.throws(
+      () => parseTerritoryLevel(raw),
+      RangeError,
+      `debe rechazar ${JSON.stringify(raw)}`,
+    );
+  }
+});
+
+// R13, R14: community INE codes are exactly "01".."19".
+test("parseCommunityIneCode accepts 01..19 and rejects everything else", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parseCommunityIneCode = requiredFunction<(raw: string | null) => string>(
+    params,
+    "parseCommunityIneCode",
+  );
+
+  for (let code = 1; code <= 19; code += 1) {
+    const raw = String(code).padStart(2, "0");
+    assert.equal(parseCommunityIneCode(raw), raw);
+  }
+  for (const raw of [null, "", "00", "20", "1", "001", "19 ", "BAD!"]) {
+    assert.throws(
+      () => parseCommunityIneCode(raw),
+      RangeError,
+      `debe rechazar ${JSON.stringify(raw)}`,
+    );
+  }
+});
+
+// R13, R14: province INE codes are exactly "01".."52".
+test("parseProvinceIneCode accepts 01..52 and rejects everything else", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parseProvinceIneCode = requiredFunction<(raw: string | null) => string>(
+    params,
+    "parseProvinceIneCode",
+  );
+
+  for (let code = 1; code <= 52; code += 1) {
+    const raw = String(code).padStart(2, "0");
+    assert.equal(parseProvinceIneCode(raw), raw);
+  }
+  for (const raw of [null, "", "00", "53", "1", "052", "28 ", "BAD!"]) {
+    assert.throws(
+      () => parseProvinceIneCode(raw),
+      RangeError,
+      `debe rechazar ${JSON.stringify(raw)}`,
+    );
+  }
+});
+
+// R6, R7: ?ccaa is no longer read by the detail page: the helper is gone with
+// the embedded breakdown (feature 24 amendment 2026-12-04).
+
+// R13, R20: the territory Route Handler follows the same contract as the
+// dynamic handlers and delegates the SQL to the injectable BFF module.
+test("territory Route Handler declares GET, force-dynamic, awaits params and no-store", () => {
+  assert.ok(existsSync(join(root, TERRITORY_ROUTE)), `falta ${TERRITORY_ROUTE}`);
+  assert.ok(
+    existsSync(join(root, "app/api/_lib/territory.ts")),
+    "falta app/api/_lib/territory.ts",
+  );
+
+  const source = read(TERRITORY_ROUTE);
+  assert.match(source, /export\s+(?:async\s+)?function\s+GET\b/, "falta GET");
+  assert.match(
+    source,
+    /export\s+const\s+dynamic\s*=\s*["']force-dynamic["']/,
+    "falta force-dynamic",
+  );
+  assert.match(source, /await\s+[\w.]*params/, "debe esperar params");
+  const noStore =
+    /no-store/.test(source) ||
+    /no-store/.test(read("app/api/_lib/territory.ts"));
+  assert.ok(noStore, "falta Cache-Control: no-store");
+  assert.doesNotMatch(source, /\b(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP)\b/);
+  assert.doesNotMatch(source, /(?:from\s+["']pg["']|require\(\s*["']pg["']\s*\))/);
+});
+
+type CommunityResultRow = {
+  communityIneCode: string;
+  communityName: string;
+  partyId: number;
+  partySlug: string;
+  partyName: string;
+  partyColor: string | null;
+  votes: number;
+  pct: number | null;
+};
+
+type CommunitySeatRow = {
+  communityIneCode: string;
+  partyId: number;
+  seats: number;
+};
+
+type ProvinceResultRow = {
+  communityIneCode: string;
+  communityName: string;
+  provinceIneCode: string;
+  provinceName: string;
+  partyId: number;
+  partySlug: string;
+  partyName: string;
+  partyColor: string | null;
+  votes: number;
+  pct: number | null;
+};
+
+type ProvinceSeatRow = {
+  provinceIneCode: string;
+  partyId: number;
+  seats: number;
+};
+
+type TerritoryAreaBody = {
+  level: "community" | "province";
+  code: string;
+  name: string;
+  communityIneCode: string;
+  communityName: string;
+  provinceIneCode: string | null;
+  provinceName: string | null;
+  totalSeats: number;
+  majorityThreshold: number | null;
+  seatChartMode: string;
+  results: Array<{
+    partyId: number;
+    partyName: string;
+    votes: number;
+    seats: number;
+  }>;
+};
+
+type TerritoryBody = {
+  electionId: number;
+  level: "community" | "province";
+  method: string;
+  communityIneCode: string | null;
+  provinceIneCode: string | null;
+  areas: TerritoryAreaBody[];
+};
+
+const COMMUNITY_RESULTS: CommunityResultRow[] = [
+  {
+    communityIneCode: "01",
+    communityName: "Andalucía",
+    partyId: 1,
+    partySlug: "partido-a",
+    partyName: "Partido A",
+    partyColor: "#00447c",
+    votes: 200,
+    pct: 20,
+  },
+  {
+    communityIneCode: "01",
+    communityName: "Andalucía",
+    partyId: 2,
+    partySlug: "partido-b",
+    partyName: "Partido B",
+    partyColor: null,
+    votes: 100,
+    pct: 10,
+  },
+  {
+    communityIneCode: "02",
+    communityName: "Aragón",
+    partyId: 10,
+    partySlug: "partido-a",
+    partyName: "Partido A",
+    partyColor: "#00447c",
+    votes: 1000,
+    pct: 50,
+  },
+];
+
+const COMMUNITY_SEATS: CommunitySeatRow[] = [
+  { communityIneCode: "01", partyId: 1, seats: 4 },
+  { communityIneCode: "01", partyId: 2, seats: 2 },
+  { communityIneCode: "02", partyId: 10, seats: 30 },
+];
+
+const PROVINCE_RESULTS: ProvinceResultRow[] = [
+  {
+    communityIneCode: "01",
+    communityName: "Andalucía",
+    provinceIneCode: "41",
+    provinceName: "Sevilla",
+    partyId: 1,
+    partySlug: "partido-a",
+    partyName: "Partido A",
+    partyColor: "#00447c",
+    votes: 800,
+    pct: 80,
+  },
+  {
+    communityIneCode: "01",
+    communityName: "Andalucía",
+    provinceIneCode: "41",
+    provinceName: "Sevilla",
+    partyId: 2,
+    partySlug: "partido-b",
+    partyName: "Partido B",
+    partyColor: null,
+    votes: 200,
+    pct: 20,
+  },
+  {
+    communityIneCode: "01",
+    communityName: "Andalucía",
+    provinceIneCode: "04",
+    provinceName: "Almería",
+    partyId: 1,
+    partySlug: "partido-a",
+    partyName: "Partido A",
+    partyColor: "#00447c",
+    votes: 500,
+    pct: 50,
+  },
+];
+
+const PROVINCE_SEATS: ProvinceSeatRow[] = [
+  { provinceIneCode: "41", partyId: 1, seats: 8 },
+  { provinceIneCode: "41", partyId: 2, seats: 4 },
+  { provinceIneCode: "04", partyId: 1, seats: 6 },
+];
+
+const PROVINCE_RESULTS_BY_CODE: ProvinceResultRow[] = [
+  {
+    communityIneCode: "13",
+    communityName: "Comunidad de Madrid",
+    provinceIneCode: "28",
+    provinceName: "Madrid",
+    partyId: 20,
+    partySlug: "partido-a",
+    partyName: "Partido A",
+    partyColor: "#00447c",
+    votes: 2000,
+    pct: 60,
+  },
+  {
+    communityIneCode: "13",
+    communityName: "Comunidad de Madrid",
+    provinceIneCode: "28",
+    provinceName: "Madrid",
+    partyId: 21,
+    partySlug: "partido-b",
+    partyName: "Partido B",
+    partyColor: null,
+    votes: 1000,
+    pct: 30,
+  },
+];
+
+const PROVINCE_SEATS_BY_CODE: ProvinceSeatRow[] = [
+  { provinceIneCode: "28", partyId: 20, seats: 25 },
+  { provinceIneCode: "28", partyId: 21, seats: 12 },
+];
+
+type TerritoryInput = {
+  rawId: string | null | undefined;
+  rawLevel: string | null;
+  rawCommunity: string | null;
+  rawProvince: string | null;
+  rawMethod: string | null;
+};
+
+type HandleElectionTerritory = (
+  input: TerritoryInput,
+  reader: object,
+  log?: { error: (message: string) => void },
+) => Promise<Response>;
+
+/** Loads the territory handler only when the module exists (clean RED). */
+async function loadTerritoryHandler(): Promise<HandleElectionTerritory> {
+  const path = join(root, "app/api/_lib/territory.ts");
+  assert.ok(existsSync(path), "falta app/api/_lib/territory.ts");
+  const territoryModule = await import("../app/api/_lib/territory.ts");
+  return requiredFunction<HandleElectionTerritory>(
+    territoryModule,
+    "handleGetElectionTerritory",
+  );
+}
+
+function territoryInput(overrides: Partial<TerritoryInput> = {}): TerritoryInput {
+  return {
+    rawId: "2023",
+    rawLevel: "community",
+    rawCommunity: null,
+    rawProvince: null,
+    rawMethod: null,
+    ...overrides,
+  };
+}
+
+function territoryReader(
+  calls: string[],
+  data: {
+    election?: ElectionRow | null;
+    results?: CommunityResultRow[];
+    seats?: CommunitySeatRow[];
+    failResults?: boolean;
+    provinceResults?: ProvinceResultRow[];
+    provinceSeats?: ProvinceSeatRow[];
+    provinceResultsByCode?: ProvinceResultRow[];
+    provinceSeatsByCode?: ProvinceSeatRow[];
+  } = {},
+) {
+  return {
+    getElectionById: async (electionId: number) => {
+      calls.push(`election:${electionId}`);
+      return data.election === undefined
+        ? election({ electionId })
+        : data.election;
+    },
+    getCommunityResults: async (electionId: number) => {
+      calls.push(`community-results:${electionId}`);
+      if (data.failResults) {
+        throw new Error(
+          "connect failed for postgresql://votoscope_web:s3cret-pw@localhost:5434/votoscope",
+        );
+      }
+      return data.results ?? COMMUNITY_RESULTS;
+    },
+    getCommunitySeats: async (electionId: number, method: string) => {
+      calls.push(`community-seats:${electionId}:${method}`);
+      return data.seats ?? COMMUNITY_SEATS;
+    },
+    getProvinceResultsByCommunity: async (
+      electionId: number,
+      communityIneCode: string,
+    ) => {
+      calls.push(
+        `province-results-by-community:${electionId}:${communityIneCode}`,
+      );
+      return data.provinceResults ?? PROVINCE_RESULTS;
+    },
+    getProvinceSeatsByCommunity: async (
+      electionId: number,
+      communityIneCode: string,
+      method: string,
+    ) => {
+      calls.push(
+        `province-seats-by-community:${electionId}:${communityIneCode}:${method}`,
+      );
+      return data.provinceSeats ?? PROVINCE_SEATS;
+    },
+    getProvinceResultsByCode: async (
+      electionId: number,
+      provinceIneCode: string,
+    ) => {
+      calls.push(`province-results-by-code:${electionId}:${provinceIneCode}`);
+      return data.provinceResultsByCode ?? PROVINCE_RESULTS_BY_CODE;
+    },
+    getProvinceSeatsByCode: async (
+      electionId: number,
+      provinceIneCode: string,
+      method: string,
+    ) => {
+      calls.push(
+        `province-seats-by-code:${electionId}:${provinceIneCode}:${method}`,
+      );
+      return data.provinceSeatsByCode ?? PROVINCE_SEATS_BY_CODE;
+    },
+  };
+}
+
+// R13, R17: level=community returns the grouped areas with their seat chart
+// mode, default D'Hondt method and Cache-Control: no-store.
+test("handleGetElectionTerritory returns 200 for level=community", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const response = await handleGetElectionTerritory(
+    territoryInput(),
+    territoryReader(calls, { election: election({ electionId: 2023 }) }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as TerritoryBody;
+
+  assert.deepEqual(Object.keys(body).sort(), [
+    "areas",
+    "communityIneCode",
+    "electionId",
+    "level",
+    "method",
+    "provinceIneCode",
+  ]);
+  assert.equal(body.electionId, 2023);
+  assert.equal(body.level, "community");
+  assert.equal(body.method, "dhondt");
+  assert.equal(body.communityIneCode, null);
+  assert.equal(body.provinceIneCode, null);
+
+  assert.deepEqual(
+    body.areas.map((area) => area.code),
+    ["01", "02"],
+  );
+  assert.equal(body.areas[0].level, "community");
+  assert.equal(body.areas[0].name, "Andalucía");
+  assert.equal(body.areas[0].totalSeats, 6);
+  assert.equal(body.areas[0].majorityThreshold, 4);
+  assert.equal(body.areas[0].seatChartMode, "donut");
+  assert.deepEqual(
+    body.areas[0].results.map((standing) => standing.partyId),
+    [1, 2],
+    "seats DESC",
+  );
+  assert.equal(body.areas[1].totalSeats, 30);
+  assert.equal(body.areas[1].seatChartMode, "donut");
+
+  assert.ok(
+    calls.includes("community-results:2023"),
+    "consulta gold.result_by_area por CCAA",
+  );
+  assert.ok(
+    calls.includes("community-seats:2023:dhondt"),
+    "consulta gold.election_seat con dhondt",
+  );
+  assert.ok(!calls.some((call) => call.startsWith("province-")));
+});
+
+// R13, R10: a scope without seats reports seatChartMode "empty" and no majority
+// threshold instead of a half-donut/circles mode.
+test("handleGetElectionTerritory reports seatChartMode empty for a 0-seat scope", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const response = await handleGetElectionTerritory(
+    territoryInput(),
+    territoryReader(calls, {
+      election: election({ electionId: 2023 }),
+      results: [
+        {
+          communityIneCode: "03",
+          communityName: "Asturias",
+          partyId: 30,
+          partySlug: "partido-a",
+          partyName: "Partido A",
+          partyColor: "#00447c",
+          votes: 10,
+          pct: 100,
+        },
+      ],
+      seats: [],
+    }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as TerritoryBody;
+
+  assert.deepEqual(
+    body.areas.map((area) => area.code),
+    ["03"],
+  );
+  assert.equal(body.areas[0].totalSeats, 0);
+  assert.equal(body.areas[0].majorityThreshold, null);
+  assert.equal(body.areas[0].seatChartMode, "empty");
+  assert.deepEqual(
+    body.areas[0].results.map((standing) => standing.seats),
+    [0],
+    "la candidatura conserva su fila con 0 escaños",
+  );
+});
+
+// R14, R17: invalid id/method/level/community answer 400 without any reader call.
+test("handleGetElectionTerritory rejects invalid input with 400 before reading", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const reader = territoryReader(calls);
+
+  const cases: Array<[Partial<TerritoryInput>, string]> = [
+    [{ rawId: "abc" }, "invalid_election_id"],
+    [{ rawId: "0" }, "invalid_election_id"],
+    [{ rawId: "-1" }, "invalid_election_id"],
+    [{ rawMethod: "BAD!" }, "invalid_method"],
+    [{ rawMethod: "Dhondt" }, "invalid_method"],
+    [{ rawLevel: null }, "invalid_level"],
+    [{ rawLevel: "national" }, "invalid_level"],
+    [{ rawCommunity: "99" }, "invalid_community_code"],
+    [{ rawCommunity: "BAD!" }, "invalid_community_code"],
+  ];
+
+  for (const [overrides, error] of cases) {
+    const response = await handleGetElectionTerritory(
+      territoryInput(overrides),
+      reader,
+    );
+    assert.equal(response.status, 400, `${JSON.stringify(overrides)} -> ${error}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error });
+  }
+  assert.deepEqual(calls, [], "no se consulta la base de datos");
+});
+
+// R15, R17: a missing election is 404 without reading results or seats.
+test("handleGetElectionTerritory answers 404 without reading results or seats", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const reader = {
+    ...territoryReader(calls, { election: null }),
+    getCommunityResults: async () => {
+      throw new Error("no debe consultar gold.result_by_area");
+    },
+    getCommunitySeats: async () => {
+      throw new Error("no debe consultar gold.election_seat");
+    },
+  };
+
+  const response = await handleGetElectionTerritory(
+    territoryInput({ rawId: "999999999" }),
+    reader,
+  );
+
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { error: "election_not_found" });
+  assert.deepEqual(calls, ["election:999999999"]);
+});
+
+// R16, R17: an unexpected read failure is a masked 500 with no credentials in
+// the payload or the logs, served with Cache-Control: no-store.
+test("handleGetElectionTerritory masks failures as 500 and logs without credentials", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const logged: string[] = [];
+
+  const response = await handleGetElectionTerritory(
+    territoryInput(),
+    territoryReader(calls, { failResults: true }),
+    { error: (message: string) => logged.push(message) },
+  );
+
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const text = await response.text();
+  assert.deepEqual(JSON.parse(text), { error: "internal" });
+  assert.doesNotMatch(text, /postgresql|votoscope_web|s3cret|\bat\s+\S+:\d+:\d+/i);
+  assert.ok(logged.length > 0, "el fallo se registra en el logger");
+  assert.doesNotMatch(logged.join("\n"), /postgresql|votoscope_web|s3cret/i);
+});
+
+// R4, R5, R8, R9, R13: level=province with a community returns the provinces of
+// that community sorted by province code, with their seats and seat chart mode.
+test("handleGetElectionTerritory returns 200 for level=province&community=01", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const response = await handleGetElectionTerritory(
+    territoryInput({
+      rawLevel: "province",
+      rawCommunity: "01",
+      rawProvince: null,
+    }),
+    territoryReader(calls, { election: election({ electionId: 2023 }) }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as TerritoryBody;
+
+  assert.equal(body.electionId, 2023);
+  assert.equal(body.level, "province");
+  assert.equal(body.method, "dhondt");
+  assert.equal(body.communityIneCode, "01");
+  assert.equal(body.provinceIneCode, null);
+  assert.deepEqual(
+    body.areas.map((area) => area.provinceIneCode),
+    ["04", "41"],
+    "provincias ordenadas por province_ine_code ASC",
+  );
+  assert.deepEqual(
+    body.areas.map((area) => area.totalSeats),
+    [6, 12],
+  );
+  assert.deepEqual(
+    body.areas.map((area) => area.seatChartMode),
+    ["donut", "donut"],
+  );
+  assert.equal(body.areas[1].name, "Sevilla");
+  assert.equal(body.areas[1].communityName, "Andalucía");
+  assert.deepEqual(
+    body.areas[1].results.map((standing) => standing.partyId),
+    [1, 2],
+    "seats DESC",
+  );
+
+  assert.ok(
+    calls.includes("province-results-by-community:2023:01"),
+    "consulta gold.result_by_area por comunidad",
+  );
+  assert.ok(
+    calls.includes("province-seats-by-community:2023:01:dhondt"),
+    "consulta gold.election_seat por comunidad con dhondt",
+  );
+  assert.ok(!calls.some((call) => call.startsWith("community-")));
+});
+
+// R5, R8, R9, R13: level=province with a province code returns only that
+// province, its results and its seats (Madrid, 37 seats -> full donut).
+test("handleGetElectionTerritory returns 200 for level=province&province=28", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const response = await handleGetElectionTerritory(
+    territoryInput({
+      rawLevel: "province",
+      rawCommunity: null,
+      rawProvince: "28",
+    }),
+    territoryReader(calls, { election: election({ electionId: 2023 }) }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as TerritoryBody;
+
+  assert.equal(body.level, "province");
+  assert.equal(body.communityIneCode, null);
+  assert.equal(body.provinceIneCode, "28");
+  assert.equal(body.areas.length, 1);
+  assert.equal(body.areas[0].code, "28");
+  assert.equal(body.areas[0].name, "Madrid");
+  assert.equal(body.areas[0].communityIneCode, "13");
+  assert.equal(body.areas[0].totalSeats, 37);
+  assert.equal(body.areas[0].majorityThreshold, 19);
+  assert.equal(body.areas[0].seatChartMode, "donut");
+  assert.deepEqual(
+    body.areas[0].results.map((standing) => standing.partyId),
+    [20, 21],
+  );
+
+  assert.ok(calls.includes("province-results-by-code:2023:28"));
+  assert.ok(calls.includes("province-seats-by-code:2023:28:dhondt"));
+  assert.ok(!calls.some((call) => call.startsWith("community-")));
+});
+
+// R13: level=community with a community code filters the community list to that
+// community while still reading the community results and seats.
+test("handleGetElectionTerritory returns 200 for level=community&community=01", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const response = await handleGetElectionTerritory(
+    territoryInput({ rawLevel: "community", rawCommunity: "01" }),
+    territoryReader(calls, { election: election({ electionId: 2023 }) }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as TerritoryBody;
+
+  assert.equal(body.level, "community");
+  assert.equal(body.communityIneCode, "01");
+  assert.equal(body.provinceIneCode, null);
+  assert.deepEqual(
+    body.areas.map((area) => area.code),
+    ["01"],
+    "solo la comunidad seleccionada",
+  );
+  assert.equal(body.areas[0].totalSeats, 6);
+
+  assert.ok(calls.includes("community-results:2023"));
+  assert.ok(calls.includes("community-seats:2023:dhondt"));
+  assert.ok(!calls.some((call) => call.startsWith("province-")));
+});
+
+// R14: incoherent level/filter combinations and invalid province codes answer
+// 400 with the exact error before any reader call.
+test("handleGetElectionTerritory rejects incoherent filters with 400 before reading", async () => {
+  const handleGetElectionTerritory = await loadTerritoryHandler();
+  const calls: string[] = [];
+  const reader = territoryReader(calls);
+
+  const cases: Array<[Partial<TerritoryInput>, string]> = [
+    [
+      { rawLevel: "community", rawCommunity: null, rawProvince: "28" },
+      "invalid_territory_filter",
+    ],
+    [
+      { rawLevel: "province", rawCommunity: null, rawProvince: null },
+      "invalid_territory_filter",
+    ],
+    [
+      { rawLevel: "province", rawCommunity: "01", rawProvince: "28" },
+      "invalid_territory_filter",
+    ],
+    [
+      { rawLevel: "province", rawCommunity: null, rawProvince: "99" },
+      "invalid_province_code",
+    ],
+    [
+      { rawLevel: "province", rawCommunity: null, rawProvince: "BAD!" },
+      "invalid_province_code",
+    ],
+  ];
+
+  for (const [overrides, error] of cases) {
+    const response = await handleGetElectionTerritory(
+      territoryInput(overrides),
+      reader,
+    );
+    assert.equal(response.status, 400, `${JSON.stringify(overrides)} -> ${error}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error });
+  }
+  assert.deepEqual(calls, [], "no se consulta la base de datos");
+});
+
+// R14: the Route Handler answers 400 + no-store for every invalid parameter and
+// incoherent combination without touching PostgreSQL.
+test("territory Route Handler answers 400 and no-store for invalid input", async () => {
+  const route = await import("../app/api/gold/elections/[id]/territory/route.ts");
+  const context = (id: string) => ({ params: Promise.resolve({ id }) });
+
+  const cases: Array<[string, string, string]> = [
+    ["abc", "", "invalid_election_id"],
+    ["2023", "?level=community&method=BAD!", "invalid_method"],
+    ["2023", "", "invalid_level"],
+    ["2023", "?level=community&community=99", "invalid_community_code"],
+    ["2023", "?level=province&province=99", "invalid_province_code"],
+    [
+      "2023",
+      "?level=community&province=28",
+      "invalid_territory_filter",
+    ],
+    ["2023", "?level=province", "invalid_territory_filter"],
+    [
+      "2023",
+      "?level=province&community=01&province=28",
+      "invalid_territory_filter",
+    ],
+  ];
+
+  for (const [id, query, error] of cases) {
+    const response = await route.GET(
+      new Request(`http://localhost/api/gold/elections/${id}/territory${query}`),
+      context(id),
+    );
+    assert.equal(response.status, 400, `${id} ${query} -> ${error}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error });
+  }
+});
+
+// R14: the provincial gold services validate INE codes and method with a
+// RangeError before invoking queryRows (no database in this test).
+test("provincial gold services reject invalid codes and methods with RangeError", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const resultsByCommunity = requiredFunction<
+    (electionId: number, communityIneCode: string) => Promise<unknown>
+  >(gold, "getProvinceResultsByCommunity");
+  const seatsByCommunity = requiredFunction<
+    (electionId: number, communityIneCode: string, method: string) => Promise<unknown>
+  >(gold, "getProvinceSeatsByCommunity");
+  const resultsByCode = requiredFunction<
+    (electionId: number, provinceIneCode: string) => Promise<unknown>
+  >(gold, "getProvinceResultsByCode");
+  const seatsByCode = requiredFunction<
+    (electionId: number, provinceIneCode: string, method: string) => Promise<unknown>
+  >(gold, "getProvinceSeatsByCode");
+
+  await assert.rejects(resultsByCommunity(1, "99"), RangeError);
+  await assert.rejects(resultsByCommunity(1, "BAD!"), RangeError);
+  await assert.rejects(seatsByCommunity(1, "01", "BAD!"), RangeError);
+  await assert.rejects(resultsByCode(1, "99"), RangeError);
+  await assert.rejects(resultsByCode(1, "BAD!"), RangeError);
+  await assert.rejects(seatsByCode(1, "28", "BAD!"), RangeError);
+});
+
+// R4, R6, R14, R17: the territorial turnout services validate the INE code with
+// a RangeError before invoking queryRows (no database in this test).
+test("turnout gold services reject invalid INE codes with RangeError", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const getCommunityTurnout = requiredFunction<
+    (electionId: number, communityIneCode: string) => Promise<unknown>
+  >(gold, "getCommunityTurnout");
+  const getProvinceTurnout = requiredFunction<
+    (electionId: number, provinceIneCode: string) => Promise<unknown>
+  >(gold, "getProvinceTurnout");
+
+  for (const code of ["00", "20", "abc"]) {
+    await assert.rejects(
+      getCommunityTurnout(1, code),
+      RangeError,
+      `community ${code}`,
+    );
+  }
+  for (const code of ["00", "53", "abc"]) {
+    await assert.rejects(
+      getProvinceTurnout(1, code),
+      RangeError,
+      `province ${code}`,
+    );
+  }
 });
