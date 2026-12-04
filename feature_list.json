@@ -348,7 +348,7 @@
         "tests herméticos de estructura/BFF y docs al día (web/AGENTS.md y contrato en docs/db/gold.md)"
       ],
       "sdd": true,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 24,

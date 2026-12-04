@@ -29,7 +29,7 @@ Contexto para agentes IA. Índice general: [`../AGENTS.md`](../AGENTS.md). El es
 - Solo si aporta de verdad y es utilizable (mantenida, compatible, sin duplicar lo existente).
 - Instalación con el gestor del proyecto: `uv add` en el ingestador y `pnpm add` en la web.
 - Ya aprobadas (ingestador): SQLAlchemy, Alembic, psycopg, pydantic-settings.
-- Ya aprobadas (web): las del template de Next.js (`next`, `react`, `react-dom`, TypeScript, ESLint, Tailwind), `pg` + `@types/pg` y la base de shadcn/ui (`class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `@radix-ui/react-slot` y las primitivas que añada cada componente). No hay framework de tests.
+- Ya aprobadas (web): las del template de Next.js (`next`, `react`, `react-dom`, TypeScript, ESLint, Tailwind), `pg` + `@types/pg`, la base de shadcn/ui (`class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `@radix-ui/react-slot` y las primitivas que añada cada componente) y la pila de gráficos `recharts` `^3` + `react-is` `^19` de shadcn/ui `chart`. No hay framework de tests.
 
 ## Tests
 
