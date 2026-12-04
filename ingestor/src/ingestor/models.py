@@ -17,6 +17,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -320,12 +321,47 @@ class PollResult(Base):
 
 # ----------------------------------------------------------------------- gold
 
-# Read-only relations for the web frontend: they are not tables, so they have
-# no PK/FK/indexes. The four results relations are materialized views (the
+# Read-only relations for the web frontend. ``election_seat`` is the only
+# ordinary table in ``gold`` (written by the ingestor, read-only for the web,
+# so Alembic tracks it); the four results relations are materialized views (the
 # migration creates them from ``gold.matview_ddl()`` and their indexes from
 # ``gold.index_ddl()``); the two polls relations are plain views
-# (``gold.view_ddl()``). ``alembic/env.py`` skips all of them in autogenerate
-# (``info["view"]`` / ``info["matview"]``).
+# (``gold.view_ddl()``). ``alembic/env.py`` skips the views/matviews in
+# autogenerate but tracks ``election_seat`` (``info["view"]`` /
+# ``info["matview"]``).
+
+
+class ElectionSeat(Base):
+    """Seats allocated to one party in one province for an election and method."""
+
+    __tablename__ = "election_seat"
+    __table_args__: ClassVar[TableArgs] = (
+        UniqueConstraint(
+            "election_id",
+            "method",
+            "province_ine_code",
+            "party_id",
+            name="uq_gold_election_seat_grain",
+        ),
+        Index(
+            "ix_gold_election_seat_election_method_party",
+            "election_id",
+            "method",
+            "party_id",
+        ),
+        CheckConstraint("seats > 0", name="election_seat_seats_positive"),
+        {"schema": "gold"},
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    election_id: Mapped[int] = mapped_column(ForeignKey("silver.election.id"))
+    party_id: Mapped[int] = mapped_column(ForeignKey("silver.party.id"))
+    province_ine_code: Mapped[str] = mapped_column(
+        String(2), ForeignKey("silver.province.ine_code")
+    )
+    method: Mapped[str] = mapped_column(String(30))
+    seats: Mapped[int]
+
 
 election_summary = Table(
     "election_summary",
