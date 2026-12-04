@@ -95,6 +95,71 @@ test("latest election matches max(election_date) and national results are typed"
   }
 });
 
+// R6, R9, R17: live list/detail/seats — descending elections, 404 by absence and
+// the 350 Congress seats summed with the default D'Hondt method.
+test("live: elections descend, getElectionById resolves or misses and seats sum to 350", async (t) => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  assert.equal(typeof gold.getElections, "function", "falta getElections");
+  assert.equal(typeof gold.getElectionById, "function", "falta getElectionById");
+  assert.equal(typeof gold.getNationalSeats, "function", "falta getNationalSeats");
+
+  if (!process.env.DATABASE_URL) {
+    t.skip("DATABASE_URL no está definida");
+    return;
+  }
+
+  let elections;
+  try {
+    elections = await gold.getElections();
+  } catch (error) {
+    skipIfUnavailable(t, error);
+    return;
+  }
+  if (elections.length === 0) {
+    t.skip("gold.election_summary está vacía");
+    return;
+  }
+
+  for (let index = 1; index < elections.length; index += 1) {
+    const previous = elections[index - 1];
+    const current = elections[index];
+    const previousDay = previous.electionDate.getTime();
+    const currentDay = current.electionDate.getTime();
+    assert.ok(
+      previousDay > currentDay ||
+        (previousDay === currentDay && previous.electionId > current.electionId),
+      "las elecciones llegan por election_date DESC, election_id DESC",
+    );
+  }
+
+  const existing = await gold.getElectionById(elections[0].electionId);
+  assert.ok(existing, "la elección existente se encuentra");
+  assert.equal(existing.electionId, elections[0].electionId);
+  assert.equal(existing.electionDate.getTime(), elections[0].electionDate.getTime());
+  assert.equal(
+    await gold.getElectionById(999_999_999),
+    null,
+    "una elección inexistente no existe",
+  );
+
+  const congress = elections.find((entry) => entry.electionType === "congress");
+  if (!congress) {
+    t.skip("no hay elecciones al Congreso en gold.election_summary");
+    return;
+  }
+
+  const seats = await gold.getNationalSeats(congress.electionId);
+  assert.ok(seats.length > 0, "hay escaños nacionales para el Congreso");
+  let total = 0;
+  for (const seat of seats) {
+    assert.equal(typeof seat.partyId, "number");
+    assert.equal(typeof seat.seats, "number");
+    assert.ok(Number.isFinite(seat.seats) && seat.seats > 0);
+    total += seat.seats;
+  }
+  assert.equal(total, 350, "las provincias de una general suman 350 escaños");
+});
+
 // R13: debug logging during a real query never leaks the connection or credentials.
 test("debug logs never contain the connection URL or password", async (t) => {
   const url = process.env.DATABASE_URL;
