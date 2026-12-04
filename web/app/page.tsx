@@ -6,7 +6,7 @@ import {
   getNationalResults,
   getNationalSeats,
 } from "@/app/api/_lib/gold.ts";
-import { NationalResultsTable } from "@/components/national-results-table";
+import { ResultsTable } from "@/components/results-table";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -102,7 +102,7 @@ export default async function Home() {
           </Button>
         </div>
 
-        <NationalResultsTable standings={withSeats} />
+        <ResultsTable standings={withSeats} />
       </section>
     </div>
   );
