@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 export const NAV_ITEMS = [
   { href: "/", label: "Inicio" },
   { href: "/elecciones", label: "Elecciones" },
+  { href: "/sondeos", label: "Sondeos" },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {

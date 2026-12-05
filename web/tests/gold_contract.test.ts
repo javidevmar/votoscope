@@ -68,6 +68,13 @@ test("every GOLD_SQL entry is a single read-only SELECT over contract views", as
     "latest_election",
     "national_results",
     "national_seats",
+    "poll_by_id",
+    "poll_parties",
+    "poll_pollsters",
+    "poll_revisions",
+    "poll_rows_by_ids",
+    "polls_count",
+    "polls_page_ids",
     "province_results_by_code",
     "province_results_by_community",
     "province_seats_by_code",
@@ -113,6 +120,25 @@ test("every GOLD_SQL entry is a single read-only SELECT over contract views", as
   assert.equal(
     GOLD_SQL.province_turnout,
     exportedSql(gold, "SQL_PROVINCE_TURNOUT"),
+  );
+  assert.equal(GOLD_SQL.polls_count, exportedSql(gold, "SQL_POLLS_COUNT"));
+  assert.equal(
+    GOLD_SQL.polls_page_ids,
+    exportedSql(gold, "SQL_POLLS_PAGE_IDS"),
+  );
+  assert.equal(GOLD_SQL.poll_by_id, exportedSql(gold, "SQL_POLL_BY_ID"));
+  assert.equal(
+    GOLD_SQL.poll_rows_by_ids,
+    exportedSql(gold, "SQL_POLL_ROWS_BY_IDS"),
+  );
+  assert.equal(
+    GOLD_SQL.poll_pollsters,
+    exportedSql(gold, "SQL_POLL_POLLSTERS"),
+  );
+  assert.equal(GOLD_SQL.poll_parties, exportedSql(gold, "SQL_POLL_PARTIES"));
+  assert.equal(
+    GOLD_SQL.poll_revisions,
+    exportedSql(gold, "SQL_POLL_REVISIONS"),
   );
 });
 
@@ -405,4 +431,168 @@ test("province turnout query aggregates station_turnout by province", async () =
   assert.match(sql, /\bwhere\s+election_id\s*=\s*\$1\b/i);
   assert.match(sql, /\bprovince_ine_code\s*=\s*\$2\b/i);
   assert.match(sql, /\bgroup\s+by\s+province_ine_code\b/i);
+});
+
+// R10, R16: polls_count counts distinct poll_ids over gold.poll_flat, filtered
+// by the optional pollster and party slugs.
+test("polls count query counts distinct poll ids with optional slug filters", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_POLLS_COUNT");
+
+  assertReadOnlyGoldSelect(sql, "polls_count");
+  assert.match(sql, /\bfrom\s+gold\.poll_flat\b/i);
+  assert.match(sql, /\bcount\s*\(\s*distinct\s+poll_id\s*\)/i);
+  assert.match(sql, /\$1::text\b/i);
+  assert.match(sql, /\$2::text\b/i);
+  assert.match(sql, /\bpollster_slug\s*=\s*\$1\b/i);
+  assert.match(sql, /\bparty_slug\s*=\s*\$2\b/i);
+});
+
+// R3, R10, R16: polls_page_ids pages the distinct polls chronologically
+// descending with LIMIT $3 OFFSET $4 and the same optional slug filters.
+test("polls page ids query orders chronologically and pages with limit/offset", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_POLLS_PAGE_IDS");
+
+  assertReadOnlyGoldSelect(sql, "polls_page_ids");
+  assert.match(sql, /\bfrom\s+gold\.poll_flat\b/i);
+  assert.match(
+    sql,
+    /\bgroup\s+by\s+poll_id\s*,\s*fieldwork_end\s*,\s*fieldwork_start\b/i,
+  );
+  assert.match(
+    sql,
+    /\border\s+by\s+coalesce\s*\(\s*fieldwork_end\s*,\s*fieldwork_start\s*\)\s+desc\s+nulls\s+last\s*,\s*poll_id\s+desc\b/i,
+  );
+  assert.match(sql, /\blimit\s+\$3\s+offset\s+\$4\b/i);
+  assert.match(sql, /\$1::text\b/i);
+  assert.match(sql, /\$2::text\b/i);
+  assert.match(sql, /\bpollster_slug\s*=\s*\$1\b/i);
+  assert.match(sql, /\bparty_slug\s*=\s*\$2\b/i);
+});
+
+// R3, R4, R10, R16: poll_rows_by_ids reads every column the DTO maps for the
+// page ids and orders polls and their party results with the approved keys.
+test("poll rows by ids query filters ANY($1::int[]) and orders results", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_POLL_ROWS_BY_IDS");
+
+  assertReadOnlyGoldSelect(sql, "poll_rows_by_ids");
+  assert.match(sql, /\bfrom\s+gold\.poll_flat\b/i);
+  assert.match(sql, /\bpoll_id\s*=\s*any\s*\(\s*\$1::int\[\]\s*\)/i);
+  for (const column of [
+    "poll_id",
+    "pollster_id",
+    "pollster_slug",
+    "pollster_name",
+    "source",
+    "election_type",
+    "election_id",
+    "fieldwork_start",
+    "fieldwork_end",
+    "sample_size",
+    "turnout",
+    "revision_id",
+    "party_id",
+    "party_slug",
+    "party_name",
+    "party_color",
+    "pct",
+    "seats_min",
+    "seats_max",
+  ]) {
+    assert.match(sql, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    sql,
+    /\border\s+by\s+coalesce\s*\(\s*fieldwork_end\s*,\s*fieldwork_start\s*\)\s+desc\s+nulls\s+last\s*,\s*poll_id\s+desc\b/i,
+    "sondeos por fecha descendente",
+  );
+  assert.match(
+    sql,
+    /\bpct\s+desc\s+nulls\s+last\s*,\s*seats_max\s+desc\s+nulls\s+last\s*,\s*seats_min\s+desc\s+nulls\s+last\s*,\s*party_name\s+asc\b/i,
+    "resultados por pct, escaños y nombre",
+  );
+});
+
+// R10, R16: the filter option lists are distinct read-only SELECTs over
+// gold.poll_flat ordered by the visible label.
+test("poll pollsters and parties queries list the distinct filter options", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const pollsters = exportedSql(gold, "SQL_POLL_POLLSTERS");
+  const parties = exportedSql(gold, "SQL_POLL_PARTIES");
+
+  assertReadOnlyGoldSelect(pollsters, "poll_pollsters");
+  assert.match(pollsters, /\bfrom\s+gold\.poll_flat\b/i);
+  assert.match(pollsters, /\bdistinct\b/i);
+  for (const column of ["pollster_slug", "pollster_name"]) {
+    assert.match(pollsters, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    pollsters,
+    /\border\s+by\s+pollster_name\s+asc\s*,\s*pollster_slug\s+asc\b/i,
+  );
+
+  assertReadOnlyGoldSelect(parties, "poll_parties");
+  assert.match(parties, /\bfrom\s+gold\.poll_flat\b/i);
+  assert.match(parties, /\bdistinct\b/i);
+  for (const column of ["party_slug", "party_name", "party_color"]) {
+    assert.match(parties, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    parties,
+    /\border\s+by\s+party_name\s+asc\s*,\s*party_slug\s+asc\b/i,
+  );
+});
+
+// R9, R10, R16: poll_revisions lists the distinct Wikipedia revisions newest
+// first so the attribution block keeps every loaded source.
+test("poll revisions query lists distinct revision ids descending", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_POLL_REVISIONS");
+
+  assertReadOnlyGoldSelect(sql, "poll_revisions");
+  assert.match(sql, /\bfrom\s+gold\.poll_flat\b/i);
+  assert.match(sql, /\bdistinct\s+revision_id\b/i);
+  assert.match(sql, /\border\s+by\s+revision_id\s+desc\b/i);
+});
+
+// R9, R16, R21: poll_by_id reads one poll by its id with every DTO column and
+// the party order used by the detail fiche.
+test("poll by id query filters $1 and orders the party results", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const sql = exportedSql(gold, "SQL_POLL_BY_ID");
+
+  assertReadOnlyGoldSelect(sql, "poll_by_id");
+  assert.match(sql, /\bfrom\s+gold\.poll_flat\b/i);
+  assert.match(sql, /\bwhere\s+poll_id\s*=\s*\$1\b/i);
+  assert.doesNotMatch(sql, /\$2\b/, "el detalle solo recibe el id");
+  for (const column of [
+    "poll_id",
+    "pollster_id",
+    "pollster_slug",
+    "pollster_name",
+    "source",
+    "election_type",
+    "election_id",
+    "fieldwork_start",
+    "fieldwork_end",
+    "sample_size",
+    "turnout",
+    "revision_id",
+    "party_id",
+    "party_slug",
+    "party_name",
+    "party_color",
+    "pct",
+    "seats_min",
+    "seats_max",
+  ]) {
+    assert.match(sql, new RegExp(`\\b${column}\\b`, "i"), `falta ${column}`);
+  }
+  assert.match(
+    sql,
+    /\border\s+by\s+pct\s+desc\s+nulls\s+last\s*,\s*seats_max\s+desc\s+nulls\s+last\s*,\s*seats_min\s+desc\s+nulls\s+last\s*,\s*party_name\s+asc\s*,\s*party_slug\s+asc\b/i,
+    "partidos por pct, escaños, nombre y slug",
+  );
 });

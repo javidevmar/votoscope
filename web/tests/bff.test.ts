@@ -25,8 +25,13 @@ const APPROVED_ROUTES = [
   "app/api/gold/elections/route.ts",
   "app/api/gold/latest-election/route.ts",
   "app/api/gold/national-results/route.ts",
+  "app/api/gold/polls/[id]/route.ts",
+  "app/api/gold/polls/route.ts",
 ];
 const TERRITORY_ROUTE = "app/api/gold/elections/[id]/territory/route.ts";
+const POLLS_ROUTE = "app/api/gold/polls/route.ts";
+const POLLS_DETAIL_ROUTE = "app/api/gold/polls/[id]/route.ts";
+const POLLS_MODULE = "app/api/_lib/polls.ts";
 
 function requiredFunction<T>(module: object, name: string): T {
   const value = (module as Record<string, unknown>)[name];
@@ -229,8 +234,8 @@ test("parseSeatMethod defaults to dhondt and enforces the method regex", async (
   }
 });
 
-// R13, R20, R21, R22: the BFF is exactly the six handlers fixed by the design.
-test("BFF inventory: exactly the six approved Route Handlers under app/api/gold", () => {
+// R13, R16: the BFF is exactly the eight handlers fixed by the design.
+test("BFF inventory: exactly the eight approved Route Handlers under app/api/gold", () => {
   const routes = filesUnder("app/api/gold")
     .filter((file) => file.endsWith("/route.ts"))
     .sort();
@@ -1480,4 +1485,1246 @@ test("turnout gold services reject invalid INE codes with RangeError", async () 
       `province ${code}`,
     );
   }
+});
+
+// ---------------------------------------------------------------------------
+// Feature 25 T1 — paginated polls BFF (`GET /api/gold/polls`).
+// ---------------------------------------------------------------------------
+
+type PollRowFixture = {
+  pollId: number;
+  pollsterId: number;
+  pollsterSlug: string;
+  pollsterName: string;
+  source: string;
+  electionType: string;
+  electionId: number | null;
+  fieldworkStart: Date | string | null;
+  fieldworkEnd: Date | string | null;
+  sampleSize: number | null;
+  turnout: number | null;
+  revisionId: number;
+  partyId: number;
+  partySlug: string;
+  partyName: string;
+  partyColor: string | null;
+  pct: number | null;
+  seatsMin: number | null;
+  seatsMax: number | null;
+};
+
+type PollsBody = {
+  polls: Array<{
+    pollId: number;
+    pollsterName: string;
+    source: string;
+    revisionId: number;
+    revisionUrl: string;
+    results: Array<{ partyName: string; pct: number | null }>;
+  }>;
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+    hasPrevious: boolean;
+    hasNext: boolean;
+  };
+  filters: { pollster: string | null; party: string | null };
+  availableFilters: {
+    pollsters: Array<{ pollsterSlug: string; pollsterName: string }>;
+    parties: Array<{
+      partySlug: string;
+      partyName: string;
+      partyColor: string | null;
+    }>;
+  };
+  attribution: {
+    license: string;
+    licenseUrl: string;
+    wikipediaPage: string;
+    wikipediaUrl: string;
+    revisions: Array<{ revisionId: number; url: string }>;
+  };
+};
+
+type PollsReaderInput = {
+  rawPollster: string | null;
+  rawParty: string | null;
+  rawPage: string | null;
+  rawPageSize: string | null;
+};
+
+type HandleListPolls = (
+  input: PollsReaderInput,
+  reader: object,
+  log?: { error: (message: string) => void },
+) => Promise<Response>;
+
+/** Loads the polls handler only when the module exists (clean RED). */
+async function loadPollsHandler(): Promise<HandleListPolls> {
+  const path = join(root, POLLS_MODULE);
+  assert.ok(existsSync(path), `falta ${POLLS_MODULE}`);
+  const pollsModule = (await import("../app/api/_lib/polls.ts")) as Record<
+    string,
+    unknown
+  >;
+  return requiredFunction<HandleListPolls>(pollsModule, "handleListPolls");
+}
+
+const POLLS_POLLSTERS = [
+  { pollsterSlug: "40db", pollsterName: "40dB" },
+  { pollsterSlug: "cis", pollsterName: "CIS" },
+];
+
+const POLLS_PARTIES = [
+  { partySlug: "pp", partyName: "Partido Popular", partyColor: "#1e3a8a" },
+  { partySlug: "psoe", partyName: "PSOE", partyColor: "#dc2626" },
+];
+
+const POLLS_REVISIONS = [1383194971];
+
+function pollRow(
+  overrides: Partial<PollRowFixture> &
+    Pick<PollRowFixture, "pollId" | "partyId" | "partyName">,
+): PollRowFixture {
+  return {
+    pollsterId: 1,
+    pollsterSlug: "40db",
+    pollsterName: "40dB",
+    source: "40dB/Prisa",
+    electionType: "congress",
+    electionId: 1,
+    fieldworkStart: new Date(2026, 9, 27),
+    fieldworkEnd: new Date(2026, 9, 30),
+    sampleSize: 1000,
+    turnout: 70.4,
+    revisionId: 1383194971,
+    partySlug: overrides.partyName.toLowerCase().replace(/\s+/g, "-"),
+    partyColor: "#00447c",
+    pct: 30,
+    seatsMin: 120,
+    seatsMax: 124,
+    ...overrides,
+  };
+}
+
+const POLLS_ROWS: PollRowFixture[] = [
+  pollRow({
+    pollId: 2,
+    partyId: 1,
+    partyName: "Partido Popular",
+    pct: 33.1,
+    seatsMin: 130,
+    seatsMax: 135,
+  }),
+  pollRow({ pollId: 2, partyId: 2, partyName: "PSOE", pct: 30.4 }),
+  pollRow({
+    pollId: 1,
+    fieldworkStart: new Date(2025, 11, 29),
+    fieldworkEnd: new Date(2025, 11, 31),
+    partyId: 1,
+    partyName: "Partido Popular",
+    pct: 33.2,
+  }),
+  pollRow({
+    pollId: 1,
+    fieldworkStart: new Date(2025, 11, 29),
+    fieldworkEnd: new Date(2025, 11, 31),
+    partyId: 2,
+    partyName: "PSOE",
+    pct: 28.9,
+  }),
+];
+
+function pollsReader(
+  calls: string[],
+  data: {
+    total?: number;
+    pollIds?: number[];
+    rows?: PollRowFixture[];
+    pollsters?: typeof POLLS_POLLSTERS;
+    parties?: typeof POLLS_PARTIES;
+    revisions?: number[];
+  } = {},
+) {
+  return {
+    getPollsCount: async (filters: {
+      pollster: string | null;
+      party: string | null;
+    }) => {
+      calls.push(`count:${filters.pollster}:${filters.party}`);
+      return data.total ?? 42;
+    },
+    getPollsPageIds: async (query: {
+      pollster: string | null;
+      party: string | null;
+      page: number;
+      pageSize: number;
+    }) => {
+      calls.push(
+        `ids:${query.pollster}:${query.party}:${query.page}:${query.pageSize}`,
+      );
+      return data.pollIds ?? [2, 1];
+    },
+    getPollRowsByIds: async (pollIds: readonly number[]) => {
+      calls.push(`rows:${pollIds.join(",")}`);
+      return data.rows ?? POLLS_ROWS;
+    },
+    getPollPollsters: async () => {
+      calls.push("pollsters");
+      return data.pollsters ?? POLLS_POLLSTERS;
+    },
+    getPollParties: async () => {
+      calls.push("parties");
+      return data.parties ?? POLLS_PARTIES;
+    },
+    getPollRevisions: async () => {
+      calls.push("revisions");
+      return data.revisions ?? POLLS_REVISIONS;
+    },
+  };
+}
+
+// R13, R16: the polls Route Handler follows the BFF contract, delegates the
+// validation and the no-store response and never contains SQL or pg.
+test("polls Route Handler declares GET, force-dynamic and no-store without SQL or pg", async () => {
+  assert.ok(existsSync(join(root, POLLS_ROUTE)), `falta ${POLLS_ROUTE}`);
+  assert.ok(existsSync(join(root, POLLS_MODULE)), `falta ${POLLS_MODULE}`);
+
+  const source = read(POLLS_ROUTE);
+  assert.match(source, /export\s+(?:async\s+)?function\s+GET\b/, "falta GET");
+  assert.match(
+    source,
+    /export\s+const\s+dynamic\s*=\s*["']force-dynamic["']/,
+    "falta force-dynamic",
+  );
+  const noStore =
+    /no-store/.test(source) || /no-store/.test(read(POLLS_MODULE));
+  assert.ok(noStore, "falta Cache-Control: no-store");
+  assert.match(source, /_lib\/polls\.ts/, "delega en app/api/_lib/polls.ts");
+  assert.match(source, /\bhandleListPolls\b/, "delega en handleListPolls");
+  assert.match(
+    source,
+    /\breadPollsRouteParams\b/,
+    "lee los params con readPollsRouteParams",
+  );
+  assert.doesNotMatch(source, /\b(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP)\b/);
+  assert.doesNotMatch(source, /(?:from\s+["']pg["']|require\(\s*["']pg["']\s*\))/);
+
+  const route = await import("../app/api/gold/polls/route.ts");
+  assert.equal(typeof route.GET, "function", "falta GET");
+  assert.equal(route.dynamic, "force-dynamic", "falta force-dynamic");
+});
+
+// R13, R16: a valid request answers 200 + no-store with polls, pagination,
+// filters, available filters and the CC BY-SA attribution.
+test("handleListPolls returns 200 with the paged polls, filters and attribution", async () => {
+  const handleListPolls = await loadPollsHandler();
+  const calls: string[] = [];
+  const response = await handleListPolls(
+    { rawPollster: "40db", rawParty: null, rawPage: null, rawPageSize: null },
+    pollsReader(calls),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as PollsBody;
+
+  assert.deepEqual(Object.keys(body).sort(), [
+    "attribution",
+    "availableFilters",
+    "filters",
+    "pagination",
+    "polls",
+  ]);
+  assert.deepEqual(body.filters, { pollster: "40db", party: null });
+  assert.deepEqual(body.pagination, {
+    page: 1,
+    pageSize: 25,
+    total: 42,
+    totalPages: 2,
+    hasPrevious: false,
+    hasNext: true,
+  });
+  assert.deepEqual(body.availableFilters, {
+    pollsters: POLLS_POLLSTERS,
+    parties: POLLS_PARTIES,
+  });
+  assert.equal(body.attribution.license, "CC BY-SA 4.0");
+  assert.equal(
+    body.attribution.licenseUrl,
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+  );
+  assert.equal(
+    body.attribution.wikipediaPage,
+    "Opinion polling for the 2026 Spanish general election",
+  );
+  assert.equal(
+    body.attribution.wikipediaUrl,
+    "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2026_Spanish_general_election",
+  );
+  assert.deepEqual(body.attribution.revisions, [
+    {
+      revisionId: 1383194971,
+      url: "https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1383194971",
+    },
+  ]);
+
+  assert.deepEqual(
+    body.polls.map((poll) => poll.pollId),
+    [2, 1],
+    "fecha de trabajo de campo descendente",
+  );
+  const [latest, older] = body.polls;
+  assert.equal(latest.pollsterName, "40dB");
+  assert.equal(latest.source, "40dB/Prisa");
+  assert.equal(latest.revisionId, 1383194971);
+  assert.ok(
+    latest.revisionUrl.endsWith("oldid=1383194971"),
+    "cada fila enlaza su revisión",
+  );
+  assert.deepEqual(
+    latest.results.map((result) => result.partyName),
+    ["Partido Popular", "PSOE"],
+    "resultados por pct DESC",
+  );
+  assert.equal(older.pollId, 1);
+
+  assert.deepEqual(
+    calls.filter((call) => call.startsWith("rows:")),
+    ["rows:2,1"],
+    "consulta las filas de los ids de la página",
+  );
+  assert.ok(calls.includes("count:40db:null"), "filtra el conteo por encuestadora");
+  assert.ok(calls.includes("ids:40db:null:1:25"), "pagina por defecto 1/25");
+  assert.ok(calls.includes("pollsters"));
+  assert.ok(calls.includes("parties"));
+  assert.ok(calls.includes("revisions"));
+});
+
+// R6, R13: a page without polls still answers 200 + no-store and never queries
+// the row service with an empty id list.
+test("handleListPolls returns 200 with an empty polls page and no row query", async () => {
+  const handleListPolls = await loadPollsHandler();
+  const calls: string[] = [];
+  const reader = pollsReader(calls, { total: 0, pollIds: [] });
+  const response = await handleListPolls(
+    { rawPollster: null, rawParty: null, rawPage: null, rawPageSize: null },
+    {
+      ...reader,
+      getPollRowsByIds: async () => {
+        throw new Error("no debe consultar gold.poll_flat sin ids");
+      },
+    },
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as PollsBody;
+
+  assert.deepEqual(body.polls, []);
+  assert.deepEqual(body.pagination, {
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    totalPages: 0,
+    hasPrevious: false,
+    hasNext: false,
+  });
+  assert.ok(calls.includes("count:null:null"));
+  assert.deepEqual(
+    calls.filter((call) => call.startsWith("rows:")),
+    [],
+    "sin ids no hay consulta de filas",
+  );
+});
+
+// R15, R16: an unexpected reader failure is a masked 500 with no credentials in
+// the payload or the logs, served with Cache-Control: no-store.
+test("handleListPolls masks failures as 500 and logs without credentials", async () => {
+  const handleListPolls = await loadPollsHandler();
+  const secret = "postgresql://votoscope_web:s3cret-pw@localhost:5434/votoscope";
+  const logged: string[] = [];
+
+  const response = await handleListPolls(
+    { rawPollster: null, rawParty: null, rawPage: null, rawPageSize: null },
+    {
+      ...pollsReader([]),
+      getPollsCount: async () => {
+        throw new Error(`connect failed for ${secret}`);
+      },
+    },
+    { error: (message: string) => logged.push(message) },
+  );
+
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const text = await response.text();
+  assert.deepEqual(JSON.parse(text), { error: "internal" });
+  assert.doesNotMatch(text, /postgresql|votoscope_web|s3cret|\bat\s+\S+:\d+:\d+/i);
+  assert.ok(logged.length > 0, "el fallo se registra en el logger");
+  assert.doesNotMatch(
+    logged.join("\n"),
+    /postgresql|votoscope_web|s3cret/i,
+    "el log no filtra credenciales",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Feature 25 T3 — strict polls validators, defensive gold services and the
+// 400/200 matrix of GET /api/gold/polls.
+// ---------------------------------------------------------------------------
+
+type ParsedPollsSearchParams = {
+  pollster: string | null;
+  party: string | null;
+  page: number;
+  pageSize: number;
+  invalidParams: string[];
+};
+
+function pollsInput(overrides: Partial<PollsReaderInput> = {}): PollsReaderInput {
+  return {
+    rawPollster: null,
+    rawParty: null,
+    rawPage: null,
+    rawPageSize: null,
+    ...overrides,
+  };
+}
+
+// R8, R11: real pollster slugs (leading digits, trailing digits, single-letter
+// segments, up to 60 chars) pass; anything outside the shared pattern fails.
+test("parseOptionalPollSlug accepts real slugs and rejects the rest", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parseOptionalPollSlug = requiredFunction<
+    (raw: string | null, name: "pollster" | "party") => string | null
+  >(params, "parseOptionalPollSlug");
+
+  assert.equal(parseOptionalPollSlug(null, "pollster"), null);
+  assert.equal(parseOptionalPollSlug(null, "party"), null);
+  for (const slug of [
+    "40db",
+    "opina-360",
+    "u-p-n",
+    "jxcat-junts",
+    "a",
+    "a".repeat(60),
+  ]) {
+    assert.equal(
+      parseOptionalPollSlug(slug, "pollster"),
+      slug,
+      `debe aceptar ${slug}`,
+    );
+    assert.equal(parseOptionalPollSlug(slug, "party"), slug);
+  }
+  for (const raw of [
+    "",
+    "40DB",
+    "-40db",
+    "40db-",
+    "a".repeat(61),
+    "40 db",
+    "BAD!",
+    "40db;drop",
+    "ñ",
+  ]) {
+    assert.throws(
+      () => parseOptionalPollSlug(raw, "pollster"),
+      RangeError,
+      `debe rechazar ${JSON.stringify(raw)}`,
+    );
+  }
+});
+
+// R8, R11: page defaults to 1 and accepts only the strict decimal range 1..100000.
+test("parsePollPage defaults to 1 and enforces 1..100000", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parsePollPage = requiredFunction<(raw: string | null) => number>(
+    params,
+    "parsePollPage",
+  );
+
+  assert.equal(parsePollPage(null), 1);
+  assert.equal(parsePollPage("1"), 1);
+  assert.equal(parsePollPage("2"), 2);
+  assert.equal(parsePollPage("99999"), 99999);
+  assert.equal(parsePollPage("100000"), 100000);
+  for (const raw of ["", "0", "01", "-1", "1.5", "abc", "100001", " 1"]) {
+    assert.throws(
+      () => parsePollPage(raw),
+      RangeError,
+      `debe rechazar ${JSON.stringify(raw)}`,
+    );
+  }
+});
+
+// R8, R11: pageSize defaults to 25 and accepts only the strict decimal range 1..100.
+test("parsePollPageSize defaults to 25 and enforces 1..100", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parsePollPageSize = requiredFunction<(raw: string | null) => number>(
+    params,
+    "parsePollPageSize",
+  );
+
+  assert.equal(parsePollPageSize(null), 25);
+  assert.equal(parsePollPageSize("1"), 1);
+  assert.equal(parsePollPageSize("25"), 25);
+  assert.equal(parsePollPageSize("100"), 100);
+  for (const raw of ["", "0", "025", "-1", "1.5", "101", "abc"]) {
+    assert.throws(
+      () => parsePollPageSize(raw),
+      RangeError,
+      `debe rechazar ${JSON.stringify(raw)}`,
+    );
+  }
+});
+
+// R8: the native GET form sends empty strings for "Todas"; the page treats them
+// as missing, while any non-empty invalid value falls back to the safe default
+// and is reported in invalidParams before the BFF reads PostgreSQL.
+test("parsePollsSearchParams ignores empty form values and reports invalid ones", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parsePollsSearchParams = requiredFunction<
+    (raw: Record<string, string | string[] | undefined>) => ParsedPollsSearchParams
+  >(params, "parsePollsSearchParams");
+
+  assert.deepEqual(parsePollsSearchParams({}), {
+    pollster: null,
+    party: null,
+    page: 1,
+    pageSize: 25,
+    invalidParams: [],
+  });
+  assert.deepEqual(
+    parsePollsSearchParams({ pollster: "", party: "", page: "", pageSize: "" }),
+    {
+      pollster: null,
+      party: null,
+      page: 1,
+      pageSize: 25,
+      invalidParams: [],
+    },
+    "las opciones «Todas» del formulario no son un error",
+  );
+  assert.deepEqual(
+    parsePollsSearchParams({
+      pollster: ["40db"],
+      party: ["pp"],
+      page: ["2"],
+      pageSize: ["50"],
+    }),
+    {
+      pollster: "40db",
+      party: "pp",
+      page: 2,
+      pageSize: 50,
+      invalidParams: [],
+    },
+    "acepta los arrays de searchParams de Next",
+  );
+  assert.deepEqual(
+    parsePollsSearchParams({
+      pollster: "40db",
+      party: "pp",
+      page: "2",
+      pageSize: "50",
+    }),
+    {
+      pollster: "40db",
+      party: "pp",
+      page: 2,
+      pageSize: 50,
+      invalidParams: [],
+    },
+  );
+  assert.deepEqual(
+    parsePollsSearchParams({
+      pollster: "40DB",
+      party: "BAD!",
+      page: "abc",
+      pageSize: "101",
+    }),
+    {
+      pollster: null,
+      party: null,
+      page: 1,
+      pageSize: 25,
+      invalidParams: ["pollster", "party", "page", "pageSize"],
+    },
+    "los cuatro valores inválidos vuelven a sus defectos y se listan",
+  );
+  assert.deepEqual(
+    parsePollsSearchParams({
+      pollster: "40db",
+      party: "BAD!",
+      page: "2",
+      pageSize: "0",
+    }),
+    {
+      pollster: "40db",
+      party: null,
+      page: 2,
+      pageSize: 25,
+      invalidParams: ["party", "pageSize"],
+    },
+    "solo se restablecen los parámetros inválidos",
+  );
+});
+
+// R11: the gold services reject invalid slugs, paging values and poll ids with a
+// RangeError before querying PostgreSQL (no database in this test).
+test("polls gold services reject invalid input with RangeError before querying", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const getPollsCount = requiredFunction<
+    (filters: { pollster: string | null; party: string | null }) => Promise<number>
+  >(gold, "getPollsCount");
+  const getPollsPageIds = requiredFunction<
+    (query: {
+      pollster: string | null;
+      party: string | null;
+      page: number;
+      pageSize: number;
+    }) => Promise<number[]>
+  >(gold, "getPollsPageIds");
+  const getPollRowsByIds = requiredFunction<
+    (pollIds: readonly number[]) => Promise<unknown>
+  >(gold, "getPollRowsByIds");
+
+  for (const filters of [
+    { pollster: "BAD!", party: null },
+    { pollster: "-40db", party: null },
+    { pollster: null, party: "UPPER" },
+    { pollster: null, party: "BAD!" },
+  ]) {
+    await assert.rejects(
+      getPollsCount(filters),
+      RangeError,
+      `count ${JSON.stringify(filters)}`,
+    );
+  }
+
+  for (const query of [
+    { pollster: "BAD!", party: null, page: 1, pageSize: 25 },
+    { pollster: null, party: "UPPER", page: 1, pageSize: 25 },
+    { pollster: null, party: null, page: 0, pageSize: 25 },
+    { pollster: null, party: null, page: 100001, pageSize: 25 },
+    { pollster: null, party: null, page: 1, pageSize: 0 },
+    { pollster: null, party: null, page: 1, pageSize: 101 },
+    { pollster: null, party: null, page: 1.5, pageSize: 25 },
+  ]) {
+    await assert.rejects(
+      getPollsPageIds(query),
+      RangeError,
+      `ids ${JSON.stringify(query)}`,
+    );
+  }
+
+  for (const pollIds of [
+    [0],
+    [-1],
+    [1.5],
+    [Number.NaN],
+    [Number.MAX_SAFE_INTEGER + 1],
+  ]) {
+    await assert.rejects(
+      getPollRowsByIds(pollIds),
+      RangeError,
+      `rows ${JSON.stringify(pollIds)}`,
+    );
+  }
+  assert.deepEqual(
+    await getPollRowsByIds([]),
+    [],
+    "una lista vacía de ids no consulta la base",
+  );
+});
+
+// R14: the direct Route Handler answers 400 + no-store for every invalid
+// parameter, including empty strings, before reaching the reader or PostgreSQL.
+test("polls Route Handler answers 400 and no-store for every invalid parameter", async () => {
+  const route = await import("../app/api/gold/polls/route.ts");
+
+  const cases: Array<[string, string]> = [
+    ["?pollster=BAD!", "invalid_pollster"],
+    ["?pollster=", "invalid_pollster"],
+    ["?pollster=-40db", "invalid_pollster"],
+    ["?party=UPPER", "invalid_party"],
+    ["?party=", "invalid_party"],
+    ["?page=0", "invalid_page"],
+    ["?page=abc", "invalid_page"],
+    ["?page=1.5", "invalid_page"],
+    ["?pageSize=101", "invalid_page_size"],
+    ["?pageSize=abc", "invalid_page_size"],
+    ["?pageSize=", "invalid_page_size"],
+  ];
+
+  for (const [query, error] of cases) {
+    const response = await route.GET(
+      new Request(`http://localhost/api/gold/polls${query}`),
+    );
+    assert.equal(response.status, 400, `${query} -> ${error}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error });
+  }
+});
+
+// R14: handleListPolls validates the four params before touching any reader call.
+test("handleListPolls answers 400 for each invalid parameter before reading", async () => {
+  const handleListPolls = await loadPollsHandler();
+  const calls: string[] = [];
+  const reader = pollsReader(calls);
+
+  const cases: Array<[Partial<PollsReaderInput>, string]> = [
+    [{ rawPollster: "BAD!" }, "invalid_pollster"],
+    [{ rawPollster: "" }, "invalid_pollster"],
+    [{ rawParty: "UPPER" }, "invalid_party"],
+    [{ rawParty: "" }, "invalid_party"],
+    [{ rawPage: "0" }, "invalid_page"],
+    [{ rawPage: "abc" }, "invalid_page"],
+    [{ rawPageSize: "101" }, "invalid_page_size"],
+    [{ rawPageSize: "" }, "invalid_page_size"],
+  ];
+
+  for (const [overrides, error] of cases) {
+    const response = await handleListPolls(pollsInput(overrides), reader);
+    assert.equal(response.status, 400, `${JSON.stringify(overrides)} -> ${error}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error });
+  }
+  assert.deepEqual(calls, [], "no se consulta la base de datos");
+});
+
+// R13, R14: a fully valid filtered page answers 200 with the echoed filters and
+// the page metadata; a page beyond the last one is a 200 with no polls.
+test("handleListPolls returns 200 for filtered and out-of-range pages", async () => {
+  const handleListPolls = await loadPollsHandler();
+
+  const filteredCalls: string[] = [];
+  const filtered = await handleListPolls(
+    pollsInput({
+      rawPollster: "40db",
+      rawParty: "alianca-cat",
+      rawPage: "2",
+      rawPageSize: "50",
+    }),
+    pollsReader(filteredCalls, { total: 120, pollIds: [2, 1] }),
+  );
+
+  assert.equal(filtered.status, 200);
+  assert.equal(filtered.headers.get("cache-control"), "no-store");
+  const filteredBody = (await filtered.json()) as PollsBody;
+  assert.deepEqual(filteredBody.filters, {
+    pollster: "40db",
+    party: "alianca-cat",
+  });
+  assert.deepEqual(filteredBody.pagination, {
+    page: 2,
+    pageSize: 50,
+    total: 120,
+    totalPages: 3,
+    hasPrevious: true,
+    hasNext: true,
+  });
+  assert.deepEqual(
+    filteredBody.polls.map((poll) => poll.pollId),
+    [2, 1],
+  );
+  assert.ok(filteredCalls.includes("count:40db:alianca-cat"));
+  assert.ok(filteredCalls.includes("ids:40db:alianca-cat:2:50"));
+
+  const outOfRangeCalls: string[] = [];
+  const outOfRange = await handleListPolls(
+    pollsInput({ rawPage: "5", rawPageSize: "25" }),
+    pollsReader(outOfRangeCalls, { total: 3, pollIds: [] }),
+  );
+
+  assert.equal(outOfRange.status, 200);
+  assert.equal(outOfRange.headers.get("cache-control"), "no-store");
+  const outOfRangeBody = (await outOfRange.json()) as PollsBody;
+  assert.deepEqual(outOfRangeBody.polls, []);
+  assert.deepEqual(outOfRangeBody.pagination, {
+    page: 5,
+    pageSize: 25,
+    total: 3,
+    totalPages: 1,
+    hasPrevious: true,
+    hasNext: false,
+  });
+  assert.ok(outOfRangeCalls.includes("count:null:null"));
+  assert.ok(outOfRangeCalls.includes("ids:null:null:5:25"));
+  assert.deepEqual(
+    outOfRangeCalls.filter((call) => call.startsWith("rows:")),
+    [],
+    "una página fuera de rango no consulta filas",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Feature 25 T6 — poll detail BFF (`GET /api/gold/polls/[id]`) and its
+// `handleGetPollDetail` / `getPollRowsById` contracts.
+// ---------------------------------------------------------------------------
+
+const POLL_DETAIL_ID = 3492;
+
+const POLL_DETAIL_ROWS: PollRowFixture[] = [
+  pollRow({
+    pollId: POLL_DETAIL_ID,
+    partyId: 1,
+    partyName: "Partido Popular",
+    pct: 33.2,
+    seatsMin: 114,
+    seatsMax: 118,
+  }),
+  pollRow({
+    pollId: POLL_DETAIL_ID,
+    partyId: 2,
+    partyName: "PSOE",
+    pct: 28.9,
+    seatsMin: 100,
+    seatsMax: 110,
+  }),
+  pollRow({
+    pollId: POLL_DETAIL_ID,
+    partyId: 3,
+    partyName: "VOX",
+    pct: 12.4,
+    seatsMin: 28,
+    seatsMax: 32,
+  }),
+  pollRow({
+    pollId: POLL_DETAIL_ID,
+    partyId: 4,
+    partyName: "Sumar",
+    pct: 5.1,
+    seatsMin: null,
+    seatsMax: null,
+  }),
+];
+
+type PollDetailBody = {
+  poll: {
+    pollId: number;
+    pollsterName: string;
+    source: string;
+    fieldworkStart: string | null;
+    fieldworkEnd: string | null;
+    revisionId: number;
+    revisionUrl: string;
+  };
+  seatChart: {
+    totalSeats: number;
+    majorityThreshold: number | null;
+    seatChartMode: string;
+    hasRanges: boolean;
+    seats: Array<{
+      partyId: number;
+      partySlug: string;
+      partyName: string;
+      partyColor: string | null;
+      votes?: number | null;
+      pct: number | null;
+      seats: number;
+      seatsDisplay?: string;
+    }>;
+  };
+  attribution: PollsBody["attribution"];
+};
+
+type HandleGetPollDetail = (
+  rawId: string | null | undefined,
+  reader: {
+    getPollRowsById: (pollId: number) => Promise<PollRowFixture[]>;
+  },
+  log?: { error: (message: string) => void },
+) => Promise<Response>;
+
+function pollDetailReader(
+  calls: number[],
+  rows: PollRowFixture[] = POLL_DETAIL_ROWS,
+) {
+  return {
+    getPollRowsById: async (pollId: number) => {
+      calls.push(pollId);
+      return rows;
+    },
+  };
+}
+
+/** Loads the poll detail handler only when the module exists (clean RED). */
+async function loadPollDetailHandler(): Promise<HandleGetPollDetail> {
+  const path = join(root, POLLS_MODULE);
+  assert.ok(existsSync(path), `falta ${POLLS_MODULE}`);
+  const pollsModule = (await import("../app/api/_lib/polls.ts")) as Record<
+    string,
+    unknown
+  >;
+  return requiredFunction<HandleGetPollDetail>(pollsModule, "handleGetPollDetail");
+}
+
+// R9, R10: poll ids are positive safe integers; every other route value is a
+// RangeError before any database access.
+test("parsePollId accepts positive integers and rejects the rest", async () => {
+  const params = await import("../app/api/_lib/params.ts");
+  const parsePollId = requiredFunction<(raw: string | null) => number>(
+    params,
+    "parsePollId",
+  );
+
+  assert.equal(parsePollId("1"), 1);
+  assert.equal(parsePollId("3492"), 3492);
+  assert.equal(parsePollId("9007199254740991"), Number.MAX_SAFE_INTEGER);
+  for (const raw of [
+    null,
+    "",
+    "0",
+    "01",
+    "-1",
+    "1.5",
+    "abc",
+    " 1",
+    "9007199254740992",
+  ]) {
+    assert.throws(
+      () => parsePollId(raw),
+      RangeError,
+      `debe rechazar ${JSON.stringify(raw)}`,
+    );
+  }
+});
+
+// R9, R17: the detail Route Handler follows the BFF contract, awaits params,
+// validates the id before the reader and never contains SQL or pg.
+test("poll detail Route Handler declares GET, force-dynamic, awaits params and no-store", async () => {
+  assert.ok(existsSync(join(root, POLLS_DETAIL_ROUTE)), `falta ${POLLS_DETAIL_ROUTE}`);
+
+  const source = read(POLLS_DETAIL_ROUTE);
+  assert.match(source, /export\s+(?:async\s+)?function\s+GET\b/, "falta GET");
+  assert.match(
+    source,
+    /export\s+const\s+dynamic\s*=\s*["']force-dynamic["']/,
+    "falta force-dynamic",
+  );
+  const noStore =
+    /no-store/.test(source) || /no-store/.test(read(POLLS_MODULE));
+  assert.ok(noStore, "falta Cache-Control: no-store");
+  assert.match(source, /await\s+[\w.]*params/, "debe esperar params");
+  assert.match(source, /_lib\/polls\.ts/, "delega en app/api/_lib/polls.ts");
+  assert.match(source, /\bhandleGetPollDetail\b/, "delega en handleGetPollDetail");
+  assert.match(source, /\bgetPollRowsById\b/, "inyecta getPollRowsById");
+  assert.doesNotMatch(source, /\b(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP)\b/);
+  assert.doesNotMatch(source, /(?:from\s+["']pg["']|require\(\s*["']pg["']\s*\))/);
+
+  const routeModule = "../app/api/gold/polls/[id]/route.ts";
+  const route = (await import(routeModule)) as {
+    GET: (
+      request: Request,
+      context: { params: Promise<{ id: string }> },
+    ) => Promise<Response>;
+    dynamic: string;
+  };
+  assert.equal(typeof route.GET, "function", "falta GET");
+  assert.equal(route.dynamic, "force-dynamic", "falta force-dynamic");
+
+  for (const id of ["abc", "0", "01", "-1", "1.5", ""]) {
+    const response = await route.GET(
+      new Request(`http://localhost/api/gold/polls/${id}`),
+      { params: Promise.resolve({ id }) },
+    );
+    assert.equal(response.status, 400, `id ${JSON.stringify(id)}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error: "invalid_poll_id" });
+  }
+});
+
+// R17, R21: getPollRowsById rejects invalid ids before querying and accepts a
+// valid nonexistent id (which resolves to no rows, not an error).
+test("getPollRowsById validates the id with RangeError before querying", async () => {
+  const gold = await import("../app/api/_lib/gold.ts");
+  const getPollRowsById = requiredFunction<
+    (pollId: number) => Promise<PollRowFixture[]>
+  >(gold, "getPollRowsById");
+
+  for (const pollId of [
+    0,
+    -1,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.MAX_SAFE_INTEGER + 1,
+  ]) {
+    await assert.rejects(
+      getPollRowsById(pollId),
+      RangeError,
+      `debe rechazar ${pollId}`,
+    );
+  }
+});
+
+// R21: a valid poll answers 200 + no-store with the poll, the estimated seat
+// chart (mean of ranges preserved) and the CC BY-SA attribution.
+test("handleGetPollDetail returns 200 with the poll, estimated seat chart and attribution", async () => {
+  const handleGetPollDetail = await loadPollDetailHandler();
+  const calls: number[] = [];
+  const response = await handleGetPollDetail(
+    String(POLL_DETAIL_ID),
+    pollDetailReader(calls),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as PollDetailBody;
+
+  assert.deepEqual(Object.keys(body).sort(), [
+    "attribution",
+    "poll",
+    "seatChart",
+  ]);
+  assert.equal(body.poll.pollId, POLL_DETAIL_ID);
+  assert.equal(body.poll.pollsterName, "40dB");
+  assert.equal(body.poll.source, "40dB/Prisa");
+  assert.equal(body.poll.fieldworkStart, "2026-10-27");
+  assert.equal(body.poll.fieldworkEnd, "2026-10-30");
+  assert.equal(body.poll.revisionId, 1383194971);
+  assert.ok(
+    body.poll.revisionUrl.endsWith("oldid=1383194971"),
+    "el sondeo enlaza su revisión de Wikipedia",
+  );
+
+  assert.deepEqual(body.seatChart, {
+    totalSeats: 251,
+    majorityThreshold: null,
+    seatChartMode: "circles",
+    hasRanges: true,
+    seats: [
+      {
+        partyId: 1,
+        partySlug: "partido-popular",
+        partyName: "Partido Popular",
+        partyColor: "#00447c",
+        votes: null,
+        pct: 33.2,
+        seats: 116,
+        seatsDisplay: "114–118",
+      },
+      {
+        partyId: 2,
+        partySlug: "psoe",
+        partyName: "PSOE",
+        partyColor: "#00447c",
+        votes: null,
+        pct: 28.9,
+        seats: 105,
+        seatsDisplay: "100–110",
+      },
+      {
+        partyId: 3,
+        partySlug: "vox",
+        partyName: "VOX",
+        partyColor: "#00447c",
+        votes: null,
+        pct: 12.4,
+        seats: 30,
+        seatsDisplay: "28–32",
+      },
+    ],
+  });
+  assert.equal(body.attribution.license, "CC BY-SA 4.0");
+  assert.deepEqual(body.attribution.revisions, [
+    {
+      revisionId: 1383194971,
+      url: "https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Spanish_general_election&oldid=1383194971",
+    },
+  ]);
+  assert.deepEqual(calls, [POLL_DETAIL_ID], "lee solo el sondeo pedido");
+});
+
+// R13, R21: a poll without seat projection answers 200 with an empty seat chart
+// instead of erroring.
+test("handleGetPollDetail reports seatChartMode empty without projected seats", async () => {
+  const handleGetPollDetail = await loadPollDetailHandler();
+  const calls: number[] = [];
+  const response = await handleGetPollDetail(
+    String(POLL_DETAIL_ID),
+    pollDetailReader(calls, [
+      pollRow({
+        pollId: POLL_DETAIL_ID,
+        partyId: 1,
+        partyName: "Partido Popular",
+        pct: 33.2,
+        seatsMin: null,
+        seatsMax: null,
+      }),
+      pollRow({
+        pollId: POLL_DETAIL_ID,
+        partyId: 2,
+        partyName: "PSOE",
+        pct: 28.9,
+        seatsMin: null,
+        seatsMax: null,
+      }),
+    ]),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = (await response.json()) as PollDetailBody;
+  assert.equal(body.poll.pollId, POLL_DETAIL_ID);
+  assert.deepEqual(body.seatChart, {
+    totalSeats: 0,
+    majorityThreshold: null,
+    seatChartMode: "empty",
+    hasRanges: false,
+    seats: [],
+  });
+  assert.deepEqual(calls, [POLL_DETAIL_ID]);
+});
+
+// R30: the detail BFF reports 176 only for a complete Congress projection and
+// null for partial/inflated/non-congress polls (never 181/126/111/135).
+test("handleGetPollDetail computes 176 only for complete Congress projections", async () => {
+  const handleGetPollDetail = await loadPollDetailHandler();
+  const detailId = 7001;
+  const cases: Array<{
+    label: string;
+    electionType: string;
+    seatsMin: number;
+    seatsMax: number;
+    totalSeats: number;
+    expected: number | null;
+  }> = [
+    {
+      label: "congress completo 360 con rangos",
+      electionType: "congress",
+      seatsMin: 358,
+      seatsMax: 362,
+      totalSeats: 360,
+      expected: 176,
+    },
+    {
+      label: "congress exacto 350",
+      electionType: "congress",
+      seatsMin: 350,
+      seatsMax: 350,
+      totalSeats: 350,
+      expected: 176,
+    },
+    {
+      label: "congress inflado 364",
+      electionType: "congress",
+      seatsMin: 364,
+      seatsMax: 364,
+      totalSeats: 364,
+      expected: null,
+    },
+    {
+      label: "no congress 350",
+      electionType: "european",
+      seatsMin: 350,
+      seatsMax: 350,
+      totalSeats: 350,
+      expected: null,
+    },
+  ];
+
+  for (const testCase of cases) {
+    const calls: number[] = [];
+    const response = await handleGetPollDetail(
+      String(detailId),
+      pollDetailReader(calls, [
+        pollRow({
+          pollId: detailId,
+          electionType: testCase.electionType,
+          partyId: 1,
+          partyName: "Partido A",
+          pct: 40,
+          seatsMin: testCase.seatsMin,
+          seatsMax: testCase.seatsMax,
+        }),
+      ]),
+    );
+
+    assert.equal(response.status, 200, testCase.label);
+    assert.equal(response.headers.get("cache-control"), "no-store", testCase.label);
+    const body = (await response.json()) as PollDetailBody;
+    assert.equal(body.seatChart.totalSeats, testCase.totalSeats, testCase.label);
+    assert.equal(
+      body.seatChart.majorityThreshold,
+      testCase.expected,
+      testCase.label,
+    );
+    assert.deepEqual(calls, [detailId], testCase.label);
+  }
+});
+
+// R22: every invalid id is a 400 + no-store before any reader call.
+test("handleGetPollDetail answers 400 for invalid ids before reading", async () => {
+  const handleGetPollDetail = await loadPollDetailHandler();
+  const calls: number[] = [];
+  const reader = pollDetailReader(calls);
+
+  for (const rawId of [
+    null,
+    undefined,
+    "",
+    "0",
+    "01",
+    "-1",
+    "1.5",
+    "abc",
+    " 1",
+    String(Number.MAX_SAFE_INTEGER + 1),
+  ]) {
+    const response = await handleGetPollDetail(rawId, reader);
+    assert.equal(response.status, 400, `debe rechazar ${JSON.stringify(rawId)}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error: "invalid_poll_id" });
+  }
+  assert.deepEqual(calls, [], "no se consulta la base de datos");
+});
+
+// R23: a valid id without rows is a 404 + no-store.
+test("handleGetPollDetail answers 404 for a missing poll", async () => {
+  const handleGetPollDetail = await loadPollDetailHandler();
+  const calls: number[] = [];
+  const response = await handleGetPollDetail(
+    "999999999",
+    pollDetailReader(calls, []),
+  );
+
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { error: "poll_not_found" });
+  assert.deepEqual(calls, [999999999]);
+});
+
+// R24: an unexpected reader failure is a masked 500 with no credentials in the
+// payload or the logs, served with Cache-Control: no-store.
+test("handleGetPollDetail masks failures as 500 and logs without credentials", async () => {
+  const handleGetPollDetail = await loadPollDetailHandler();
+  const secret = "postgresql://votoscope_web:s3cret-pw@localhost:5434/votoscope";
+  const logged: string[] = [];
+
+  const response = await handleGetPollDetail(
+    String(POLL_DETAIL_ID),
+    {
+      getPollRowsById: async () => {
+        throw new Error(`connect failed for ${secret}`);
+      },
+    },
+    { error: (message: string) => logged.push(message) },
+  );
+
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const text = await response.text();
+  assert.deepEqual(JSON.parse(text), { error: "internal" });
+  assert.doesNotMatch(text, /postgresql|votoscope_web|s3cret|\bat\s+\S+:\d+:\d+/i);
+  assert.ok(logged.length > 0, "el fallo se registra en el logger");
+  assert.doesNotMatch(
+    logged.join("\n"),
+    /postgresql|votoscope_web|s3cret/i,
+    "el log no filtra credenciales",
+  );
 });

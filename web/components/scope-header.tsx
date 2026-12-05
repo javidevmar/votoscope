@@ -17,7 +17,7 @@ export type ScopeHeaderProps = {
   breadcrumbs?: readonly BreadcrumbItem[];
   title: string;
   subtitle: string;
-  badges: readonly ScopeHeaderBadge[];
+  badges?: readonly ScopeHeaderBadge[];
 };
 
 /**
@@ -84,17 +84,19 @@ export function ScopeHeader({
         {title}
       </h1>
       <p className="text-muted-foreground">{subtitle}</p>
-      <div className="flex flex-wrap gap-3">
-        {badges.map((badge) => (
-          <Badge
-            key={badge.label}
-            variant={badge.variant}
-            className="tabular-nums"
-          >
-            {badge.label}
-          </Badge>
-        ))}
-      </div>
+      {badges && badges.length > 0 ? (
+        <div className="flex flex-wrap gap-3">
+          {badges.map((badge) => (
+            <Badge
+              key={badge.label}
+              variant={badge.variant}
+              className="tabular-nums"
+            >
+              {badge.label}
+            </Badge>
+          ))}
+        </div>
+      ) : null}
     </header>
   );
 }

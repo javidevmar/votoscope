@@ -51,3 +51,71 @@ export function formatDate(value: Date | string): string {
 export function formatElectionType(electionType: string): string {
   return electionType === "congress" ? "Congreso" : electionType;
 }
+
+const shortDay = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  timeZone: "UTC",
+});
+const shortMonth = new Intl.DateTimeFormat("es-ES", {
+  month: "short",
+  timeZone: "UTC",
+});
+const shortDate = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function toUtcCalendarDate(value: Date | string): Date {
+  const date = toCalendarDate(value);
+  return new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+  );
+}
+
+function formatShortDate(value: Date | string): string {
+  return shortDate.format(toUtcCalendarDate(value));
+}
+
+/**
+ * Short es-ES field-work date range without timezone drift: same day or a
+ * single bound renders one date, same month collapses to "28–30 oct 2026",
+ * same year keeps the year once and different years keep both.
+ */
+export function formatDateRange(
+  start: Date | string | null,
+  end: Date | string | null,
+): string {
+  if (start === null && end === null) return "—";
+  if (start === null) return formatShortDate(end as Date | string);
+  if (end === null) return formatShortDate(start);
+
+  const startDate = toUtcCalendarDate(start);
+  const endDate = toUtcCalendarDate(end);
+  if (startDate.getTime() === endDate.getTime()) {
+    return formatShortDate(start);
+  }
+
+  const sameYear = startDate.getUTCFullYear() === endDate.getUTCFullYear();
+  if (!sameYear) {
+    return `${formatShortDate(start)} – ${formatShortDate(end)}`;
+  }
+  if (startDate.getUTCMonth() !== endDate.getUTCMonth()) {
+    return `${shortDay.format(startDate)} ${shortMonth.format(startDate)} – ${formatShortDate(end)}`;
+  }
+  return `${shortDay.format(startDate)}–${formatShortDate(end)}`;
+}
+
+/** Seat projection: nulls fall back to the em dash, equal bounds collapse. */
+export function formatSeatsRange(
+  seatsMin: number | null,
+  seatsMax: number | null,
+): string {
+  if (seatsMin === null && seatsMax === null) return "—";
+  if (seatsMin === null) return formatInteger(seatsMax as number);
+  if (seatsMax === null || seatsMin === seatsMax) {
+    return formatInteger(seatsMin);
+  }
+  return `${formatInteger(seatsMin)}–${formatInteger(seatsMax)}`;
+}

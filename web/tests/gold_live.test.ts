@@ -427,3 +427,334 @@ test("live: community and province turnout are finite and coherent", async (t) =
     "una elección inexistente no tiene turnout de provincia",
   );
 });
+
+// R4, R5, R11, R13: the live poll services page, filter and list the available
+// options over gold.poll_flat; skips without a database or with an empty view.
+test("live: poll services paginate, filter and list the available options", async (t) => {
+  if (!process.env.DATABASE_URL) {
+    t.skip("DATABASE_URL no está definida");
+    return;
+  }
+
+  const gold = await import("../app/api/_lib/gold.ts");
+  const { groupPollFlatRows } = await import("../lib/polls.ts");
+  for (const name of [
+    "getPollsCount",
+    "getPollsPageIds",
+    "getPollRowsByIds",
+    "getPollPollsters",
+    "getPollParties",
+    "getPollRevisions",
+  ]) {
+    assert.equal(
+      typeof (gold as Record<string, unknown>)[name],
+      "function",
+      `falta ${name}`,
+    );
+  }
+
+  let total: number;
+  try {
+    total = await gold.getPollsCount({ pollster: null, party: null });
+  } catch (error) {
+    skipIfUnavailable(t, error);
+    return;
+  }
+  if (total === 0) {
+    t.skip("gold.poll_flat está vacía");
+    return;
+  }
+  assert.ok(
+    Number.isSafeInteger(total) && total > 0,
+    "el total de sondeos es un entero positivo",
+  );
+
+  const pageSize = 5;
+  let firstIds: number[];
+  let firstRows: Awaited<ReturnType<typeof gold.getPollRowsByIds>>;
+  try {
+    firstIds = await gold.getPollsPageIds({
+      pollster: null,
+      party: null,
+      page: 1,
+      pageSize,
+    });
+    firstRows = await gold.getPollRowsByIds(firstIds);
+  } catch (error) {
+    skipIfUnavailable(t, error);
+    return;
+  }
+
+  assert.ok(firstIds.length > 0, "la primera página tiene sondeos");
+  assert.ok(
+    firstIds.length <= pageSize,
+    "la página respeta el pageSize solicitado",
+  );
+  assert.equal(
+    new Set(firstIds).size,
+    firstIds.length,
+    "los poll_id de la página no se repiten",
+  );
+  for (const pollId of firstIds) {
+    assert.ok(
+      Number.isSafeInteger(pollId) && pollId > 0,
+      `poll_id positivo y seguro: ${pollId}`,
+    );
+  }
+  assert.ok(firstRows.length >= firstIds.length, "hay al menos una fila por sondeo");
+
+  for (const row of firstRows) {
+    assert.ok(firstIds.includes(row.pollId), "las filas son de los ids pedidos");
+    assert.equal(typeof row.pollsterName, "string");
+    assert.equal(typeof row.source, "string");
+    assert.equal(typeof row.partyName, "string");
+    assert.ok(
+      typeof row.fieldworkStart === "object" || typeof row.fieldworkStart === "string",
+      "fieldworkStart llega como fecha o ISO",
+    );
+    assert.ok(
+      Number.isSafeInteger(row.revisionId) && row.revisionId > 0,
+      "revisionId positivo y seguro",
+    );
+    assert.ok(
+      row.pct === null || Number.isFinite(row.pct),
+      "pct numérico o nulo",
+    );
+    assert.ok(
+      row.turnout === null || Number.isFinite(row.turnout),
+      "turnout numérico o nulo",
+    );
+  }
+
+  const polls = groupPollFlatRows(firstRows);
+  assert.deepEqual(
+    polls.map((poll) => poll.pollId),
+    firstIds,
+    "los sondeos llegan por fecha de trabajo de campo descendente",
+  );
+  for (let index = 1; index < polls.length; index += 1) {
+    const previous = polls[index - 1];
+    const current = polls[index];
+    if (previous.pollDate === current.pollDate) {
+      assert.ok(
+        previous.pollId > current.pollId,
+        "empate de fecha resuelto por poll_id DESC",
+      );
+    } else if (previous.pollDate === null) {
+      assert.fail("los sondeos sin fecha deben ir al final");
+    } else if (current.pollDate !== null) {
+      assert.ok(
+        previous.pollDate > current.pollDate,
+        "fechas ISO en orden descendente",
+      );
+    }
+  }
+  for (const poll of polls) {
+    assert.ok(poll.results.length > 0, "cada sondeo conserva sus partidos");
+    assert.ok(
+      poll.pollDate === null || /^\d{4}-\d{2}-\d{2}$/.test(poll.pollDate),
+      "pollDate es ISO o nulo",
+    );
+  }
+
+  if (total > pageSize) {
+    const secondIds = await gold.getPollsPageIds({
+      pollster: null,
+      party: null,
+      page: 2,
+      pageSize,
+    });
+    assert.ok(secondIds.length > 0, "la segunda página tiene sondeos");
+    assert.equal(
+      secondIds.some((pollId) => firstIds.includes(pollId)),
+      false,
+      "las páginas no repiten sondeos",
+    );
+  }
+
+  const pollsterSlug = firstRows[0].pollsterSlug;
+  const filteredTotal = await gold.getPollsCount({
+    pollster: pollsterSlug,
+    party: null,
+  });
+  assert.ok(
+    filteredTotal > 0 && filteredTotal <= total,
+    "el filtro por encuestadora devuelve un subconjunto no vacío",
+  );
+  const filteredIds = await gold.getPollsPageIds({
+    pollster: pollsterSlug,
+    party: null,
+    page: 1,
+    pageSize: 3,
+  });
+  assert.ok(filteredIds.length > 0, "la encuestadora filtrada tiene sondeos");
+  assert.ok(filteredIds.length <= 3, "el filtro conserva el pageSize");
+  const filteredRows = await gold.getPollRowsByIds(filteredIds);
+  assert.ok(
+    filteredRows.length > 0 &&
+      filteredRows.every((row) => row.pollsterSlug === pollsterSlug),
+    "todas las filas son de la encuestadora filtrada",
+  );
+
+  const partySlug = firstRows[0].partySlug;
+  const partyTotal = await gold.getPollsCount({
+    pollster: null,
+    party: partySlug,
+  });
+  assert.ok(partyTotal > 0, "el filtro por partido tiene sondeos");
+  const partyIds = await gold.getPollsPageIds({
+    pollster: null,
+    party: partySlug,
+    page: 1,
+    pageSize: 3,
+  });
+  assert.ok(partyIds.length > 0, "el partido filtrado tiene sondeos");
+  const partyRows = await gold.getPollRowsByIds(partyIds);
+  const partiesByPoll = new Map<number, Set<string>>();
+  for (const row of partyRows) {
+    const slugs = partiesByPoll.get(row.pollId) ?? new Set<string>();
+    slugs.add(row.partySlug);
+    partiesByPoll.set(row.pollId, slugs);
+  }
+  for (const pollId of partyIds) {
+    assert.ok(
+      partiesByPoll.get(pollId)?.has(partySlug),
+      `el sondeo ${pollId} está filtrado por contener ${partySlug}`,
+    );
+  }
+
+  const pollsters = await gold.getPollPollsters();
+  assert.ok(pollsters.length > 0, "hay encuestadoras disponibles");
+  assert.ok(
+    pollsters.every(
+      (option) =>
+        typeof option.pollsterSlug === "string" &&
+        typeof option.pollsterName === "string",
+    ),
+    "las encuestadoras tienen slug y nombre",
+  );
+  assert.ok(
+    pollsters.some((option) => option.pollsterSlug === pollsterSlug),
+    "la encuestadora filtrada aparece en las opciones",
+  );
+
+  const parties = await gold.getPollParties();
+  assert.ok(parties.length > 0, "hay partidos disponibles");
+  assert.ok(
+    parties.every(
+      (option) =>
+        typeof option.partySlug === "string" &&
+        typeof option.partyName === "string" &&
+        (option.partyColor === null || typeof option.partyColor === "string"),
+    ),
+    "los partidos tienen slug, nombre y color opcional",
+  );
+  assert.ok(
+    parties.some((option) => option.partySlug === partySlug),
+    "el partido filtrado aparece en las opciones",
+  );
+
+  const revisions = await gold.getPollRevisions();
+  assert.ok(revisions.length > 0, "hay revisiones de Wikipedia");
+  for (let index = 0; index < revisions.length; index += 1) {
+    const revision = revisions[index];
+    assert.ok(
+      Number.isSafeInteger(revision) && revision > 0,
+      "revisionId positivo y seguro",
+    );
+    if (index > 0) {
+      assert.ok(
+        revisions[index - 1] > revision,
+        "las revisiones llegan deduplicadas y descendentes",
+      );
+    }
+  }
+  for (const row of firstRows) {
+    assert.ok(
+      revisions.includes(row.revisionId),
+      "cada revisión de las filas está en el listado",
+    );
+  }
+});
+
+// R9, R17: the live detail service resolves one existing poll and returns [] for
+// a valid missing id; skips without a database or with an empty view.
+test("live: getPollRowsById resolves one poll and returns [] for a missing id", async (t) => {
+  if (!process.env.DATABASE_URL) {
+    t.skip("DATABASE_URL no está definida");
+    return;
+  }
+
+  const gold = await import("../app/api/_lib/gold.ts");
+  const services = gold as unknown as {
+    getPollsPageIds?: (query: {
+      pollster: string | null;
+      party: string | null;
+      page: number;
+      pageSize: number;
+    }) => Promise<number[]>;
+    getPollRowsById?: (pollId: number) => Promise<
+      Awaited<ReturnType<typeof gold.getPollRowsByIds>>
+    >;
+  };
+  const getPollRowsById = services.getPollRowsById;
+  assert.equal(typeof getPollRowsById, "function", "falta getPollRowsById");
+  const getPollsPageIds = services.getPollsPageIds;
+  assert.equal(typeof getPollsPageIds, "function", "falta getPollsPageIds");
+
+  let ids: number[];
+  try {
+    ids = await getPollsPageIds!({
+      pollster: null,
+      party: null,
+      page: 1,
+      pageSize: 1,
+    });
+  } catch (error) {
+    skipIfUnavailable(t, error);
+    return;
+  }
+  if (ids.length === 0) {
+    t.skip("gold.poll_flat está vacía");
+    return;
+  }
+
+  const pollId = ids[0];
+  let rows: Awaited<ReturnType<typeof gold.getPollRowsByIds>>;
+  try {
+    rows = await getPollRowsById!(pollId);
+  } catch (error) {
+    skipIfUnavailable(t, error);
+    return;
+  }
+  assert.ok(rows.length > 0, "el sondeo existente devuelve sus filas");
+  assert.ok(
+    rows.every((row) => row.pollId === pollId),
+    "todas las filas son del sondeo pedido",
+  );
+  for (const row of rows) {
+    assert.equal(typeof row.partyName, "string", "partyName tipado");
+    assert.ok(
+      Number.isSafeInteger(row.revisionId) && row.revisionId > 0,
+      "revisionId positivo y seguro",
+    );
+    assert.ok(row.pct === null || Number.isFinite(row.pct), "pct numérico o nulo");
+    assert.ok(
+      row.seatsMin === null || Number.isFinite(row.seatsMin),
+      "seatsMin numérico o nulo",
+    );
+    assert.ok(
+      row.seatsMax === null || Number.isFinite(row.seatsMax),
+      "seatsMax numérico o nulo",
+    );
+  }
+
+  let missing: Awaited<ReturnType<typeof gold.getPollRowsByIds>>;
+  try {
+    missing = await getPollRowsById!(999_999_999);
+  } catch (error) {
+    skipIfUnavailable(t, error);
+    return;
+  }
+  assert.deepEqual(missing, [], "un sondeo inexistente devuelve []");
+});

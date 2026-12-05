@@ -208,6 +208,56 @@ test("computeMajorityGuide marks the boundary after the majority seat", async ()
   }
 });
 
+// R30: an explicit majority threshold positions the guide between that seat and
+// the next one (176 for 340/360-seat Congress projections); null/non-integer/
+// out-of-range values hide the guide.
+test("computeMajorityGuide accepts an explicit majority threshold", async () => {
+  const hemicycle = await import("../lib/hemicycle.ts");
+  const computeMajorityGuide = hemicycle.computeMajorityGuide as unknown as (
+    totalSeats: number,
+    majorityThreshold?: number | null,
+  ) => number | null;
+  const angleOf = (dot: Dot) =>
+    Math.atan2(
+      hemicycle.HEMICYCLE_VIEWBOX.cy - dot.cy,
+      dot.cx - hemicycle.HEMICYCLE_VIEWBOX.cx,
+    );
+
+  for (const total of [340, 360]) {
+    const layout = hemicycle.buildHemicycleDots([
+      standing({
+        partyId: 1,
+        partyName: "Partido A",
+        votes: 1_000_000,
+        seats: total,
+      }),
+    ]);
+    assert.equal(layout.totalSeats, total);
+    const expected =
+      (angleOf(layout.dots[175]) + angleOf(layout.dots[176])) / 2;
+    const guide = computeMajorityGuide(total, 176);
+    assert.equal(typeof guide, "number", `${total}: guía con umbral 176`);
+    assert.ok(
+      Math.abs((guide as number) - expected) < 1e-9,
+      `${total}: la guía cae entre el escaño 176 y el 177`,
+    );
+  }
+
+  for (const threshold of [null, 0, -1, 220, 176.5]) {
+    assert.equal(
+      computeMajorityGuide(220, threshold),
+      null,
+      `umbral no válido: ${threshold}`,
+    );
+  }
+
+  assert.equal(
+    typeof computeMajorityGuide(350),
+    "number",
+    "sin segundo argumento conserva el comportamiento de elecciones",
+  );
+});
+
 // R11, R24: the 350-seat hemicycle has one dot per seat, inside the viewBox.
 test("buildHemicycleDots places exactly the 350 Stitch seats", async () => {
   const hemicycle = await import("../lib/hemicycle.ts");

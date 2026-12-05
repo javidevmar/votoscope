@@ -54,3 +54,83 @@ test("formatElectionType maps congress and keeps unknown types verbatim", () => 
   assert.equal(formatElectionType("european"), "european");
   assert.equal(formatElectionType(""), "");
 });
+
+/**
+ * Reads a new `lib/format.ts` export only when it exists, so the RED phase
+ * fails with the missing function contract instead of a link-time error.
+ */
+async function requiredFormatFunction<T>(name: string): Promise<T> {
+  const format = (await import("../lib/format.ts")) as Record<string, unknown>;
+  const value = format[name];
+  assert.equal(typeof value, "function", `format.ts debe exportar ${name}`);
+  return value as T;
+}
+
+// R4, R16: field-work dates render as a short es-ES range without timezone
+// drift, collapsing same-day and missing bounds to a single day.
+test("formatDateRange joins field-work dates in short es-ES", async () => {
+  const formatDateRange = await requiredFormatFunction<
+    (start: Date | string | null, end: Date | string | null) => string
+  >("formatDateRange");
+
+  assert.equal(
+    formatDateRange(new Date(2026, 9, 27), new Date(2026, 9, 27)),
+    "27 oct 2026",
+    "mismo día",
+  );
+  assert.equal(
+    formatDateRange(new Date(2026, 9, 28), new Date(2026, 9, 30)),
+    "28–30 oct 2026",
+    "mismo mes y año",
+  );
+  assert.equal(
+    formatDateRange(new Date(2026, 9, 27), null),
+    "27 oct 2026",
+    "solo inicio",
+  );
+  assert.equal(
+    formatDateRange(null, new Date(2026, 9, 27)),
+    "27 oct 2026",
+    "solo fin",
+  );
+  assert.equal(
+    formatDateRange("2026-10-27", "2026-10-27"),
+    "27 oct 2026",
+    "acepta ISO sin deriva horaria",
+  );
+  assert.equal(formatDateRange(null, null), "—", "sin fechas");
+});
+
+// R4, R16: ranges across months and years keep both years and use the
+// Node ≥ 24 es-ES abbreviations ("sept").
+test("formatDateRange spans months and years", async () => {
+  const formatDateRange = await requiredFormatFunction<
+    (start: Date | string | null, end: Date | string | null) => string
+  >("formatDateRange");
+
+  assert.equal(
+    formatDateRange(new Date(2026, 8, 1), new Date(2026, 9, 25)),
+    "1 sept – 25 oct 2026",
+    "distinto mes, mismo año",
+  );
+  assert.equal(
+    formatDateRange(new Date(2025, 11, 29), new Date(2026, 0, 5)),
+    "29 dic 2025 – 5 ene 2026",
+    "cruce de año",
+  );
+});
+
+// R4, R16: a seat projection collapses equal or missing bounds and keeps the
+// en-dash range when the projection is a band.
+test("formatSeatsRange collapses equal bounds and renders the em dash", async () => {
+  const formatSeatsRange = await requiredFormatFunction<
+    (seatsMin: number | null, seatsMax: number | null) => string
+  >("formatSeatsRange");
+
+  assert.equal(formatSeatsRange(null, null), "—", "sin escaños");
+  assert.equal(formatSeatsRange(133, 133), "133", "proyección exacta");
+  assert.equal(formatSeatsRange(133, null), "133", "solo mínimo");
+  assert.equal(formatSeatsRange(null, 133), "133", "solo máximo");
+  assert.equal(formatSeatsRange(114, 118), "114–118", "rango");
+  assert.equal(formatSeatsRange(0, 0), "0", "cero es un valor real");
+});

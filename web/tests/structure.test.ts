@@ -97,6 +97,10 @@ test("App Router: layout, pages and the BFF routes exist", () => {
     "falta app/elecciones/page.tsx",
   );
   assert.ok(
+    existsSync(join(root, "app/sondeos/[id]/page.tsx")),
+    "falta app/sondeos/[id]/page.tsx",
+  );
+  assert.ok(
     existsSync(join(root, "app/api/gold/latest-election/route.ts")),
     "falta el Route Handler latest-election",
   );
@@ -112,8 +116,8 @@ test("App Router: layout, pages and the BFF routes exist", () => {
   const routes = filesUnder("app")
     .filter((file) => file.endsWith("/route.ts"))
     .sort();
-  // T1: the approved design fixes exactly these six BFF handlers; any extra
-  // or missing route fails the inventory.
+  // The approved design fixes exactly these eight BFF handlers (the eighth,
+  // polls/[id], belongs to feature 25 T6); any extra or missing route fails it.
   const approvedRoutes = [
     "app/api/gold/elections/[id]/route.ts",
     "app/api/gold/elections/[id]/series/route.ts",
@@ -121,16 +125,19 @@ test("App Router: layout, pages and the BFF routes exist", () => {
     "app/api/gold/elections/route.ts",
     "app/api/gold/latest-election/route.ts",
     "app/api/gold/national-results/route.ts",
+    "app/api/gold/polls/[id]/route.ts",
+    "app/api/gold/polls/route.ts",
   ];
   assert.deepEqual(
     routes,
     approvedRoutes,
-    "inventario exacto de los seis Route Handlers de app/api/gold",
+    "inventario exacto de los ocho Route Handlers de app/api/gold",
   );
   for (const expected of [
     "app/api/gold/elections/route.ts",
     "app/api/gold/latest-election/route.ts",
     "app/api/gold/national-results/route.ts",
+    "app/api/gold/polls/route.ts",
   ]) {
     assert.ok(routes.includes(expected), `falta ${expected}`);
   }
@@ -174,8 +181,8 @@ test("page: Server Component using the BFF service and a shadcn component", () =
   }
 });
 
-// R6, R7, R8, R18: /elecciones is a dynamic Server Component that reads the
-// gold elections service, formats type/date/name/turnout and links to each id.
+// R2, R6, R7, R8, R18: /elecciones is a dynamic Server Component that reads the
+// gold elections service and reuses the shared ScopeHeader + IndexTable listing.
 test("elecciones page: force-dynamic Server Component over getElections", () => {
   const page = read("app/elecciones/page.tsx");
   assert.match(page, /@\/app\/api\/_lib\/gold\.ts/, "usa el servicio del BFF");
@@ -185,12 +192,23 @@ test("elecciones page: force-dynamic Server Component over getElections", () => 
   assert.match(page, /\bformatDate\b/, "formatea la fecha en es-ES");
   assert.match(page, /\bformatPercent\b/, "formatea la participación en es-ES");
   assert.match(page, /\belectionName\s*\?\?/, "fallback de nombre nulo");
-  assert.match(page, /tabular-nums/, "cifras con tabular-nums");
   assert.match(page, /\/elecciones\/\$\{/, "enlaza a /elecciones/[id]");
+
+  assert.match(page, /@\/components\/scope-header/, "importa ScopeHeader");
+  assert.match(page, /<ScopeHeader\b/, "monta la cabecera compartida");
+  assert.match(page, /@\/components\/index-table/, "importa IndexTable");
+  assert.match(page, /<IndexTable\b/, "monta la tabla compartida");
   assert.match(
     page,
-    /(?:elections|rows)\.length\s*===?\s*0|!\s*(?:elections|rows)\.length/,
-    "renderiza un estado vacío sin filas",
+    /primaryColumnLabel=["']Elección["']/,
+    "etiqueta la columna principal",
+  );
+  assert.match(page, /hideBelow\s*:\s*["']sm["']/, "la fecha se colapsa en móvil");
+  assert.match(page, /\bmobileMeta\b/, "mueve la fecha bajo el título en móvil");
+  assert.match(
+    page,
+    /\bemptyDescription\b/,
+    "delega el estado vacío en IndexTable",
   );
 
   assert.match(
@@ -371,8 +389,9 @@ test("app-shell: desktop sidebar, mobile header, single main and attribution foo
   }
 });
 
-// R2: client navigation with only the existing routes and the mobile drawer.
-test("site-nav: active links to / and /elecciones with a Sheet drawer", () => {
+// R1: client navigation with only the existing routes and the mobile drawer;
+// feature 25 adds the Sondeos link to the same desktop sidebar and Sheet.
+test("site-nav: active links to /, /elecciones and /sondeos with a Sheet drawer", () => {
   const nav = read("components/site-nav.tsx");
   assert.match(nav, /["']use client["']/, "SiteNav es Client Component");
   assert.match(nav, /@\/components\/ui\/sheet/, "usa el Sheet de shadcn/ui");
@@ -384,8 +403,11 @@ test("site-nav: active links to / and /elecciones with a Sheet drawer", () => {
   assert.match(nav, /Inicio/, "incluye el enlace Inicio");
   assert.match(nav, /Elecciones/, "incluye el enlace Elecciones");
   assert.match(nav, /["']\/elecciones["']/, "enlaza a /elecciones");
+  assert.match(nav, /Sondeos/, "incluye el enlace Sondeos");
+  assert.match(nav, /["']\/sondeos["']/, "enlaza a /sondeos");
   assert.match(nav, /href:\s*["']\/["']|["']\/["']/, "enlaza a /");
   assert.match(nav, /pathname/, "usa pathname para el estado activo");
+  assert.match(nav, /aria-current/, "marca el enlace activo con aria-current");
   assert.doesNotMatch(nav, /Junta Electoral Central/);
   assert.doesNotMatch(nav, SQL_PATTERN, "SiteNav no contiene SQL");
   assert.doesNotMatch(nav, PG_IMPORT, "SiteNav no importa pg");
@@ -684,13 +706,15 @@ test("not-found page: Stitch 404 with links to / and /elecciones", () => {
   assert.doesNotMatch(notFound, /["']use server["']/, "no define Server Actions");
 });
 
-// R12, R18: every file added by the detail/territory slices lives outside
+// R12, R18: every file added by the detail/territory/polls slices lives outside
 // app/api/ and keeps the BFF boundary clean.
-test("BFF boundary: detail page, shared components and 404 stay outside the data layer", () => {
+test("BFF boundary: pages, shared components and 404 stay outside the data layer", () => {
   for (const file of [
     "app/elecciones/[id]/page.tsx",
     "app/elecciones/[id]/ccaa/[code]/page.tsx",
     "app/elecciones/[id]/provincia/[code]/page.tsx",
+    "app/sondeos/page.tsx",
+    "app/sondeos/[id]/page.tsx",
     "app/not-found.tsx",
     "components/scope-header.tsx",
     "components/scope-summary-card.tsx",
@@ -698,6 +722,10 @@ test("BFF boundary: detail page, shared components and 404 stay outside the data
     "components/results-table.tsx",
     "components/election-scope-view.tsx",
     "components/territory-list.tsx",
+    "components/index-table.tsx",
+    "components/polls-attribution.tsx",
+    "components/polls-filters.tsx",
+    "components/polls-pagination.tsx",
   ]) {
     assert.ok(existsSync(join(root, file)), `falta ${file}`);
     const source = read(file);
@@ -723,17 +751,34 @@ test("BFF boundary: detail page, shared components and 404 stay outside the data
 // under the election name; the detail table hides the votes column and the
 // proportional % bar, keeping the percentage text.
 test("mobile tables: secondary columns collapse and the index date moves under the name", () => {
-  const index = read("app/elecciones/page.tsx");
-  const fechaHead =
-    /<TableHead\b[^>]*>\s*Fecha\s*<\/TableHead>/.exec(index)?.[0] ?? "";
-  assert.match(fechaHead, /\bhidden\b/, "la columna Fecha se oculta en móvil");
-  assert.match(fechaHead, /\bsm:table-cell\b/, "la columna Fecha reaparece desde sm");
+  const indexPath = "components/index-table.tsx";
+  assert.ok(existsSync(join(root, indexPath)), `falta ${indexPath}`);
+  const indexTable = read(indexPath);
+  for (const collapseClass of [
+    "hidden sm:table-cell",
+    "hidden md:table-cell",
+    "hidden lg:table-cell",
+    "hidden xl:table-cell",
+  ]) {
+    assert.match(
+      indexTable,
+      new RegExp(collapseClass.replace(" ", "\\s+")),
+      `colapso móvil ${collapseClass}`,
+    );
+  }
+  assert.match(indexTable, /\bhideBelow\b/, "las columnas declaran hideBelow");
+  assert.match(indexTable, /\bmobileMeta\b/, "renderiza mobileMeta bajo el título");
+  assert.match(indexTable, /\bsm:hidden\b/, "mobileMeta solo se ve en móvil");
 
-  const firstCell =
-    /<TableCell\b[^>]*>([\s\S]*?)<\/TableCell>/.exec(index)?.[1] ?? "";
+  const index = read("app/elecciones/page.tsx");
   assert.match(
-    firstCell,
-    /\bformatDate\s*\(/,
+    index,
+    /hideBelow\s*:\s*["']sm["']/,
+    "la columna Fecha se colapsa en móvil",
+  );
+  assert.match(
+    index,
+    /\bmobileMeta\b/,
     "la fecha se muestra bajo el nombre en móvil",
   );
 
@@ -769,6 +814,33 @@ test("scope-summary-card: single card with the compact 2-column dl", () => {
     dlTag,
     /(?:^|["'\s])grid-cols-2(?:["'\s])/,
     "el <dl> de métricas es 2 columnas",
+  );
+  assert.match(
+    dlTag,
+    /(?:^|["'\s])content-start(?:["'\s])/,
+    "las métricas se alinean arriba (content-start)",
+  );
+  assert.match(
+    dlTag,
+    /(?:^|["'\s])gap-y-5(?:["'\s])/,
+    "las filas respiran con gap-y-5",
+  );
+  assert.doesNotMatch(
+    dlTag,
+    /(?:^|["'\s])content-between(?:["'\s])/,
+    "sin content-between (huecos desproporcionados)",
+  );
+  assert.match(
+    dlBlock,
+    /<div\b[^>]*\bmin-w-0\b/,
+    "cada celda de métrica es min-w-0",
+  );
+  const ddTag = /<dd\b[^>]*>/.exec(dlBlock)?.[0] ?? "";
+  assert.match(ddTag, /\bbreak-words\b/, "el <dd> rompe palabras largas");
+  assert.match(
+    ddTag,
+    /\[overflow-wrap:anywhere\]/,
+    "el <dd> permite cortar literales sin espacios",
   );
   assert.match(dlBlock, /<dt\b/, "cada métrica tiene su <dt>");
   assert.match(dlBlock, /<dd\b/, "cada métrica tiene su valor en <dd>");
@@ -820,7 +892,12 @@ test("election-scope-view: 12-column row with the seat chart and summary card", 
   assert.match(view, /<SeatChart\b/, "monta el gráfico de escaños");
   assert.match(view, /<ScopeSummaryCard\b/, "monta la tarjeta resumen");
   assert.match(view, /<ResultsTable\b/, "monta la tabla de resultados");
-  assert.match(view, /\blg:grid-cols-12\b/, "rejilla de 12 columnas en escritorio");
+  assert.match(view, /\bxl:grid-cols-12\b/, "rejilla de 12 columnas en xl");
+  assert.doesNotMatch(
+    view,
+    /\blg:grid-cols-12\b/,
+    "la rejilla de 12 columnas no se activa en lg (1024 px)",
+  );
   assert.doesNotMatch(
     view,
     /(?:^|["'\s])grid-cols-12(?:["'\s])/,
@@ -828,12 +905,12 @@ test("election-scope-view: 12-column row with the seat chart and summary card", 
   );
   assert.match(
     view,
-    /<div\b[^>]*\blg:col-span-8\b[^>]*>[\s\S]{0,240}<SeatChart\b/,
+    /<div\b[^>]*\bxl:col-span-8\b[^>]*>[\s\S]{0,240}<SeatChart\b/,
     "el gráfico ocupa 8 columnas",
   );
   assert.match(
     view,
-    /<div\b[^>]*\blg:col-span-4\b[^>]*>[\s\S]{0,240}<ScopeSummaryCard\b/,
+    /<div\b[^>]*\bxl:col-span-4\b[^>]*>[\s\S]{0,240}<ScopeSummaryCard\b/,
     "la tarjeta resumen ocupa 4 columnas",
   );
   assert.match(view, /\{children\}/, "reserva el slot para el listado territorial");
@@ -867,6 +944,50 @@ test("election-scope-view: results table spans the full width below the grid", (
   );
 });
 
+// R11: ElectionScopeView forwards the poll-specific props to SeatChart and
+// ResultsTable, so /sondeos/[id] reuses the same fiche as the election scopes.
+test("election-scope-view: forwards seatChartDescription, showVotes and seatsColumnLabel", () => {
+  const path = "components/election-scope-view.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const view = read(path);
+
+  assert.match(view, /ScopePartyStandingDto/, "usa el standing compartido");
+  for (const prop of [
+    "seatChartDescription",
+    "seatChartMajorityThreshold",
+    "resultsShowVotes",
+    "resultsSeatsColumnLabel",
+    "resultsCollapseSeatless",
+  ]) {
+    assert.match(view, new RegExp(`${prop}\\?\\s*:`), `acepta ${prop}`);
+  }
+  assert.match(
+    view,
+    /description=\{seatChartDescription\}/,
+    "reenvía la descripción al gráfico",
+  );
+  assert.match(
+    view,
+    /majorityThreshold=\{seatChartMajorityThreshold\}/,
+    "reenvía el umbral de mayoría al gráfico",
+  );
+  assert.match(
+    view,
+    /showVotes=\{resultsShowVotes\}/,
+    "reenvía showVotes a la tabla",
+  );
+  assert.match(
+    view,
+    /seatsColumnLabel=\{resultsSeatsColumnLabel\}/,
+    "reenvía la etiqueta de escaños",
+  );
+  assert.match(
+    view,
+    /collapseSeatless=\{resultsCollapseSeatless\}/,
+    "reenvía collapseSeatless a la tabla",
+  );
+});
+
 // Audit 3: only the table keeps the "Resultados nacionales" title; the removed
 // bar chart no longer adds a second chart heading.
 test("election detail: unique 'Resultados nacionales' without the bar chart", () => {
@@ -885,21 +1006,26 @@ test("election detail: unique 'Resultados nacionales' without the bar chart", ()
 });
 
 // Audit 4: when the election name is null the index already falls back to the
-// type, so the type badge must be conditional (or removed) to avoid repeating it.
+// type, so the per-row type badge must be conditional (or removed) to avoid
+// repeating it.
 test("elecciones page: no duplicated type badge when electionName is null", () => {
   const page = read("app/elecciones/page.tsx");
-  const badgeIndex = page.search(/<Badge\b/);
-  if (badgeIndex !== -1) {
-    const before = page.slice(Math.max(0, badgeIndex - 300), badgeIndex);
-    const guarded =
-      /\belectionName\b[\s\S]{0,160}(?:&&|(?<!\?)\?(?!\?)|!==?\s*(?:null|undefined))/.test(
-        before,
-      ) || /Boolean\s*\(\s*[\w.]*electionName\s*\)/.test(before);
-    assert.ok(
-      guarded,
-      "el badge de tipo solo se pinta cuando hay un nombre propio",
-    );
-  }
+  const badgeIndex = page.indexOf("badge:");
+  assert.ok(badgeIndex !== -1, "la fila de IndexTable declara el badge de tipo");
+  const badgeBlock = page.slice(badgeIndex, badgeIndex + 220);
+  const guarded =
+    /\belectionName\b[\s\S]{0,160}(?:&&|(?<!\?)\?(?!\?)|!==?\s*(?:null|undefined))/.test(
+      badgeBlock,
+    ) || /Boolean\s*\(\s*[\w.]*electionName\s*\)/.test(badgeBlock);
+  assert.ok(
+    guarded,
+    "el badge de tipo solo se pinta cuando hay un nombre propio",
+  );
+  assert.match(
+    badgeBlock,
+    /\bformatElectionType\b/,
+    "el badge usa el tipo formateado",
+  );
 });
 
 // Audit 5 + 9: the home table keeps only seat-holding candidatures through
@@ -982,10 +1108,11 @@ test("app-shell and button: svh viewport and named transitions", () => {
 // removed or scoped too; the count must match the rendered TableHead usages).
 test("tables: every table header declares scope='col'", () => {
   for (const file of [
-    "app/elecciones/page.tsx",
+    "components/index-table.tsx",
     "components/results-table.tsx",
     "components/territory-list.tsx",
   ]) {
+    assert.ok(existsSync(join(root, file)), `falta ${file}`);
     const source = read(file);
     const heads = (source.match(/<TableHead\b/g) ?? []).length;
     const scopes = (source.match(/scope=["']col["']/g) ?? []).length;
@@ -1053,7 +1180,14 @@ test("scope-header: h1 from title, breadcrumb nav and no badge above the h1", ()
   assert.match(header, /backHref\??\s*:/, "acepta el botón de vuelta opcional");
   assert.match(header, /backLabel\??\s*:/, "etiqueta del botón de vuelta");
   assert.match(header, /\{subtitle\}/, "renderiza el subtítulo");
-  assert.match(header, /\bbadges\b/, "renderiza la fila de badges");
+  assert.match(header, /badges\?\s*:/, "los badges son opcionales");
+  assert.match(header, /\bbadges\b/, "acepta la fila de badges");
+  assert.match(
+    header,
+    /badges\s*&&\s*badges\.length\s*>\s*0|badges\?\.length\s*>\s*0|badges\.length\s*>\s*0\s*&&\s*badges/,
+    "omite el contenedor de badges si está vacío",
+  );
+  assert.match(header, /\bbadges\??\.map\b/, "renderiza cada badge");
   assert.match(header, /tabular-nums/, "cifras con tabular-nums");
   assert.doesNotMatch(header, /["']use client["']/, "es un Server Component");
   assert.doesNotMatch(header, /["']use server["']/, "no define Server Actions");
@@ -1155,33 +1289,38 @@ test("results tables keep every candidature and the detail page has no bar chart
   );
 });
 
-// R7: every index row is clickable across its whole surface. Exactly one
-// `/elecciones/${…}` link lives in the `elections.map`; its `<Link>` stretches
-// over the `relative` `<TableRow>` with `after:absolute after:inset-0` (or
-// explicit `absolute inset-0`). The trailing arrow is no longer a second link:
-// it is a decorative `aria-hidden` icon. The row offers hover and focus
-// feedback so the stretched target is discoverable.
-test("elecciones page: each row is one stretched link with hover and focus feedback", () => {
-  const page = read("app/elecciones/page.tsx");
-  const mapStart = page.indexOf("elections.map(");
-  assert.ok(mapStart !== -1, "renderiza las filas con elections.map");
+// R2, R7: every IndexTable row is clickable across its whole surface. Exactly
+// one `<Link>` per row stretches over the `relative` `<TableRow>` with
+// `after:absolute after:inset-0`; the trailing arrow is a decorative
+// `aria-hidden` icon and the row offers hover and focus feedback.
+test("index-table: each row is one stretched link with hover and focus feedback", () => {
+  const path = "components/index-table.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const page = read(path);
+  const mapStart = page.indexOf("rows.map(");
+  assert.ok(mapStart !== -1, "renderiza las filas con rows.map");
   const mapEnd = page.indexOf("</TableBody>", mapStart);
   assert.ok(mapEnd !== -1, "el mapa de filas vive dentro del TableBody");
   const rows = page.slice(mapStart, mapEnd);
 
   assert.equal(
-    (rows.match(/\/elecciones\/\$\{/g) ?? []).length,
-    1,
-    "un único href /elecciones/${…} por fila (no dos enlaces)",
-  );
-  assert.equal(
     (rows.match(/<Link\b/g) ?? []).length,
     1,
     "un único <Link> por fila",
   );
+  assert.equal(
+    (rows.match(/\bhref=\{row\.href\}/g) ?? []).length,
+    1,
+    "el enlace usa row.href",
+  );
 
   const linkTag = /<Link\b[^>]*>/.exec(rows)?.[0] ?? "";
   assert.ok(linkTag, "la fila contiene el <Link>");
+  assert.match(
+    linkTag,
+    /aria-label=\{row\.ariaLabel\}/,
+    "el enlace se anuncia con row.ariaLabel",
+  );
   const stretched =
     (/after:absolute/.test(linkTag) && /after:inset-0/.test(linkTag)) ||
     (/(?:^|["'\s])absolute(?:["'\s]|$)/.test(linkTag) &&
@@ -1195,13 +1334,9 @@ test("elecciones page: each row is one stretched link with hover and focus feedb
   assert.ok(rowTag, "la fila declara un <TableRow>");
   assert.match(rowTag, /\brelative\b/, "el <TableRow> es el contenedor relative");
 
-  assert.doesNotMatch(
-    rows,
-    /aria-label=[^>]*Ver/,
-    "la flecha final ya no es un enlace «Ver …»",
-  );
   assert.match(rows, /<ArrowRight\b/, "la flecha final se conserva como icono");
   assert.match(rows, /aria-hidden/, "la flecha es decorativa (aria-hidden)");
+  assert.match(rows, /\{row\.title\}/, "la fila muestra row.title");
 
   assert.match(rowTag, /hover:/, "la fila responde al hover");
   assert.match(
@@ -1359,6 +1494,68 @@ test("lib/territory.ts and lib/dto.ts stay outside the BFF and the client", () =
   }
 });
 
+// R11, R12, R21, R25: the shared scope DTOs live in lib/dto.ts; territory.ts
+// keeps re-exporting ScopeSummaryMetric so the feature-24 imports stay valid.
+test("lib/dto.ts: ScopeSummaryMetric and ScopePartyStandingDto shared by elections and polls", () => {
+  const dto = read("lib/dto.ts");
+
+  const metricBlock =
+    /export\s+type\s+ScopeSummaryMetric\s*=\s*\{([\s\S]*?)\};/.exec(dto)?.[1] ??
+    "";
+  assert.ok(metricBlock, "lib/dto.ts debe declarar ScopeSummaryMetric");
+  for (const field of ["label", "value", "detail"]) {
+    assert.match(
+      metricBlock,
+      new RegExp(`\\b${field}\\??\\s*:`),
+      `ScopeSummaryMetric.${field}`,
+    );
+  }
+
+  const standingBlock =
+    /export\s+type\s+ScopePartyStandingDto\s*=\s*\{([\s\S]*?)\};/.exec(dto)?.[1] ??
+    "";
+  assert.ok(
+    standingBlock,
+    "lib/dto.ts debe declarar ScopePartyStandingDto",
+  );
+  for (const field of [
+    "partyId",
+    "partySlug",
+    "partyName",
+    "partyColor",
+    "votes",
+    "pct",
+    "seats",
+    "seatsDisplay",
+  ]) {
+    assert.match(
+      standingBlock,
+      new RegExp(`\\b${field}\\??\\s*:`),
+      `ScopePartyStandingDto.${field}`,
+    );
+  }
+  assert.match(standingBlock, /\bvotes\?\s*:/, "votes es opcional en sondeos");
+  assert.match(
+    standingBlock,
+    /\bseatsDisplay\?\s*:\s*string/,
+    "seatsDisplay es opcional y conserva el rango",
+  );
+  assert.match(dto, /export\s+type\s+PollSeatChartSummaryDto\s*=\s*\{/);
+  assert.match(dto, /export\s+type\s+PollDetailResponse\s*=\s*\{/);
+
+  const territory = read("lib/territory.ts");
+  assert.match(
+    territory,
+    /(?:import\s+type\s*\{[^}]*\bScopeSummaryMetric\b[^}]*\}\s*from\s+["']\.\/dto\.ts["']|export\s+type\s*\{[^}]*\bScopeSummaryMetric\b[^}]*\}\s*from\s+["']\.\/dto\.ts["'])/,
+    "lib/territory.ts toma ScopeSummaryMetric de lib/dto.ts",
+  );
+  assert.match(
+    territory,
+    /export\s+type\s+(?:\{[^}]*\bScopeSummaryMetric\b|ScopeSummaryMetric\b)/,
+    "lib/territory.ts mantiene el export de ScopeSummaryMetric",
+  );
+});
+
 // R9, R17: dropping the donut radial line leaves the orphan helpers unused, so
 // lib/hemicycle.ts removes them and keeps only the shared territory mode and
 // the national hemicycle guide.
@@ -1412,6 +1609,79 @@ test("seat-chart: optional title/emptyMessage and single-party-safe paddingAngle
   );
 });
 
+// R11, R12: SeatChart accepts the shared scope standing, an optional description
+// and prints the original min–max range in the legend.
+test("seat-chart: shared standings, optional description and seatsDisplay legend", () => {
+  const path = "components/seat-chart.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const chart = read(path);
+
+  assert.match(chart, /ScopePartyStandingDto/, "usa el standing compartido");
+  assert.match(chart, /description\?\s*:\s*string/, "acepta description opcional");
+  assert.match(
+    chart,
+    /description\s*\?\?/,
+    "description tiene un valor por defecto",
+  );
+  assert.match(
+    chart,
+    /escaños repartidos/,
+    "conserva la descripción de escaños repartidos",
+  );
+  const cardDescriptions =
+    chart.match(/<CardDescription>[\s\S]*?<\/CardDescription>/g) ?? [];
+  assert.ok(
+    cardDescriptions.some((block) =>
+      /\b(?:description|chartDescription)\b/.test(block),
+    ),
+    "la CardDescription pinta la descripción recibida",
+  );
+  assert.match(
+    chart,
+    /seatsDisplay\s*\?\?\s*formatInteger\s*\(\s*party\.seats\s*\)/,
+    "la leyenda conserva seatsDisplay (rango min–max)",
+  );
+});
+
+// R30: SeatChart accepts an explicit majority threshold, falls back to the
+// layout value when omitted and hides the guide/badge/text when it is null.
+test("seat-chart: majorityThreshold prop controls the guide and badge", () => {
+  const path = "components/seat-chart.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const chart = read(path);
+
+  assert.match(
+    chart,
+    /majorityThreshold\?\s*:\s*number\s*\|\s*null/,
+    "acepta majorityThreshold opcional",
+  );
+  assert.match(
+    chart,
+    /majorityThreshold\w*\s*===\s*undefined[\s\S]{0,120}layout\.majorityThreshold/,
+    "sin prop conserva el umbral de las elecciones",
+  );
+  assert.match(
+    chart,
+    /computeMajorityGuide\(\s*layout\.totalSeats\s*,\s*majorityThreshold\s*\)/,
+    "la guía usa el umbral efectivo",
+  );
+  assert.doesNotMatch(
+    chart,
+    /layout\.majorityThreshold\s*\?\s*\(?\s*<Badge/,
+    "el badge de mayoría no usa directamente el umbral del layout",
+  );
+  assert.match(
+    chart,
+    /\{majorityThreshold\s*\?/,
+    "el badge se pinta solo cuando hay umbral",
+  );
+  assert.doesNotMatch(
+    chart,
+    /(?<![\w.])176(?![\w.])/,
+    "no hardcodea 176",
+  );
+});
+
 // R5, R10, R17: ResultsTable accepts an optional emptyMessage for the national,
 // community and province reuse.
 test("results-table: accepts an optional emptyMessage", () => {
@@ -1430,6 +1700,85 @@ test("results-table: accepts an optional emptyMessage", () => {
     "emptyMessage por defecto",
   );
   assert.match(table, /\{emptyMessage\}/, "pinta el emptyMessage recibido");
+});
+
+// R13, R14: ResultsTable supports the poll fiche: it hides the votes column,
+// labels the estimated seats column, preserves the seatsDisplay range and, when
+// no party projects seats, renders every candidature directly (no empty main
+// table and no <details>).
+test("results-table: poll mode hides votes and lists seatless-only rows directly", () => {
+  const path = "components/results-table.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const table = read(path);
+
+  assert.match(table, /ScopePartyStandingDto/, "usa el standing compartido");
+  assert.match(table, /showVotes\?\s*:\s*boolean/, "acepta showVotes opcional");
+  assert.match(
+    table,
+    /seatsColumnLabel\?\s*:\s*string/,
+    "acepta seatsColumnLabel opcional",
+  );
+  assert.match(
+    table,
+    /collapseSeatless\?\s*:\s*boolean/,
+    "acepta collapseSeatless opcional",
+  );
+  assert.match(table, /showVotes\s*=\s*true/, "showVotes vale true por defecto");
+  assert.match(
+    table,
+    /seatsColumnLabel\s*=\s*["']Escaños["']/,
+    "la etiqueta de escaños tiene valor por defecto",
+  );
+  assert.match(
+    table,
+    /collapseSeatless\s*=\s*true/,
+    "collapseSeatless vale true por defecto (elecciones)",
+  );
+  assert.match(table, /\{seatsColumnLabel\}/, "pinta la etiqueta de escaños");
+  assert.match(
+    table,
+    /seatsDisplay\s*\?\?/,
+    "el valor de escaños usa seatsDisplay cuando existe",
+  );
+  const votesHead = table.indexOf("Votos");
+  assert.ok(votesHead !== -1, "la tabla declara la columna Votos");
+  assert.match(
+    table.slice(Math.max(0, votesHead - 600), votesHead),
+    /\bshowVotes\b/,
+    "la cabecera de Votos depende de showVotes",
+  );
+  const votesCell = table.indexOf("party.votes");
+  assert.ok(votesCell !== -1, "la tabla pinta los votos absolutos");
+  assert.match(
+    table.slice(Math.max(0, votesCell - 600), votesCell),
+    /\bshowVotes\b/,
+    "la celda de Votos depende de showVotes",
+  );
+
+  const zeroSeats = table.search(/withSeats\.length\s*===?\s*0/);
+  assert.ok(zeroSeats !== -1, "detecta sondeos sin escaños proyectados");
+  assert.match(
+    table,
+    /!\s*collapseSeatless\s*\|\|\s*withSeats\.length\s*===?\s*0/,
+    "renderiza directamente si no se colapsa o no hay escaños",
+  );
+  assert.match(
+    table.slice(zeroSeats, zeroSeats + 600),
+    /\.map\(/,
+    "sin escaños renderiza las candidaturas directamente",
+  );
+  assert.match(
+    table,
+    /collapseSeatless\s*&&[\s\S]{0,160}withSeats\.length\s*>\s*0/,
+    "el desplegable solo se pinta si collapseSeatless está activo",
+  );
+  assert.match(table, /\bstandings\b/, "pinta el standing completo");
+  assert.match(
+    table,
+    /\bcomputeVoteBarDomainMax\b/,
+    "conserva las mini barras adaptativas 0–50%",
+  );
+  assert.match(table, /<details\b/, "conserva el desplegable existente");
 });
 
 // R17: the replaced components are deleted, not kept as passive wrappers.
@@ -1721,5 +2070,710 @@ test("province page: force-dynamic Server Component with INE validation, 404, br
     page,
     /@\/components\/(?:seat-hemicycle|national-results-table|territory-breakdown)/,
     "no importa los componentes retirados",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Feature 25 T1 — /sondeos page, polls table/attribution and BFF boundary.
+// ---------------------------------------------------------------------------
+
+// R1, R2, R16: /sondeos is a force-dynamic Server Component that loads the
+// paginated polls through the injectable BFF and lives inside AppShell.
+test("sondeos page: force-dynamic Server Component over the polls BFF", () => {
+  const path = "app/sondeos/page.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const page = read(path);
+
+  assert.match(
+    page,
+    /export\s+const\s+dynamic\s*=\s*["']force-dynamic["']/,
+    "declara force-dynamic",
+  );
+  assert.doesNotMatch(page, /["']use client["']/, "es un Server Component");
+  assert.doesNotMatch(page, /<main\b/, "vive dentro del <main> de AppShell");
+  assert.doesNotMatch(page, /["']use server["']/, "no declara Server Actions");
+  assert.match(page, /@\/app\/api\/_lib\/polls\.ts/, "usa el BFF de sondeos");
+  assert.match(page, /\bloadPollsData\b/, "carga los sondeos con loadPollsData");
+  assert.doesNotMatch(page, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(page, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(page, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
+});
+
+// R2, R5, R15: IndexTable is the shared Server Component listing used by
+// /elecciones and /sondeos: shadcn Card/Table, scoped headers, stretched rows,
+// mobile collapse, decorative arrow and an empty state with an optional action.
+test("index-table: shadcn Card/Table, scoped headers and empty state", () => {
+  const path = "components/index-table.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const table = read(path);
+
+  assert.doesNotMatch(table, /["']use client["']/, "es un Server Component");
+  assert.doesNotMatch(table, /["']use server["']/, "no define Server Actions");
+  assert.match(table, /@\/components\/ui\/card/, "usa Card de shadcn/ui");
+  assert.match(table, /@\/components\/ui\/table/, "usa Table de shadcn/ui");
+  for (const primitive of [
+    "Card",
+    "Table",
+    "TableHeader",
+    "TableBody",
+    "TableRow",
+    "TableHead",
+    "TableCell",
+  ]) {
+    assert.match(table, new RegExp(`\\b${primitive}\\b`), `usa ${primitive}`);
+  }
+
+  const heads = (table.match(/<TableHead\b/g) ?? []).length;
+  const scopes = (table.match(/scope=["']col["']/g) ?? []).length;
+  assert.ok(heads > 0, "la tabla declara cabeceras");
+  assert.equal(scopes, heads, 'todas las cabeceras declaran scope="col"');
+
+  for (const token of [
+    "primaryColumnLabel",
+    "columns",
+    "rows",
+    "href",
+    "ariaLabel",
+    "title",
+    "subtitle",
+    "mobileMeta",
+    "hideBelow",
+    "emptyDescription",
+    "emptyAction",
+    "ArrowRight",
+    "aria-hidden",
+  ]) {
+    assert.match(table, new RegExp(`\\b${token}\\b`), `usa ${token}`);
+  }
+  assert.match(
+    table,
+    /hideBelow\?\s*:\s*"sm"\s*\|\s*"md"\s*\|\s*"lg"\s*\|\s*"xl"/,
+    "hideBelow admite xl",
+  );
+  assert.match(
+    table,
+    /\{row\.badge\s*\?|\{row\.badge\s*&&|row\.badge\s*\?\s*\(?\s*<Badge/,
+    "el badge solo se pinta cuando existe",
+  );
+  const arrowHead =
+    /<TableHead\b[^>]*className=["'][^"']*hidden[^"']*sm:table-cell[^"']*["'][^>]*\/>/.exec(
+      table,
+    )?.[0] ?? "";
+  assert.ok(arrowHead, "la cabecera de la flecha se oculta bajo sm");
+  const arrowCell =
+    /<TableCell\b[^>]*className=["'][^"']*hidden[^"']*sm:table-cell[^"']*["'][^>]*>[\s\S]{0,300}<ArrowRight\b/.exec(
+      table,
+    )?.[0] ?? "";
+  assert.ok(arrowCell, "la celda de la flecha se oculta bajo sm");
+  const headerStart = table.indexOf("<TableHeader>");
+  const headerEnd = table.indexOf("</TableHeader>", headerStart);
+  assert.ok(
+    headerStart !== -1 && headerEnd > headerStart,
+    "la tabla declara cabecera",
+  );
+  const headerBlock = table.slice(headerStart, headerEnd);
+  assert.match(
+    headerBlock,
+    /index\s*===\s*columns\.length\s*-\s*1/,
+    "la cabecera conoce el índice de la última columna",
+  );
+  assert.match(
+    headerBlock,
+    /\bmax-sm:pr-6\b/,
+    "la cabecera de la última columna aplica max-sm:pr-6",
+  );
+  assert.match(
+    table,
+    /\bmax-sm:pr-6\b/,
+    "la última columna conserva el padding en móvil",
+  );
+  const subtitleTag =
+    /<span\b[^>]*>\s*\{row\.subtitle\}/.exec(table)?.[0] ?? "";
+  assert.ok(subtitleTag, "renderiza row.subtitle");
+  assert.match(subtitleTag, /\bbreak-words\b/, "el subtítulo rompe palabras largas");
+  assert.match(
+    subtitleTag,
+    /\[overflow-wrap:anywhere\]/,
+    "el subtítulo permite cortar fuentes sin espacios",
+  );
+  assert.match(
+    table,
+    /rows\.length\s*===?\s*0|!\s*rows\.length/,
+    "renderiza un estado vacío sin filas",
+  );
+  assert.match(
+    table,
+    /<Card\b[\s\S]*?emptyDescription/,
+    "el estado vacío vive en una Card",
+  );
+
+  assert.doesNotMatch(table, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(table, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(table, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
+});
+
+// R2, R5: the pre-amendment polls table and its orphan partition helpers are
+// gone; /sondeos renders through the shared IndexTable instead.
+test("polls-table is gone and lib/polls.ts drops the partition helpers", () => {
+  assert.ok(
+    !existsSync(join(root, "components/polls-table.tsx")),
+    "components/polls-table.tsx debe desaparecer",
+  );
+  const polls = read("lib/polls.ts");
+  assert.doesNotMatch(
+    polls,
+    /\bPRIMARY_POLL_PARTIES_LIMIT\b/,
+    "lib/polls.ts ya no exporta PRIMARY_POLL_PARTIES_LIMIT",
+  );
+  assert.doesNotMatch(
+    polls,
+    /\bpartitionPollResults\b/,
+    "lib/polls.ts ya no exporta partitionPollResults",
+  );
+  assert.doesNotMatch(
+    read("app/api/_lib/polls.ts"),
+    /\bpartitionPollResults\b/,
+    "el BFF de sondeos no usa partitionPollResults",
+  );
+});
+
+// R15, R27: the visible attribution card keeps only the CC BY-SA 4.0 licence
+// link and the optional "Fuente: <source>." line; the origin page, the loaded
+// revisions and every oldid/revisión link are gone from the UI.
+test("polls-attribution: CC BY-SA 4.0 licence and Fuente line without revisions", () => {
+  const path = "components/polls-attribution.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const attribution = read(path);
+
+  const props =
+    /export\s+type\s+PollsAttributionProps\s*=\s*\{([\s\S]*?)\};/.exec(
+      attribution,
+    )?.[1] ?? "";
+  assert.ok(props, "declara PollsAttributionProps");
+  assert.match(props, /source\?\s*:\s*string/, "acepta source opcional");
+  assert.doesNotMatch(props, /\battribution\b/, "no recibe attribution");
+
+  assert.match(
+    attribution,
+    /CC BY-SA 4\.0|CC_BY_SA_LICENSE/,
+    "nombra la licencia CC BY-SA 4.0",
+  );
+  assert.match(
+    attribution,
+    /creativecommons\.org\/licenses\/by-sa\/4\.0|CC_BY_SA_URL/,
+    "enlaza la licencia de Creative Commons",
+  );
+  assert.match(attribution, /Fuente:/, "muestra la línea «Fuente: <source>.»");
+  assert.match(attribution, /\{source\b/, "pinta el source cuando se recibe");
+  assert.match(
+    attribution,
+    /\{source\s*\?|\bsource\s*&&/,
+    "la línea Fuente solo se pinta cuando hay source",
+  );
+  assert.doesNotMatch(attribution, /\battribution\b/, "no recibe attribution");
+
+  for (const retired of [
+    "Página de origen",
+    "Revisiones cargadas",
+    "oldid=",
+    "buildWikipediaRevisionUrl",
+    "WIKIPEDIA_POLLS_URL",
+    "PollAttributionDto",
+  ]) {
+    assert.ok(
+      !attribution.includes(retired),
+      `polls-attribution.tsx no debe contener ${retired}`,
+    );
+  }
+  assert.doesNotMatch(
+    attribution,
+    /revisi[oó]n\s+(?:\d|\{)/i,
+    "no renderiza enlaces revisión <id>",
+  );
+
+  assert.doesNotMatch(attribution, /["']use client["']/, "es un Server Component");
+  assert.doesNotMatch(attribution, /["']use server["']/, "no define Server Actions");
+  assert.doesNotMatch(attribution, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(attribution, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(
+    attribution,
+    /\bNEXT_PUBLIC_DATABASE_URL\b/,
+    "no expone la URL",
+  );
+});
+
+// R12, R16: lib/polls.ts is pure presentation logic (no BFF import, SQL or
+// client/server directive) and the BFF never re-exports the shared DTOs.
+test("lib/polls.ts stays outside the BFF and gold.ts does not re-export its DTOs", () => {
+  const path = "lib/polls.ts";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const source = read(path);
+
+  assert.doesNotMatch(source, /["']use client["']/, `${path} no puede ser cliente`);
+  assert.doesNotMatch(source, /["']use server["']/, `${path} no define Server Actions`);
+  assert.doesNotMatch(
+    source,
+    /(?:from\s*|import\s*\(\s*|import\s+)["'][^"']*app\/api(?:\/|["'])/,
+    `${path} no puede importar app/api/`,
+  );
+  assert.doesNotMatch(source, SQL_PATTERN, `${path} contiene SQL`);
+  assert.doesNotMatch(source, PG_IMPORT, `${path} importa pg`);
+  assert.doesNotMatch(source, /\bNEXT_PUBLIC_DATABASE_URL\b/, `${path} expone la URL`);
+
+  const gold = read("app/api/_lib/gold.ts");
+  assert.doesNotMatch(
+    gold,
+    /export\s+type\s*\{[^}]*\b(?:PollFlatRow|PollDto|PollPartyResultDto)\b/,
+    "gold.ts no re-exporta los DTOs de sondeos",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Feature 25 T3 — filters, pagination in the URL, strict validation and party
+// partitioning.
+// ---------------------------------------------------------------------------
+
+// R2, R7, R8: /sondeos awaits searchParams, validates them before any BFF read
+// and composes ScopeHeader, the filters, the shared IndexTable, the pagination
+// and the attribution with the parsed state.
+test("sondeos page: awaits searchParams and validates filters before the BFF reads", () => {
+  const path = "app/sondeos/page.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const page = read(path);
+
+  assert.match(
+    page,
+    /await\s+[\w.]*searchParams\b/,
+    "espera los searchParams asíncronos de Next 16",
+  );
+  assert.match(page, /@\/app\/api\/_lib\/params\.ts/, "importa los validadores");
+  assert.match(
+    page,
+    /\bparsePollsSearchParams\b/,
+    "valida los searchParams con parsePollsSearchParams",
+  );
+  assert.ok(
+    page.indexOf("parsePollsSearchParams") < page.indexOf("loadPollsData"),
+    "valida antes de consultar el BFF",
+  );
+
+  assert.match(page, /@\/components\/scope-header/, "importa ScopeHeader");
+  assert.match(page, /<ScopeHeader\b/, "monta la cabecera compartida");
+  assert.match(page, /@\/components\/index-table/, "importa IndexTable");
+  assert.match(page, /<IndexTable\b/, "monta la tabla compartida");
+  assert.match(page, /@\/components\/polls-filters/, "importa PollsFilters");
+  assert.match(page, /<PollsFilters\b/, "monta PollsFilters");
+  assert.match(page, /@\/components\/polls-pagination/, "importa PollsPagination");
+  assert.match(page, /<PollsPagination\b/, "monta PollsPagination");
+  assert.match(page, /@\/components\/polls-attribution/, "importa PollsAttribution");
+  const attributionTag =
+    /<PollsAttribution\b[^>]*\/?>/.exec(page)?.[0] ?? "";
+  assert.ok(attributionTag, "monta PollsAttribution");
+  assert.doesNotMatch(
+    attributionTag,
+    /\battribution\b/,
+    "el listado no pasa attribution a PollsAttribution",
+  );
+  assert.doesNotMatch(
+    attributionTag,
+    /\bsource\b/,
+    "el listado monta PollsAttribution sin source",
+  );
+  assert.doesNotMatch(page, /polls-table/, "ya no usa polls-table");
+  for (const token of [
+    "filters",
+    "pagination",
+    "invalidParams",
+    "availableFilters",
+  ]) {
+    assert.match(page, new RegExp(`\\b${token}\\b`), `conecta ${token}`);
+  }
+
+  assert.doesNotMatch(page, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(page, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(page, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
+});
+
+// R7, R8: the filters are a native GET form with labelled selects, a clean link
+// and a status notice for the reset parameters.
+test("polls-filters: labelled GET form with the pollster, party and pageSize selects", () => {
+  const path = "components/polls-filters.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const source = read(path);
+
+  assert.doesNotMatch(source, /["']use client["']/, "es un Server Component");
+  assert.doesNotMatch(source, /["']use server["']/, "no define Server Actions");
+
+  const form = /<form\b[^>]*>/.exec(source)?.[0] ?? "";
+  assert.ok(form, "declara un <form>");
+  assert.match(form, /method=["']GET["']/i, "el formulario usa method GET");
+  assert.match(form, /action=["']\/sondeos["']/, "envía a /sondeos");
+
+  const selects = source.match(/<select\b[^>]*>/g) ?? [];
+  assert.ok(selects.length >= 3, "hay al menos tres selects");
+  for (const name of ["pollster", "party", "pageSize"]) {
+    const select = selects.find((tag) =>
+      new RegExp(`\\bname=["']${name}["']`).test(tag),
+    );
+    assert.ok(select, `falta <select name="${name}">`);
+    const id = /\bid=["']([^"']+)["']/.exec(select)?.[1];
+    assert.ok(id, `el select ${name} necesita un id`);
+    assert.match(
+      source,
+      new RegExp(`htmlFor=["']${id}["']`),
+      `el select ${name} necesita su <label htmlFor="${id}">`,
+    );
+  }
+  assert.match(source, /<option\b/, "los selects ofrecen opciones");
+  assert.match(source, /\bpollsters\b/, "recibe las encuestadoras disponibles");
+  assert.match(source, /\bparties\b/, "recibe los partidos disponibles");
+  assert.match(source, /\bpageSize\b/, "recibe el tamaño de página activo");
+
+  assert.match(source, /Limpiar filtros/, "ofrece limpiar los filtros");
+  assert.match(
+    source,
+    /buildPollsHref\s*\(|href=["']\/sondeos["']/,
+    "el enlace de limpieza apunta a /sondeos",
+  );
+  assert.match(source, /\binvalidParams\b/, "recibe los parámetros inválidos");
+  assert.match(source, /role=["']status["']/, "anuncia el aviso con role status");
+  assert.match(source, /restablecid/i, "explica que los valores se restablecieron");
+
+  assert.doesNotMatch(source, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(source, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(source, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
+});
+
+// R7: the pagination is a Server Component <nav> built with buildPollsHref that
+// marks the current page and offers previous/next links.
+test("polls-pagination: accessible nav with the compact window and prev/next links", () => {
+  const path = "components/polls-pagination.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const source = read(path);
+
+  assert.doesNotMatch(source, /["']use client["']/, "es un Server Component");
+  assert.doesNotMatch(source, /["']use server["']/, "no define Server Actions");
+
+  const nav = /<nav\b[^>]*>/.exec(source)?.[0] ?? "";
+  assert.ok(nav, "declara un <nav>");
+  assert.match(
+    nav,
+    /aria-label=["']Paginación de sondeos["']/,
+    "etiqueta el nav de paginación",
+  );
+  assert.match(nav, /\bflex-wrap\b/, "el nav puede envolver en móvil");
+  assert.match(
+    source,
+    /<ul\b[^>]*className=["'][^"']*hidden[^"']*sm:flex[^"']*["']/,
+    "la lista de páginas se oculta bajo sm",
+  );
+  assert.match(
+    source,
+    /<span\b[^>]*\bsm:hidden\b[^>]*>[\s\S]{0,200}Página[\s\S]{0,200}pagination\.page[\s\S]{0,160}pagination\.totalPages/,
+    "indicador compacto «Página X de Y» bajo sm",
+  );
+  assert.match(source, /\bbuildPollsHref\s*\(/, "construye los enlaces con buildPollsHref");
+  assert.match(
+    source,
+    /\bbuildPaginationWindow\s*\(/,
+    "usa la ventana compacta de páginas",
+  );
+  assert.match(
+    source,
+    /\bformatPaginationRange\s*\(/,
+    "muestra el rango visible",
+  );
+  assert.match(source, /<Link\b/, "navega con <Link>");
+  assert.match(
+    source,
+    /aria-current=["'{][^>]*page|aria-current=["']page["']/,
+    "marca la página actual con aria-current",
+  );
+  assert.match(source, /Anterior/, "ofrece la página anterior");
+  assert.match(source, /Siguiente/, "ofrece la página siguiente");
+  assert.match(source, /\bhasPrevious\b/, "respeta hasPrevious");
+  assert.match(source, /\bhasNext\b/, "respeta hasNext");
+
+  assert.doesNotMatch(source, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(source, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(source, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
+});
+
+// R5, R6, R7: /sondeos builds one IndexTable row per poll, linking it with
+// buildPollHref, highlighting the first force or the filtered party, showing
+// the source, dates, sample, turnout and seat range, collapsing secondary
+// columns on mobile and offering a buildPollsHref recovery action when empty.
+test("sondeos page: IndexTable rows link to /sondeos/[id] with the highlighted party", () => {
+  const path = "app/sondeos/page.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const page = read(path);
+
+  assert.match(page, /<IndexTable\b/, "monta la tabla compartida");
+  assert.match(
+    page,
+    /primaryColumnLabel=["']Sondeo["']/,
+    "etiqueta la columna principal",
+  );
+  assert.match(page, /\bbuildPollHref\s*\(/, "enlaza cada fila con buildPollHref");
+  assert.match(page, /\bpoll\.pollId\b/, "usa el id del sondeo en el enlace");
+  assert.match(
+    page,
+    /\bselectPollHighlightParty\s*\(/,
+    "selecciona el partido destacado",
+  );
+
+  for (const token of [
+    "pollsterName",
+    "source",
+    "formatDateRange",
+    "formatSeatsRange",
+    "formatPercent",
+    "PARTY_FALLBACK_COLOR",
+    "tabular-nums",
+    "Primera fuerza",
+    "Partido filtrado",
+  ]) {
+    assert.match(page, new RegExp(`\\b${token}\\b`), `usa ${token}`);
+  }
+  assert.match(
+    page,
+    /partyColor\s*\?\?\s*PARTY_FALLBACK_COLOR/,
+    "usa el color de partido con fallback",
+  );
+
+  assert.match(
+    page,
+    /id:\s*["']fieldwork["'][\s\S]{0,200}hideBelow:\s*["']sm["']/,
+    "colapsa el trabajo de campo desde sm",
+  );
+  assert.match(
+    page,
+    /id:\s*["']sample["'][\s\S]{0,200}hideBelow:\s*["']xl["']/,
+    "la muestra solo reaparece en xl",
+  );
+  assert.match(
+    page,
+    /id:\s*["']turnout["'][\s\S]{0,200}hideBelow:\s*["']xl["']/,
+    "la participación solo reaparece en xl",
+  );
+  assert.doesNotMatch(
+    page,
+    /hideBelow:\s*["'](?:md|lg)["']/,
+    "sin colapsos md/lg obsoletos",
+  );
+  const highlightStart = page.indexOf("highlight: highlight ? (");
+  const highlightEnd = page.indexOf(") : (", highlightStart);
+  assert.ok(
+    highlightStart !== -1 && highlightEnd > highlightStart,
+    "la celda highlight existe",
+  );
+  const highlightBlock = page.slice(highlightStart, highlightEnd);
+  const outerClass =
+    /<span\b[^>]*className=["']([^"']+)["'][^>]*>/.exec(highlightBlock)?.[1] ??
+    "";
+  assert.ok(outerClass, "la celda highlight tiene un contenedor");
+  const outerClasses = outerClass.split(/\s+/);
+  for (const className of [
+    "flex",
+    "flex-col",
+    "items-end",
+    "gap-0.5",
+    "tabular-nums",
+    "sm:flex-row",
+    "sm:items-center",
+    "sm:justify-end",
+    "sm:gap-2",
+  ]) {
+    assert.ok(
+      outerClasses.includes(className),
+      `la celda highlight debe incluir ${className}`,
+    );
+  }
+  const partyGroup =
+    /<span\b[^>]*className=["'][^"']*inline-flex[^"']*max-w-full[^"']*["'][^>]*>[\s\S]{0,500}?highlight\.partyName/.exec(
+      highlightBlock,
+    )?.[0] ?? "";
+  assert.ok(partyGroup, "fila superior con punto y partido en un grupo");
+  assert.match(partyGroup, /PARTY_FALLBACK_COLOR/, "color de partido con fallback");
+  assert.match(partyGroup, /\bsize-2\b/, "punto de color del partido");
+  const valueGroup =
+    /<span\b[^>]*className=["'][^"']*\btext-xs\b[^"']*["'][^>]*>[\s\S]{0,700}?formatPercent\([\s\S]{0,500}?sm:hidden[\s\S]{0,300}?formatSeatsRange\(/.exec(
+      highlightBlock,
+    )?.[0] ?? "";
+  assert.ok(valueGroup, "fila inferior con % y escaños en text-xs");
+  assert.match(
+    valueGroup,
+    /\btext-muted-foreground\b/,
+    "la fila inferior está atenuada",
+  );
+  assert.match(valueGroup, /\bsm:text-sm\b/, "vuelve a text-sm desde sm");
+  const separator =
+    /<span\b[^>]*>[\s\S]{0,120}?·[\s\S]{0,40}?<\/span>/.exec(valueGroup)?.[0] ??
+    "";
+  assert.ok(separator, "separador «·» entre % y escaños");
+  assert.match(separator, /\bsm:hidden\b/, "el separador solo se ve bajo sm");
+  assert.match(separator, /aria-hidden/, "el separador es decorativo");
+  assert.ok(
+    highlightBlock.indexOf("max-w-full") <
+      highlightBlock.indexOf("formatPercent("),
+    "el partido queda arriba y el % debajo",
+  );
+  assert.match(page, /\bmobileMeta\b/, "muestra las fechas bajo el título en móvil");
+
+  assert.match(page, /\bemptyAction\b/, "pasa el enlace de recuperación");
+  assert.match(page, /\bbuildPollsHref\s*\(/, "el enlace de recuperación usa buildPollsHref");
+  assert.match(page, /\bfilters\.(?:pollster|party)\b/, "detecta filtros activos");
+  assert.match(
+    page,
+    /\bpagination\.(?:page|totalPages)\b/,
+    "detecta una página fuera de rango",
+  );
+
+  assert.doesNotMatch(page, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(page, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(page, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
+});
+
+// R9–R15, R18: /sondeos/[id] is a force-dynamic Server Component that validates
+// the id with parsePollId before reading, 404s on invalid/missing polls and
+// reuses ElectionScopeView with the estimated hemicycle, the 8 metrics, the
+// no-votes results table, the breadcrumb back to /sondeos and the attribution.
+test("sondeos detail page: force-dynamic Server Component with parsePollId, 404 and the shared fiche", () => {
+  const path = "app/sondeos/[id]/page.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const page = read(path);
+
+  assert.match(
+    page,
+    /export\s+const\s+dynamic\s*=\s*["']force-dynamic["']/,
+    "declara force-dynamic",
+  );
+  assert.doesNotMatch(page, /["']use client["']/, "es un Server Component");
+  assert.doesNotMatch(page, /<main\b/, "vive dentro del <main> de AppShell");
+  assert.doesNotMatch(page, /["']use server["']/, "no declara Server Actions");
+  assert.match(
+    page,
+    /await\s+[\w.]*params\b/,
+    "espera los params asíncronos de Next 16",
+  );
+  assert.match(page, /next\/navigation/, "importa notFound de next/navigation");
+  assert.match(page, /\bparsePollId\b/, "valida el id con parsePollId");
+  assert.match(page, /\bnotFound\s*\(/, "invoca notFound() para responder 404");
+  assert.ok(
+    page.indexOf("parsePollId(") < page.indexOf("loadPollDetail("),
+    "valida el id antes de consultar el BFF",
+  );
+  assert.ok(
+    page.indexOf("notFound(") < page.indexOf("loadPollDetail("),
+    "responde 404 por ids inválidos antes de consultar el BFF",
+  );
+  assert.ok(
+    page.lastIndexOf("notFound(") > page.indexOf("loadPollDetail("),
+    "responde 404 si el sondeo no existe",
+  );
+
+  assert.match(page, /@\/app\/api\/_lib\/polls\.ts/, "usa el orquestador del BFF");
+  assert.match(page, /\bloadPollDetail\b/, "carga el detalle con loadPollDetail");
+  assert.match(page, /@\/app\/api\/_lib\/gold\.ts/, "usa el lector de gold");
+  assert.match(page, /\bgetPollRowsById\b/, "inyecta getPollRowsById");
+  assert.match(page, /@\/lib\/polls\.ts/, "usa la lógica pura de sondeos");
+  for (const helper of [
+    "buildPollSeatChartSummary",
+    "buildPollSummaryMetrics",
+    "formatPollBreadcrumbLabel",
+    "formatPollSeatChartDescription",
+  ]) {
+    assert.match(page, new RegExp(`\\b${helper}\\b`), `usa ${helper}`);
+  }
+  assert.match(
+    page,
+    /buildPollSeatChartSummary\(\s*poll\.results\s*,\s*poll\.electionType\s*\)/,
+    "el resumen recibe el tipo de elección del sondeo",
+  );
+
+  assert.match(
+    page,
+    /@\/components\/election-scope-view/,
+    "importa ElectionScopeView",
+  );
+  assert.match(page, /<ElectionScopeView\b/, "monta la ficha compartida");
+  assert.match(
+    page,
+    /seatChartVariant=["']circles["']/,
+    "el hemiciclo de escaños estimados usa círculos",
+  );
+  assert.match(
+    page,
+    /resultsShowVotes=\{false\}/,
+    "la tabla de sondeos oculta los votos absolutos",
+  );
+  assert.match(
+    page,
+    /resultsSeatsColumnLabel=["']Escaños est\.["']/,
+    "la columna de escaños se etiqueta como estimada",
+  );
+  assert.match(
+    page,
+    /seatChartMajorityThreshold=\{seatSummary\.majorityThreshold\}/,
+    "pasa el umbral de mayoría calculado al hemiciclo",
+  );
+  assert.match(
+    page,
+    /seatChartDescription=\{formatPollSeatChartDescription\(seatSummary\)\}/,
+    "usa la descripción editorial del hemiciclo",
+  );
+  assert.match(
+    page,
+    /resultsCollapseSeatless=\{false\}/,
+    "la ficha no colapsa partidos sin escaño",
+  );
+  assert.match(page, /\bsummaryMetrics\b/, "pasa las 6 métricas al resumen");
+  assert.match(page, /\bresultsTitle\b/, "recibe el título de resultados");
+  assert.match(
+    page,
+    /backHref\s*=\s*["']\/sondeos["']/,
+    "el botón de vuelta apunta a /sondeos",
+  );
+  assert.match(page, /\bbreadcrumbs\b/, "pasa los breadcrumbs enlazados");
+  assert.match(page, /Sondeos/, "el breadcrumb nombra Sondeos");
+  assert.match(page, /["']\/sondeos["']/, "el breadcrumb enlaza a /sondeos");
+
+  assert.match(
+    page,
+    /@\/components\/polls-attribution/,
+    "importa PollsAttribution",
+  );
+  const attributionTag =
+    /<PollsAttribution\b[^>]*\/?>/.exec(page)?.[0] ?? "";
+  assert.ok(attributionTag, "monta la atribución CC BY-SA");
+  assert.match(
+    attributionTag,
+    /\bsource=\{[\w.]*\bsource\}/,
+    "cita el literal source del sondeo",
+  );
+  assert.doesNotMatch(
+    attributionTag,
+    /\battribution\b/,
+    "la ficha no pasa attribution a PollsAttribution",
+  );
+
+  assert.doesNotMatch(page, SQL_PATTERN, "no contiene SQL");
+  assert.doesNotMatch(page, PG_IMPORT, "no importa pg");
+  assert.doesNotMatch(page, /\bNEXT_PUBLIC_DATABASE_URL\b/, "no expone la URL");
+});
+
+// R13: a poll without seat projection must render the poll-specific empty
+// message, not SeatChart's generic election default.
+test("sondeos detail page: passes the R13 empty seat-chart message", () => {
+  const path = "app/sondeos/[id]/page.tsx";
+  assert.ok(existsSync(join(root, path)), `falta ${path}`);
+  const page = read(path);
+  const view =
+    /<ElectionScopeView\b[\s\S]*?<\/ElectionScopeView>/.exec(page)?.[0] ?? "";
+  assert.ok(view, "la ficha monta <ElectionScopeView>");
+  assert.match(
+    view,
+    /seatChartEmptyMessage=["']Este sondeo no incluye proyección de escaños\.["']/,
+    "la ficha pasa el mensaje vacío de R13: «Este sondeo no incluye proyección de escaños.»",
   );
 });
