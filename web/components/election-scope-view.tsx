@@ -1,4 +1,4 @@
-import type { NationalPartyStandingDto } from "@/lib/dto.ts";
+import type { ScopePartyStandingDto } from "@/lib/dto.ts";
 import { ResultsTable } from "@/components/results-table";
 import { ScopeHeader, type ScopeHeaderProps } from "@/components/scope-header";
 import { ScopeSummaryCard } from "@/components/scope-summary-card";
@@ -7,14 +7,19 @@ import type { ScopeSummaryMetric } from "@/lib/territory.ts";
 
 export type ElectionScopeViewProps = {
   header: ScopeHeaderProps;
-  standings: readonly NationalPartyStandingDto[];
+  standings: readonly ScopePartyStandingDto[];
   seatChartVariant: SeatChartVariant;
   seatChartTitle?: string;
+  seatChartDescription?: string;
+  seatChartMajorityThreshold?: number | null;
   seatChartEmptyMessage?: string;
   summaryTitle?: string;
   summaryMetrics: readonly ScopeSummaryMetric[];
   resultsTitle: string;
   resultsEmptyMessage?: string;
+  resultsShowVotes?: boolean;
+  resultsSeatsColumnLabel?: string;
+  resultsCollapseSeatless?: boolean;
   children?: React.ReactNode;
 };
 
@@ -28,27 +33,34 @@ export function ElectionScopeView({
   standings,
   seatChartVariant,
   seatChartTitle,
+  seatChartDescription,
+  seatChartMajorityThreshold,
   seatChartEmptyMessage,
   summaryTitle,
   summaryMetrics,
   resultsTitle,
   resultsEmptyMessage,
+  resultsShowVotes,
+  resultsSeatsColumnLabel,
+  resultsCollapseSeatless,
   children,
 }: ElectionScopeViewProps) {
   return (
     <div className="space-y-8">
       <ScopeHeader {...header} />
 
-      <section className="grid gap-4 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-8">
+      <section className="grid gap-4 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-8">
           <SeatChart
             standings={standings}
             variant={seatChartVariant}
             title={seatChartTitle}
+            description={seatChartDescription}
+            majorityThreshold={seatChartMajorityThreshold}
             emptyMessage={seatChartEmptyMessage}
           />
         </div>
-        <div className="min-w-0 h-full lg:col-span-4">
+        <div className="min-w-0 h-full xl:col-span-4">
           <ScopeSummaryCard title={summaryTitle} metrics={summaryMetrics} />
         </div>
       </section>
@@ -66,6 +78,9 @@ export function ElectionScopeView({
         <ResultsTable
           standings={standings}
           emptyMessage={resultsEmptyMessage}
+          showVotes={resultsShowVotes}
+          seatsColumnLabel={resultsSeatsColumnLabel}
+          collapseSeatless={resultsCollapseSeatless}
         />
       </section>
 

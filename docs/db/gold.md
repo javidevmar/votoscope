@@ -91,7 +91,8 @@ refrescos; es el precio de responder en milisegundos).
 | Resultados — mesas del municipio | `station_turnout` + `result_by_station` | `election_id = … and municipality_ine_code = …` |
 | Resultados — detalle de mesa | `station_turnout` + `result_by_station` | `election_id = … and polling_station_id = …` |
 | Sondeos — tendencia | `poll_trend` | series por `party_slug`, x = `poll_date` (ya ordenada) |
-| Sondeos — tabla | `poll_flat` | agrupable por `pollster_slug`; fechas, `pct`, escaños, `source`/`revision_id` |
+| Sondeos — tabla (`/sondeos`) | `poll_flat` | filtros opcionales por `pollster_slug` y `party_slug`; agrupación por `poll_id` con paginación en servidor (`GROUP BY poll_id, fieldwork_end, fieldwork_start ORDER BY COALESCE(fieldwork_end, fieldwork_start) DESC NULLS LAST, poll_id DESC LIMIT $3 OFFSET $4` + `WHERE poll_id = ANY($1::int[])`); fechas de trabajo de campo, muestra, participación, partido destacado, enlace a `/sondeos/[id]` y atribución de la UI con licencia CC BY-SA y `Fuente: <source>`; el JSON del BFF conserva `source`/`revision_id` (BFF `GET /api/gold/polls`) |
+| Sondeos — ficha (`/sondeos/[id]`) | `poll_flat` | `WHERE poll_id = $1` ordenado por `pct DESC NULLS LAST, seats_max DESC NULLS LAST, seats_min DESC NULLS LAST, party_name ASC, party_slug ASC`; hemiciclo de escaños estimados por la media redondeada de los rangos, resumen de 6 métricas, tabla con mini barras adaptativas `0–50%`, `%` y rangos `min–max` preservados y atribución de la UI con licencia CC BY-SA y `Fuente: <source>`; el JSON del BFF conserva `source`/`revision_id` (BFF `GET /api/gold/polls/[id]`) |
 
 ## Semántica
 

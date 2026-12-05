@@ -5,6 +5,7 @@ import type {
   NationalPartyStandingDto,
   ProvinceResult,
   ProvinceSeat,
+  ScopeSummaryMetric,
   TerritoryAreaDto,
 } from "./dto.ts";
 import {
@@ -18,11 +19,7 @@ import {
   formatPercent,
 } from "./format.ts";
 
-export type ScopeSummaryMetric = {
-  label: string;
-  value: string;
-  detail?: string;
-};
+export type { ScopeSummaryMetric } from "./dto.ts";
 
 /**
  * Groups community-level results and their aggregated seats into one area per

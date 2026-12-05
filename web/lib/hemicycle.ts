@@ -3,6 +3,7 @@ import type {
   NationalPartyStandingDto,
   NationalResult,
   NationalSeat,
+  ScopePartyStandingDto,
   SeatChartMode,
 } from "./dto.ts";
 
@@ -74,9 +75,22 @@ export function selectTerritorySeatChartMode(
  * its left reach `computeMajorityThreshold(totalSeats)`. Null when there are no
  * seats or no seat on the other side of the boundary.
  */
-export function computeMajorityGuide(totalSeats: number): number | null {
-  const threshold = computeMajorityThreshold(totalSeats);
-  if (threshold === null) return null;
+export function computeMajorityGuide(
+  totalSeats: number,
+  majorityThreshold?: number | null,
+): number | null {
+  const threshold =
+    majorityThreshold === undefined
+      ? computeMajorityThreshold(totalSeats)
+      : majorityThreshold;
+  if (
+    threshold === null ||
+    !Number.isInteger(threshold) ||
+    threshold <= 0 ||
+    threshold >= totalSeats
+  ) {
+    return null;
+  }
   const { radii, counts } = rowPlan(totalSeats);
   const slots = layoutSlots(radii, counts);
   const lastMajority = slots[threshold - 1];
@@ -135,7 +149,7 @@ function layoutSlots(radii: readonly number[], counts: readonly number[]): Slot[
 }
 
 export function buildHemicycleDots(
-  parties: readonly NationalPartyStandingDto[],
+  parties: readonly ScopePartyStandingDto[],
 ): HemicycleLayout {
   const totalSeats = parties.reduce(
     (sum, party) => sum + Math.max(0, party.seats),
@@ -197,9 +211,9 @@ export function mergeNationalResultsWithSeats(
  * Splits merged standings into the seat-holding candidatures (always visible)
  * and the rest (grouped behind an accessible disclosure), preserving order.
  */
-export function splitSeatlessParties(
-  standings: readonly NationalPartyStandingDto[],
-): { withSeats: NationalPartyStandingDto[]; seatless: NationalPartyStandingDto[] } {
+export function splitSeatlessParties<T extends Pick<ScopePartyStandingDto, "seats">>(
+  standings: readonly T[],
+): { withSeats: T[]; seatless: T[] } {
   return {
     withSeats: standings.filter((entry) => entry.seats > 0),
     seatless: standings.filter((entry) => entry.seats === 0),
@@ -212,7 +226,7 @@ export function splitSeatlessParties(
  * steps of 10 (51 -> 60, 62 -> 70, 100 -> 100).
  */
 export function computeVoteBarDomainMax(
-  standings: readonly NationalPartyStandingDto[],
+  standings: readonly Pick<ScopePartyStandingDto, "pct">[],
 ): number {
   let maxPct: number | null = null;
   for (const entry of standings) {

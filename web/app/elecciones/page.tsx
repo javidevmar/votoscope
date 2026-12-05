@@ -1,23 +1,6 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
 import { getElections } from "@/app/api/_lib/gold.ts";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { IndexTable } from "@/components/index-table.tsx";
+import { ScopeHeader } from "@/components/scope-header.tsx";
 import {
   formatDate,
   formatElectionType,
@@ -31,88 +14,43 @@ export default async function ElectionsPage() {
 
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Elecciones
-        </h1>
-        <p className="text-muted-foreground">
-          Resultados de todas las elecciones cargadas.
-        </p>
-      </header>
+      <ScopeHeader
+        title="Elecciones"
+        subtitle="Resultados de todas las elecciones cargadas."
+      />
 
-      {elections.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Sin datos</CardTitle>
-            <CardDescription>
-              Todavía no hay elecciones cargadas en el esquema gold.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      ) : (
-        <Card className="overflow-hidden">
-          <CardContent className="px-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">Elección</TableHead>
-                  <TableHead scope="col" className="hidden sm:table-cell">
-                    Fecha
-                  </TableHead>
-                  <TableHead scope="col" className="text-right">
-                    Participación
-                  </TableHead>
-                  <TableHead scope="col" className="w-10" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {elections.map((election) => (
-                  <TableRow
-                    key={election.electionId}
-                    className="relative group hover:bg-surface-container/60 focus-within:outline-none focus-within:ring-2 focus-within:ring-ring"
-                  >
-                    <TableCell>
-                      <Link
-                        href={`/elecciones/${election.electionId}`}
-                        aria-label={`Resultados de ${election.electionName ?? formatElectionType(election.electionType)}`}
-                        className="flex flex-col gap-1 after:absolute after:inset-0 after:content-['']"
-                      >
-                        <span className="font-medium">
-                          {election.electionName ??
-                            formatElectionType(election.electionType)}
-                        </span>
-                        <span className="text-sm tabular-nums text-muted-foreground sm:hidden">
-                          {formatDate(election.electionDate)}
-                        </span>
-                        {election.electionName ? (
-                          <Badge
-                            variant="secondary"
-                            className="w-fit font-normal"
-                          >
-                            {formatElectionType(election.electionType)}
-                          </Badge>
-                        ) : null}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
-                      {formatDate(election.electionDate)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatPercent(election.turnoutPct)}
-                    </TableCell>
-                    <TableCell>
-                      <ArrowRight
-                        aria-hidden
-                        className="size-4 text-muted-foreground transition-colors group-hover:text-primary"
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
+      <IndexTable
+        primaryColumnLabel="Elección"
+        columns={[
+          {
+            id: "date",
+            label: "Fecha",
+            hideBelow: "sm",
+            muted: true,
+            nowrap: true,
+          },
+          { id: "turnout", label: "Participación", align: "right" },
+        ]}
+        rows={elections.map((election) => ({
+          key: election.electionId,
+          href: `/elecciones/${election.electionId}`,
+          ariaLabel: `Resultados de ${
+            election.electionName ?? formatElectionType(election.electionType)
+          }`,
+          title:
+            election.electionName ??
+            formatElectionType(election.electionType),
+          mobileMeta: formatDate(election.electionDate),
+          badge: election.electionName
+            ? formatElectionType(election.electionType)
+            : null,
+          cells: {
+            date: formatDate(election.electionDate),
+            turnout: formatPercent(election.turnoutPct),
+          },
+        }))}
+        emptyDescription="Todavía no hay elecciones cargadas en el esquema gold."
+      />
     </div>
   );
 }

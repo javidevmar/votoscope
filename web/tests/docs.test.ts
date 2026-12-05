@@ -380,3 +380,247 @@ test("web/README.md lists the territory routes and endpoint without ?ccaa", () =
     );
   }
 });
+
+// R26: the gold contract maps the polls list and detail screens, keeps every
+// previous row and documents filters, server pagination, the estimated hemicycle
+// and the CC BY-SA attribution.
+test("docs/db/gold.md maps /sondeos and /sondeos/[id] to gold.poll_flat", () => {
+  const gold = read("docs/db/gold.md");
+  const contract = section(gold, "## Contrato gold ↔ front");
+  const rows = contract
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("|"));
+
+  for (const previous of [
+    "Elecciones — índice",
+    "Elecciones — ficha",
+    "Elecciones — desglose por CCAA",
+    "Elecciones — desglose provincial",
+    "Resultados — portada",
+    "Resultados — nacional",
+    "Resultados — mapa de CCAA",
+    "Resultados — provincia",
+    "Resultados — municipio",
+    "Resultados — escaños nacionales",
+    "Resultados — escaños por provincia",
+    "Resultados — mesas del municipio",
+    "Resultados — detalle de mesa",
+    "Sondeos — tendencia",
+    "Sondeos — tabla",
+  ]) {
+    assert.ok(
+      rows.some((row) => row.startsWith(`| ${previous}`)),
+      `docs/db/gold.md debe conservar la fila "${previous}" del Contrato gold ↔ front`,
+    );
+  }
+
+  const tableRow =
+    rows.find((row) => row.startsWith("| Sondeos — tabla")) ?? "";
+  assert.ok(tableRow, 'falta la fila "Sondeos — tabla"');
+  for (const token of [
+    "/sondeos",
+    "poll_flat",
+    "pollster_slug",
+    "party_slug",
+    "CC BY-SA",
+    "Fuente:",
+    "source",
+    "revision_id",
+    "/api/gold/polls",
+  ]) {
+    assert.ok(tableRow.includes(token), `Sondeos — tabla debe incluir ${token}`);
+  }
+  assert.match(
+    tableRow,
+    /paginaci[oó]n en servidor|limit\s+\$3\s+offset\s+\$4/i,
+    "Sondeos — tabla debe documentar la paginación en servidor",
+  );
+
+  const detailRow =
+    rows.find((row) => row.startsWith("| Sondeos — ficha")) ?? "";
+  assert.ok(detailRow, 'falta la fila "Sondeos — ficha"');
+  for (const token of [
+    "/sondeos/[id]",
+    "poll_flat",
+    "poll_id = $1",
+    "media",
+    "hemiciclo",
+    "6 métricas",
+    "CC BY-SA",
+    "Fuente:",
+    "source",
+    "revision_id",
+    "/api/gold/polls/[id]",
+  ]) {
+    assert.ok(
+      detailRow.includes(token),
+      `Sondeos — ficha debe incluir ${token}`,
+    );
+  }
+});
+
+// R26: the frontend constitution documents the polls routes, BFF module, the 20
+// GOLD_SQL entries, services, validators, shared components, auxiliaries and
+// test file, without the retired polls table.
+test("web/AGENTS.md documents the polls routes, BFF, shared components and tests", () => {
+  const agents = read("web/AGENTS.md");
+
+  assertContains(
+    agents,
+    [
+      "/sondeos",
+      "/sondeos/[id]",
+      "/api/gold/polls",
+      "/api/gold/polls/[id]",
+      "_lib/polls.ts",
+      "components/index-table.tsx",
+      "components/scope-header.tsx",
+      "components/election-scope-view.tsx",
+      "components/seat-chart.tsx",
+      "components/results-table.tsx",
+      "components/scope-summary-card.tsx",
+      "polls-filters",
+      "polls-pagination",
+      "components/polls-attribution.tsx",
+      "site-nav.tsx",
+      "polls.test.ts",
+    ],
+    "web/AGENTS.md",
+  );
+  assert.match(
+    agents,
+    /\/sondeos(?!\/)/,
+    "web/AGENTS.md debe documentar la ruta /sondeos",
+  );
+  assert.match(
+    agents,
+    /\/api\/gold\/polls(?!\/)/,
+    "web/AGENTS.md debe documentar el endpoint /api/gold/polls",
+  );
+  assert.match(
+    agents,
+    /(?<!_)lib\/polls\.ts/,
+    "web/AGENTS.md debe documentar lib/polls.ts",
+  );
+
+  for (const service of [
+    "getPollsCount",
+    "getPollsPageIds",
+    "getPollRowsByIds",
+    "getPollRowsById",
+    "getPollPollsters",
+    "getPollParties",
+    "getPollRevisions",
+  ]) {
+    assert.match(
+      agents,
+      new RegExp(`\\b${service}\\b`),
+      `web/AGENTS.md debe documentar ${service}`,
+    );
+  }
+  for (const validator of [
+    "parsePollId",
+    "parseOptionalPollSlug",
+    "parsePollPage",
+    "parsePollPageSize",
+    "parsePollsSearchParams",
+  ]) {
+    assert.match(
+      agents,
+      new RegExp(`\\b${validator}\\b`),
+      `web/AGENTS.md debe documentar ${validator}`,
+    );
+  }
+
+  const goldSql = agents.indexOf("GOLD_SQL");
+  assert.ok(goldSql !== -1, "web/AGENTS.md debe documentar GOLD_SQL");
+  assert.match(
+    agents.slice(Math.max(0, goldSql - 200), goldSql + 800),
+    /\b20\b/,
+    "web/AGENTS.md debe documentar las 20 entradas de GOLD_SQL",
+  );
+  assert.match(
+    agents,
+    /Sondeos/,
+    "web/AGENTS.md debe documentar el enlace «Sondeos»",
+  );
+  assert.ok(
+    !agents.includes("polls-table"),
+    "web/AGENTS.md no debe mencionar el retirado polls-table",
+  );
+  assert.match(
+    agents,
+    /\bsource\b/,
+    "web/AGENTS.md debe documentar la prop source de polls-attribution",
+  );
+  assert.ok(
+    !agents.includes("oldid"),
+    "web/AGENTS.md no debe mencionar oldid en la atribución visible",
+  );
+  assert.doesNotMatch(
+    agents,
+    /Revisiones cargadas/i,
+    "web/AGENTS.md no debe documentar el bloque de revisiones cargadas",
+  );
+  assert.doesNotMatch(
+    agents,
+    /revisi[oó]n\s+\d/i,
+    "web/AGENTS.md no debe documentar enlaces revisión <id>",
+  );
+});
+
+// R26: the quickstart lists the polls list/detail routes and endpoints, the
+// shared list/detail, filters, server pagination, estimated hemicycle and the
+// CC BY-SA attribution, without the retired polls table.
+test("web/README.md lists the polls routes, shared list/detail and BFF endpoints", () => {
+  const readme = read("web/README.md");
+
+  assertContains(
+    readme,
+    [
+      "/sondeos/[id]",
+      "/api/gold/polls",
+      "/api/gold/polls/[id]",
+      "filtros",
+      "paginación en servidor",
+      "hemiciclo",
+      "CC BY-SA",
+    ],
+    "web/README.md",
+  );
+  assert.match(
+    readme,
+    /\/sondeos(?!\/)/,
+    "web/README.md debe listar la ruta /sondeos",
+  );
+  assert.match(
+    readme,
+    /\/api\/gold\/polls(?!\/)/,
+    "web/README.md debe listar el endpoint /api/gold/polls",
+  );
+  assert.match(
+    readme,
+    /compartid|IndexTable|ElectionScopeView/,
+    "web/README.md debe documentar el listado y la ficha compartidos",
+  );
+  assert.match(
+    readme,
+    /6 métricas/,
+    "web/README.md debe documentar las 6 métricas del resumen del sondeo",
+  );
+  assert.match(
+    readme,
+    /8 métricas/,
+    "web/README.md debe conservar las 8 métricas de participación/votos de las elecciones",
+  );
+  assert.ok(
+    !readme.includes("polls-table"),
+    "web/README.md no debe mencionar el retirado polls-table",
+  );
+  assert.doesNotMatch(
+    readme,
+    /oldid|Revisiones cargadas|revisi[oó]n\s+\d/i,
+    "web/README.md no debe mencionar oldid ni revisiones de la atribución visible",
+  );
+});

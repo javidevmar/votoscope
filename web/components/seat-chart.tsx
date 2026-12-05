@@ -1,6 +1,6 @@
 "use client";
 
-import type { NationalPartyStandingDto } from "@/lib/dto.ts";
+import type { ScopePartyStandingDto } from "@/lib/dto.ts";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -28,9 +28,11 @@ import { Cell, Pie, PieChart } from "recharts";
 export type SeatChartVariant = "circles" | "donut";
 
 export type SeatChartProps = {
-  standings: readonly NationalPartyStandingDto[];
+  standings: readonly ScopePartyStandingDto[];
   variant?: SeatChartVariant;
   title?: string;
+  description?: string;
+  majorityThreshold?: number | null;
   emptyMessage?: string;
 };
 
@@ -40,15 +42,23 @@ export function SeatChart({
   standings,
   variant = "circles",
   title = "Hemiciclo",
+  description,
+  majorityThreshold: majorityThresholdProp,
   emptyMessage = "Todavía no hay escaños calculados para esta elección.",
 }: SeatChartProps) {
   const layout = buildHemicycleDots(standings);
+  const majorityThreshold =
+    majorityThresholdProp === undefined
+      ? layout.majorityThreshold
+      : majorityThresholdProp;
   const mode =
     variant === "donut"
       ? selectTerritorySeatChartMode(layout.totalSeats)
       : selectSeatChartMode(layout.totalSeats);
   const partiesWithSeats = standings.filter((party) => party.seats > 0);
   const seatsLabel = layout.totalSeats === 1 ? "escaño" : SEATS_LABEL;
+  const chartDescription =
+    description ?? `${formatInteger(layout.totalSeats)} escaños repartidos`;
 
   if (mode === "empty") {
     return (
@@ -89,14 +99,16 @@ export function SeatChart({
             }}
           />
           <span className="text-muted-foreground">{party.partyName}</span>
-          <span className="font-medium tabular-nums">{party.seats}</span>
+          <span className="font-medium tabular-nums">
+            {party.seatsDisplay ?? formatInteger(party.seats)}
+          </span>
         </li>
       ))}
     </ul>
   );
 
   if (mode === "circles" || mode === "half-donut") {
-    const majorityGuide = computeMajorityGuide(layout.totalSeats);
+    const majorityGuide = computeMajorityGuide(layout.totalSeats, majorityThreshold);
     const majorityGuideLine =
       majorityGuide === null
         ? null
@@ -121,12 +133,12 @@ export function SeatChart({
             <div className="space-y-1">
               <CardTitle>{title}</CardTitle>
               <CardDescription>
-                {formatInteger(layout.totalSeats)} escaños repartidos
+                {chartDescription}
               </CardDescription>
             </div>
-            {layout.majorityThreshold ? (
+            {majorityThreshold ? (
               <Badge variant="secondary" className="tabular-nums">
-                Mayoría absoluta: {formatInteger(layout.majorityThreshold)}
+                Mayoría absoluta: {formatInteger(majorityThreshold)}
               </Badge>
             ) : null}
           </div>
@@ -168,7 +180,7 @@ export function SeatChart({
                     fontSize={12}
                     fontWeight={600}
                   >
-                    {formatInteger(layout.majorityThreshold ?? 0)}
+                    {formatInteger(majorityThreshold ?? 0)}
                   </text>
                 ) : null}
               </svg>
@@ -232,12 +244,12 @@ export function SeatChart({
           <div className="space-y-1">
             <CardTitle>{title}</CardTitle>
             <CardDescription>
-              {formatInteger(layout.totalSeats)} escaños repartidos
+              {chartDescription}
             </CardDescription>
           </div>
-          {layout.majorityThreshold ? (
+          {majorityThreshold ? (
             <Badge variant="secondary" className="tabular-nums">
-              Mayoría absoluta: {formatInteger(layout.majorityThreshold)}
+              Mayoría absoluta: {formatInteger(majorityThreshold)}
             </Badge>
           ) : null}
         </div>

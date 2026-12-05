@@ -4,12 +4,19 @@ import type {
   CommunitySeat,
   NationalResult,
   NationalSeat,
+  PollFlatRow,
+  PollPartyOptionDto,
+  PollsterOptionDto,
   ProvinceResult,
   ProvinceSeat,
 } from "../../../lib/dto.ts";
 import { queryRows } from "./db.ts";
 import {
   parseCommunityIneCode,
+  parseOptionalPollSlug,
+  parsePollId,
+  parsePollPage,
+  parsePollPageSize,
   parseProvinceIneCode,
   parseSeatMethod,
 } from "./params.ts";
@@ -125,6 +132,66 @@ export const SQL_PROVINCE_TURNOUT = `
   WHERE election_id = $1 AND province_ine_code = $2
   GROUP BY province_ine_code`;
 
+export const SQL_POLLS_COUNT = `
+  SELECT COUNT(DISTINCT poll_id) AS total
+  FROM gold.poll_flat
+  WHERE ($1::text IS NULL OR pollster_slug = $1)
+    AND ($2::text IS NULL OR party_slug = $2)`;
+
+export const SQL_POLLS_PAGE_IDS = `
+  SELECT poll_id
+  FROM gold.poll_flat
+  WHERE ($1::text IS NULL OR pollster_slug = $1)
+    AND ($2::text IS NULL OR party_slug = $2)
+  GROUP BY poll_id, fieldwork_end, fieldwork_start
+  ORDER BY COALESCE(fieldwork_end, fieldwork_start) DESC NULLS LAST, poll_id DESC
+  LIMIT $3 OFFSET $4`;
+
+export const SQL_POLL_ROWS_BY_IDS = `
+  SELECT poll_id, pollster_id, pollster_slug, pollster_name,
+         source, election_type, election_id,
+         fieldwork_start, fieldwork_end, sample_size, turnout, revision_id,
+         party_id, party_slug, party_name, party_color,
+         pct, seats_min, seats_max
+  FROM gold.poll_flat
+  WHERE poll_id = ANY($1::int[])
+  ORDER BY COALESCE(fieldwork_end, fieldwork_start) DESC NULLS LAST,
+           poll_id DESC,
+           pct DESC NULLS LAST,
+           seats_max DESC NULLS LAST,
+           seats_min DESC NULLS LAST,
+           party_name ASC,
+           party_slug ASC`;
+
+export const SQL_POLL_BY_ID = `
+  SELECT poll_id, pollster_id, pollster_slug, pollster_name,
+         source, election_type, election_id,
+         fieldwork_start, fieldwork_end, sample_size, turnout, revision_id,
+         party_id, party_slug, party_name, party_color,
+         pct, seats_min, seats_max
+  FROM gold.poll_flat
+  WHERE poll_id = $1
+  ORDER BY pct DESC NULLS LAST,
+           seats_max DESC NULLS LAST,
+           seats_min DESC NULLS LAST,
+           party_name ASC,
+           party_slug ASC`;
+
+export const SQL_POLL_POLLSTERS = `
+  SELECT DISTINCT pollster_slug, pollster_name
+  FROM gold.poll_flat
+  ORDER BY pollster_name ASC, pollster_slug ASC`;
+
+export const SQL_POLL_PARTIES = `
+  SELECT DISTINCT party_slug, party_name, party_color
+  FROM gold.poll_flat
+  ORDER BY party_name ASC, party_slug ASC`;
+
+export const SQL_POLL_REVISIONS = `
+  SELECT DISTINCT revision_id
+  FROM gold.poll_flat
+  ORDER BY revision_id DESC`;
+
 export const GOLD_SQL: Readonly<Record<string, string>> = Object.freeze({
   latest_election: SQL_LATEST_ELECTION,
   elections: SQL_ELECTIONS,
@@ -139,6 +206,13 @@ export const GOLD_SQL: Readonly<Record<string, string>> = Object.freeze({
   province_seats_by_code: SQL_PROVINCE_SEATS_BY_CODE,
   community_turnout: SQL_COMMUNITY_TURNOUT,
   province_turnout: SQL_PROVINCE_TURNOUT,
+  polls_count: SQL_POLLS_COUNT,
+  polls_page_ids: SQL_POLLS_PAGE_IDS,
+  poll_rows_by_ids: SQL_POLL_ROWS_BY_IDS,
+  poll_by_id: SQL_POLL_BY_ID,
+  poll_pollsters: SQL_POLL_POLLSTERS,
+  poll_parties: SQL_POLL_PARTIES,
+  poll_revisions: SQL_POLL_REVISIONS,
 });
 
 export const DEFAULT_SEAT_METHOD = "dhondt";
@@ -196,6 +270,10 @@ function toNumberOrNull(value: string | number | null): number | null {
 
 function toDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
+}
+
+function toDateOrNull(value: Date | string | null): Date | null {
+  return value === null ? null : toDate(value);
 }
 
 export function mapElectionRow(row: ElectionRow): ElectionSummary {
@@ -458,4 +536,144 @@ export async function getProvinceTurnout(
   ]);
   const row = rows[0];
   return row ? mapTurnoutRow(row) : null;
+}
+
+export type PollFilterQuery = {
+  pollster: string | null;
+  party: string | null;
+};
+
+export type PollPageQuery = PollFilterQuery & {
+  page: number;
+  pageSize: number;
+};
+
+// pg returns BIGINT/NUMERIC as strings and DATE as a local-midnight Date.
+type PollFlatDbRow = {
+  poll_id: number;
+  pollster_id: number;
+  pollster_slug: string;
+  pollster_name: string;
+  source: string;
+  election_type: string;
+  election_id: number | null;
+  fieldwork_start: Date | string | null;
+  fieldwork_end: Date | string | null;
+  sample_size: string | number | null;
+  turnout: string | number | null;
+  revision_id: string | number;
+  party_id: number;
+  party_slug: string;
+  party_name: string;
+  party_color: string | null;
+  pct: string | number | null;
+  seats_min: string | number | null;
+  seats_max: string | number | null;
+};
+
+export function mapPollFlatRow(row: PollFlatDbRow): PollFlatRow {
+  return {
+    pollId: row.poll_id,
+    pollsterId: row.pollster_id,
+    pollsterSlug: row.pollster_slug,
+    pollsterName: row.pollster_name,
+    source: row.source,
+    electionType: row.election_type,
+    electionId: row.election_id,
+    fieldworkStart: toDateOrNull(row.fieldwork_start),
+    fieldworkEnd: toDateOrNull(row.fieldwork_end),
+    sampleSize: toNumberOrNull(row.sample_size),
+    turnout: toNumberOrNull(row.turnout),
+    revisionId: toNumber(row.revision_id),
+    partyId: row.party_id,
+    partySlug: row.party_slug,
+    partyName: row.party_name,
+    partyColor: row.party_color,
+    pct: toNumberOrNull(row.pct),
+    seatsMin: toNumberOrNull(row.seats_min),
+    seatsMax: toNumberOrNull(row.seats_max),
+  };
+}
+
+export async function getPollsCount(
+  filters: PollFilterQuery,
+): Promise<number> {
+  parseOptionalPollSlug(filters.pollster, "pollster");
+  parseOptionalPollSlug(filters.party, "party");
+  const rows = await queryRows<{ total: string | number }>(SQL_POLLS_COUNT, [
+    filters.pollster,
+    filters.party,
+  ]);
+  return rows[0] ? toNumber(rows[0].total) : 0;
+}
+
+export async function getPollsPageIds(
+  query: PollPageQuery,
+): Promise<number[]> {
+  parseOptionalPollSlug(query.pollster, "pollster");
+  parseOptionalPollSlug(query.party, "party");
+  parsePollPage(String(query.page));
+  parsePollPageSize(String(query.pageSize));
+  const offset = (query.page - 1) * query.pageSize;
+  const rows = await queryRows<{ poll_id: number }>(SQL_POLLS_PAGE_IDS, [
+    query.pollster,
+    query.party,
+    query.pageSize,
+    offset,
+  ]);
+  return rows.map((row) => row.poll_id);
+}
+
+export async function getPollRowsByIds(
+  pollIds: readonly number[],
+): Promise<PollFlatRow[]> {
+  for (const pollId of pollIds) {
+    if (!Number.isSafeInteger(pollId) || pollId <= 0) {
+      throw new RangeError(`invalid pollId: ${pollId}`);
+    }
+  }
+  if (pollIds.length === 0) return [];
+  const rows = await queryRows<PollFlatDbRow>(SQL_POLL_ROWS_BY_IDS, [
+    pollIds,
+  ]);
+  return rows.map(mapPollFlatRow);
+}
+
+export async function getPollRowsById(
+  pollId: number,
+): Promise<PollFlatRow[]> {
+  const validId = parsePollId(String(pollId));
+  const rows = await queryRows<PollFlatDbRow>(SQL_POLL_BY_ID, [validId]);
+  return rows.map(mapPollFlatRow);
+}
+
+export async function getPollPollsters(): Promise<PollsterOptionDto[]> {
+  const rows = await queryRows<{
+    pollster_slug: string;
+    pollster_name: string;
+  }>(SQL_POLL_POLLSTERS);
+  return rows.map((row) => ({
+    pollsterSlug: row.pollster_slug,
+    pollsterName: row.pollster_name,
+  }));
+}
+
+export async function getPollParties(): Promise<PollPartyOptionDto[]> {
+  const rows = await queryRows<{
+    party_slug: string;
+    party_name: string;
+    party_color: string | null;
+  }>(SQL_POLL_PARTIES);
+  return rows.map((row) => ({
+    partySlug: row.party_slug,
+    partyName: row.party_name,
+    partyColor: row.party_color,
+  }));
+}
+
+export async function getPollRevisions(): Promise<number[]> {
+  const rows = await queryRows<{ revision_id: string | number }>(
+    SQL_POLL_REVISIONS,
+  );
+  return rows.map((row) => toNumber(row.revision_id));
 }
