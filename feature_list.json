@@ -370,17 +370,19 @@
       "id": 25,
       "name": "web_polls",
       "initiative": "web-sections",
-      "title": "Sección de encuestas: todas en una tabla filtrable",
-      "description": "/sondeos lista todas las encuestas cargadas, agrupadas por sondeo, con filtros, paginación y atribución CC BY-SA.",
+      "title": "Sección de encuestas: listado filtrable y ficha con hemiciclo",
+      "description": "/sondeos lista todas las encuestas con los mismos componentes reutilizables que /elecciones (filtros en URL, paginación y atribución CC BY-SA) y enlaza cada fila a su ficha /sondeos/[id] con el diseño compartido de las fichas electorales (hemiciclo de escaños estimados por media de rangos, resumen y tabla con mini barras y %).",
       "acceptance": [
-        "/sondeos lista todas las encuestas de gold.poll_flat agrupadas por sondeo (encuestadora, fechas, muestra, participación y % / escaños por partido) por fecha descendente",
+        "/sondeos y /elecciones comparten componentes reutilizables comunes de cabecera y listado enlazado (ScopeHeader e IndexTable); /sondeos lista las encuestas de gold.poll_flat agrupadas por sondeo en orden cronológico descendente (encuestadora, fuente, trabajo de campo, muestra, participación y partido líder/filtrado) con cada fila enlazada a /sondeos/[id]",
         "filtros por encuestadora y partido y paginación en servidor, con el estado en la URL (query params validados)",
-        "atribución CC BY-SA enlazando a la revisión de Wikipedia (source y revision_id)",
-        "BFF: endpoint paginado con parámetros validados; sin SQL ni credenciales fuera del BFF",
-        "tests herméticos y docs al día (web/AGENTS.md y contrato en docs/db/gold.md)"
+        "/sondeos/[id] es un Server Component force-dynamic con validación de id (404 si inválido/inexistente), breadcrumb a /sondeos y la misma ficha compartida que las fichas electorales (ElectionScopeView: ScopeHeader, SeatChart hemiciclo de escaños estimados usando la media redondeada en caso de rangos, ScopeSummaryCard con métricas de la encuesta y ResultsTable con mini barras adaptativas, % y escaños conservando el rango min–max)",
+        "atribución simplificada en la UI de /sondeos y /sondeos/[id]: licencia CC BY-SA 4.0 con enlace a Creative Commons y, cuando el sondeo tiene source, «Fuente: <source>.»; sin página de origen ni revisiones cargadas/oldid=; el BFF mantiene la atribución de la API (attribution con license/revisions y el source de cada sondeo)",
+        "BFF: endpoints GET /api/gold/polls (paginado) y GET /api/gold/polls/[id] (detalle) con parámetros validados, 400/404/500 y Cache-Control: no-store; sin SQL ni credenciales fuera del BFF",
+        "tests herméticos y docs al día (web/AGENTS.md, web/README.md y contrato en docs/db/gold.md)",
+        "correcciones P0 de diseño y veracidad de datos en 1440/1024/390 px: ScopeSummaryCard sin desbordamientos ni colisiones (content-start, gap-y-5, min-w-0, break-words y reparto 8/4 de ElectionScopeView en xl, sin regresión en /elecciones); /sondeos sin scroll horizontal en tabla ni paginación (hideBelow: \"xl\" en Muestra y Participación, highlight apilado en 2 líneas y flecha oculta en <sm, PollsPagination con flex-wrap e indicador compacto en <sm); y /sondeos/[id] + GET /api/gold/polls/[id] veraces (ResultsTable con collapseSeatless=false sin ocultar partidos con % publicado; majorityThreshold=176 solo en proyecciones completas del Congreso 340–360 y null sin guía ni badge de mayoría con aviso de proyección parcial en el resto)"
       ],
       "sdd": true,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 26,

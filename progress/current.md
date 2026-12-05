@@ -10,4 +10,4 @@
 
 ## Próximo paso
 
-- Ninguna sesión abierta. Siguiente feature de la cola: 25 `web_polls` (tabla filtrable de encuestas).
+- Ninguna sesión abierta. Siguiente feature de la cola: 26 `web_poll_trend` (tendencia por partido), en `feature/web-poll-trend` a partir de `feature/web-polls`.

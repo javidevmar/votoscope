@@ -213,3 +213,15 @@ Las sesiones anteriores al arnés SDD están registradas en el historial de git.
 - **Verificación:** 155 tests web (0 fail, 0 skip), 381 pytest, ruff, `pnpm lint`, `tsc --noEmit`, `pnpm build` y `./init.sh` verdes; smoke 15/15 (nacional, `/ccaa/07`, `/provincia/47`, `/provincia/05`; 7 rutas 404; BFF 200/200/400/404 con `no-store`; donut sin `<line>` y badge de mayoría).
 - **Review:** **APPROVED** al primer intento (`progress/review_web_election_territory.md`); hallazgos no bloqueantes (separar la política de modelos en su commit, refrescar «Próximo paso»).
 - **Cierre:** 5 commits atómicos (`chore(agents)`, `test(web)`, `feat(web)`, `docs(web)`, `docs(spec)`), feature 24 `done`, push y PR a `main`.
+
+---
+
+## 2026-12-05 — Feature 25 `web_polls` (listado y ficha de sondeos)
+
+- **Agente:** leader + spec-author (Antigravity Gemini 4 Neon xhigh) + test-generator + implementer (DeepSeek V4.1 Flash) + reviewer; rama `feature/web-polls` desde `main` `68d5017`.
+- **Épico:** `web-sections` (22–26); predecesora 24 mergeada (PR #28); siguiente 26 `web_poll_trend`.
+- **Cambios:** `/sondeos` y `/sondeos/[id]` con `ScopeHeader`/`IndexTable`/`ElectionScopeView` compartidos; filtros por encuestadora/partido y paginación en servidor en la URL; BFF `GET /api/gold/polls` y `/api/gold/polls/[id]` (20 entradas `GOLD_SQL`, 8 Route Handlers, `no-store`, 400/404/500); atribución CC BY-SA simplificada (licencia + `Fuente: <source>`, sin página de origen/revisiones); resumen de 6 métricas (sin Elección/Revisión/«literal Wikipedia»); P0 de auditoría: card/grid sin desbordes, tabla/paginación responsive y mayoría 176 solo en Congreso completo (null en parciales, PP visible).
+- **Verificación:** 226 tests web (0 fail, 0 skip), `pnpm lint`, `tsc --noEmit`, `pnpm build`, 378 pytest y `./init.sh` exit 0; smoke/headless 1440/1024/390 (sin overflow; 176 en 4574/4572; PP 33,10 % visible en 4577; R13 en 4573); contrato/SHA de tests verificados.
+- **Review:** `APPROVED` tras corregir T12 (6 métricas), atribución, P0 y R29 (highlight en 2 líneas); `progress/review_web_polls.md`.
+- **Pendiente:** P1/P2 de `progress/design_audit_web_polls.md` en una feature de pulido.
+- **Cierre:** 3 commits atómicos, push y PR a `main`; feature 25 `done`. Siguiente: 26 `web_poll_trend` en `feature/web-poll-trend`, apilada sobre `feature/web-polls`.
